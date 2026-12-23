@@ -97,7 +97,7 @@ const CURRICULUM_DATA = [
         title: "2.4 - Solving Multi-Step Inequalities",
         status: "UPCOMING",
         duration: "6:05",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/HP5kwl7wGfY",
         tip: "Simplify each side first, isolate the variable, and check whether your final division step involves a negative coefficient."
       },
       {
@@ -105,7 +105,7 @@ const CURRICULUM_DATA = [
         title: "2.5 - Compound Inequalities",
         status: "UPCOMING",
         duration: "7:20",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/XIsYVM7OOL0",
         tip: "'AND' inequalities graph the overlap between two endpoints; 'OR' inequalities graph outward in opposite directions."
       },
       {
@@ -113,7 +113,7 @@ const CURRICULUM_DATA = [
         title: "2.6 - Absolute Value Inequalities",
         status: "UPCOMING",
         duration: "7:45",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/IKOcjMtMonc",
         tip: "Isolate the bars first: Less ThAND (<, ≤) creates an AND compound inequality; GreatOR (>, ≥) creates an OR inequality."
       }
     ],
