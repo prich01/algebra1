@@ -25,7 +25,7 @@ const CURRICULUM_DATA = [
         title: "1.1 - Solving Simple Equations",
         status: "ACTIVE • TODAY",
         duration: "5:40",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/2enFZO1RLZ0",
         tip: "Use inverse operations (+/− and ×/÷) to isolate the variable—whatever you do to one side, do to the other."
       },
       {
