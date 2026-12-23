@@ -1,0 +1,553 @@
+/* =========================================================================
+   COACH PRICHARD'S FULL-YEAR ALGEBRA 1 CURRICULUM (UNITS 1–10)
+   - Guided Notes automatically load from:  notes/<id>-notes.pdf
+   - Practice Keys automatically load from: keys/<id>-key.pdf
+   - Paste YouTube embed URLs (https://www.youtube.com/embed/VIDEO_ID) into videoUrl
+   ========================================================================= */
+
+const CURRICULUM_DATA = [
+  {
+    id: "unit1",
+    shortTitle: "Unit 1: Linear Equations",
+    fullTitle: "UNIT 1: SOLVING LINEAR EQUATIONS",
+    status: "ACTIVE PLAYBOOK",
+    locked: false,
+    sim: {
+      title: "EQUILIBRIUM: REACTOR CORE",
+      desc: "Apply inverse operations to both sides of a dual-chamber reactor to isolate the variable.",
+      preview: "2(x + 3) = 5x − 10",
+      par: "4 Moves",
+      url: "games/unit1-reactor.html"
+    },
+    lessons: [
+      {
+        id: "1.1",
+        title: "1.1 - Solving Simple Equations",
+        status: "ACTIVE • TODAY",
+        duration: "5:40",
+        videoUrl: "",
+        tip: "Use inverse operations (+/− and ×/÷) to isolate the variable—whatever you do to one side, do to the other."
+      },
+      {
+        id: "1.2",
+        title: "1.2 - Solving Multi-Step Equations",
+        status: "UPCOMING",
+        duration: "6:15",
+        videoUrl: "",
+        tip: "Distribute first and combine like terms on each side BEFORE moving terms across the equals sign."
+      },
+      {
+        id: "1.5",
+        title: "1.5 - Solving Equations with Variables on Both Sides",
+        status: "UPCOMING",
+        duration: "6:45",
+        videoUrl: "",
+        tip: "Collect variable terms on one side first. Watch for special cases: 5 = 5 means Infinite Solutions; 5 = 9 means No Solution."
+      },
+      {
+        id: "1.6",
+        title: "1.6 - Absolute Value Equations",
+        status: "UPCOMING",
+        duration: "7:10",
+        videoUrl: "",
+        tip: "Isolate the absolute value bars FIRST, then split into two equations (+ and −). Always check for extraneous solutions!"
+      },
+      {
+        id: "1.7",
+        title: "1.7 - Literal Equations",
+        status: "UPCOMING",
+        duration: "5:50",
+        videoUrl: "",
+        tip: "Treat every other variable like an ordinary number—circle the target variable and undo operations around it in reverse PEMDAS order."
+      }
+    ]
+  },
+  {
+    id: "unit2",
+    shortTitle: "Unit 2: Linear Inequalities",
+    fullTitle: "UNIT 2: SOLVING LINEAR INEQUALITIES",
+    status: "UPCOMING UNIT",
+    locked: false,
+    sim: {
+      title: "REACTOR CORE: CONTAINMENT MODE",
+      desc: "Solve multi-step and compound inequalities and plot open/closed solution rays on the number line.",
+      preview: "-3x + 4 ≥ 19",
+      par: "2 Moves",
+      url: "games/unit1-reactor.html"
+    },
+    lessons: [
+      {
+        id: "2.1-2.3",
+        title: "2.1–2.3 - Solving, Writing, and Graphing Simple Inequalities",
+        status: "UPCOMING",
+        duration: "6:30",
+        videoUrl: "",
+        tip: "Open circle (○) for < or >; closed circle (●) for ≤ or ≥. Flip the sign whenever you multiply or divide by a negative!"
+      },
+      {
+        id: "2.4",
+        title: "2.4 - Solving Multi-Step Inequalities",
+        status: "UPCOMING",
+        duration: "6:05",
+        videoUrl: "",
+        tip: "Simplify each side first, isolate the variable, and check whether your final division step involves a negative coefficient."
+      },
+      {
+        id: "2.5",
+        title: "2.5 - Compound Inequalities",
+        status: "UPCOMING",
+        duration: "7:20",
+        videoUrl: "",
+        tip: "'AND' inequalities graph the overlap between two endpoints; 'OR' inequalities graph outward in opposite directions."
+      },
+      {
+        id: "2.6",
+        title: "2.6 - Absolute Value Inequalities",
+        status: "UPCOMING",
+        duration: "7:45",
+        videoUrl: "",
+        tip: "Isolate the bars first: Less ThAND (<, ≤) creates an AND compound inequality; GreatOR (>, ≥) creates an OR inequality."
+      }
+    ]
+  },
+  {
+    id: "unit3",
+    shortTitle: "Unit 3: Graphing Linear Functions",
+    fullTitle: "UNIT 3: GRAPHING LINEAR FUNCTIONS",
+    status: "LOCKED",
+    locked: true,
+    sim: {
+      title: "LASER TRAJECTORY: SLOPE COMMAND",
+      desc: "Tune slope (m) and y-intercept (b) emitters to thread laser beams through asteroid gates.",
+      preview: "y = -2/3x + 4",
+      par: "3 Targets",
+      url: "#"
+    },
+    lessons: [
+      {
+        id: "3.1-3.3",
+        title: "3.1–3.3 - Functions",
+        status: "UPCOMING",
+        duration: "6:50",
+        videoUrl: "",
+        tip: "Every input (x) can pair with ONLY ONE output (y). Use the Vertical Line Test on graphs!"
+      },
+      {
+        id: "3.4",
+        title: "3.4 - Function Notation",
+        status: "UPCOMING",
+        duration: "5:30",
+        videoUrl: "",
+        tip: "f(x) is just a fancy name for y. Finding f(4) means plug in 4 for x; solving f(x) = 4 means set the equation equal to 4."
+      },
+      {
+        id: "3.5",
+        title: "3.5 - Graphing Linear Equations in Standard Form",
+        status: "UPCOMING",
+        duration: "6:10",
+        videoUrl: "",
+        tip: "Use the Cover-Up Method: set x = 0 to find the y-intercept, and set y = 0 to find the x-intercept."
+      },
+      {
+        id: "3.6",
+        title: "3.6 - Graphing Linear Equations in Slope-Intercept Form",
+        status: "UPCOMING",
+        duration: "6:25",
+        videoUrl: "",
+        tip: "Plot b on the y-axis first, then count Rise over Run using m."
+      },
+      {
+        id: "3.7-3.8",
+        title: "3.7–3.8 - Transformations and Graphing Absolute Value",
+        status: "UPCOMING",
+        duration: "7:15",
+        videoUrl: "",
+        tip: "In f(x) = a|x − h| + k, the vertex is at (h, k)—remember h shifts horizontally in the opposite direction of its sign!"
+      }
+    ]
+  },
+  {
+    id: "unit4",
+    shortTitle: "Unit 4: Writing Linear Functions",
+    fullTitle: "UNIT 4: WRITING LINEAR FUNCTIONS",
+    status: "LOCKED",
+    locked: true,
+    sim: {
+      title: "INTERCEPT: DRONE PURSUIT",
+      desc: "Write equations in slope-intercept and point-slope form to lock onto moving targets.",
+      preview: "y − y₁ = m(x − x₁)",
+      par: "3 Moves",
+      url: "#"
+    },
+    lessons: [
+      {
+        id: "4.1",
+        title: "4.1 - Writing Equations in Slope-Intercept Form",
+        status: "UPCOMING",
+        duration: "5:55",
+        videoUrl: "",
+        tip: "Find the slope m first, then plug in one (x, y) point to solve for b."
+      },
+      {
+        id: "4.2",
+        title: "4.2 - Writing Equations in Point-Slope Form",
+        status: "UPCOMING",
+        duration: "6:20",
+        videoUrl: "",
+        tip: "Use y − y₁ = m(x − x₁) whenever you are given a slope and any non-intercept point."
+      },
+      {
+        id: "4.4-4.5",
+        title: "4.4–4.5 - Scatter Plots and Lines of Fit",
+        status: "UPCOMING",
+        duration: "6:40",
+        videoUrl: "",
+        tip: "Draw your line of best fit splitting the data points evenly, then pick two points ON the line (not necessarily data dots) to write its equation."
+      },
+      {
+        id: "4.6",
+        title: "4.6 - Arithmetic Sequences",
+        status: "UPCOMING",
+        duration: "6:00",
+        videoUrl: "",
+        tip: "Common difference d is your slope! Use aₙ = a₁ + (n − 1)d to find any term in the sequence."
+      },
+      {
+        id: "4.7",
+        title: "4.7 - Piecewise Functions",
+        status: "UPCOMING",
+        duration: "7:05",
+        videoUrl: "",
+        tip: "Check which domain interval your x-value falls into BEFORE plugging it into a rule."
+      }
+    ]
+  },
+  {
+    id: "unit5",
+    shortTitle: "Unit 5: Systems of Equations",
+    fullTitle: "UNIT 5: SOLVING SYSTEMS OF LINEAR EQUATIONS",
+    status: "LOCKED",
+    locked: true,
+    sim: {
+      title: "SYSTEM OVERRIDE: ELIMINATION LAB",
+      desc: "Eliminate variables and pinpoint intersection coordinates to deploy EMP nets.",
+      preview: "{ 2x + y = 9 | x − y = 3 }",
+      par: "3 Moves",
+      url: "#"
+    },
+    lessons: [
+      {
+        id: "5.1",
+        title: "5.1 - Solving Systems by Graphing",
+        status: "UPCOMING",
+        duration: "5:45",
+        videoUrl: "",
+        tip: "The solution to a system is the (x, y) intersection point where both lines cross."
+      },
+      {
+        id: "5.2",
+        title: "5.2 - Solving Systems by Substitution",
+        status: "UPCOMING",
+        duration: "6:35",
+        videoUrl: "",
+        tip: "Look for a variable with a coefficient of 1 or -1, isolate it, and substitute into the OTHER equation."
+      },
+      {
+        id: "5.3",
+        title: "5.3 - Solving Systems by Elimination",
+        status: "UPCOMING",
+        duration: "6:50",
+        videoUrl: "",
+        tip: "Multiply one or both equations so a variable has opposite coefficients (like +4y and −4y), then add straight down."
+      },
+      {
+        id: "5.4-5.5",
+        title: "5.4–5.5 - Special Systems and Solving Equations by Graphing",
+        status: "UPCOMING",
+        duration: "6:15",
+        videoUrl: "",
+        tip: "Parallel lines never intersect (No Solution); overlapping identical lines have Infinitely Many Solutions."
+      },
+      {
+        id: "5.6",
+        title: "5.6 - Graphing Linear Inequalities",
+        status: "UPCOMING",
+        duration: "5:50",
+        videoUrl: "",
+        tip: "Dashed line for < or >; solid line for ≤ or ≥. Test (0, 0) to know which half-plane to shade!"
+      },
+      {
+        id: "5.7",
+        title: "5.7 - Systems of Linear Inequalities",
+        status: "UPCOMING",
+        duration: "6:20",
+        videoUrl: "",
+        tip: "The solution set is the double-shaded region where both inequality shadings overlap."
+      }
+    ]
+  },
+  {
+    id: "unit6",
+    shortTitle: "Unit 6: Exponential Functions",
+    fullTitle: "UNIT 6: EXPONENTIAL FUNCTIONS AND SEQUENCES",
+    status: "LOCKED",
+    locked: true,
+    sim: {
+      title: "GENE SPLICE: EXPONENT & GROWTH LAB",
+      desc: "Synthesize exponent laws and model exponential growth and decay curves.",
+      preview: "f(x) = a(1 + r)ᵗ",
+      par: "3 Moves",
+      url: "#"
+    },
+    lessons: [
+      {
+        id: "6.1",
+        title: "6.1 - Properties of Exponents",
+        status: "UPCOMING",
+        duration: "7:10",
+        videoUrl: "",
+        tip: "Multiply bases → ADD exponents; Power to a power → MULTIPLY exponents; Negative exponent → flip across the fraction bar!"
+      },
+      {
+        id: "6.2",
+        title: "6.2 - Exponential Functions",
+        status: "UPCOMING",
+        duration: "6:05",
+        videoUrl: "",
+        tip: "In y = a(b)ˣ, a is your y-intercept (starting value) and b is your constant multiplier."
+      },
+      {
+        id: "6.3",
+        title: "6.3 - Exponential Growth and Decay",
+        status: "UPCOMING",
+        duration: "6:40",
+        videoUrl: "",
+        tip: "Convert percent rate r to a decimal first: Growth uses (1 + r), Decay uses (1 − r)."
+      },
+      {
+        id: "6.4",
+        title: "6.4 - Geometric Sequences",
+        status: "UPCOMING",
+        duration: "5:55",
+        videoUrl: "",
+        tip: "Find the common ratio r by dividing any term by the previous term: aₙ = a₁ · rⁿ⁻¹."
+      }
+    ]
+  },
+  {
+    id: "unit7",
+    shortTitle: "Unit 7: Polynomials & Factoring",
+    fullTitle: "UNIT 7: POLYNOMIAL EQUATIONS AND FACTORING",
+    status: "LOCKED",
+    locked: true,
+    sim: {
+      title: "VAULT CRACKER: DIAMOND FACTOR LOCK",
+      desc: "Expand binomial area models and crack trinomial vaults using product-sum diamond locks.",
+      preview: "x² − 5x − 24 = 0",
+      par: "2 Factors",
+      url: "#"
+    },
+    lessons: [
+      {
+        id: "7.1",
+        title: "7.1 - Adding and Subtracting Polynomials",
+        status: "UPCOMING",
+        duration: "5:25",
+        videoUrl: "",
+        tip: "Distribute the negative sign to EVERY term in the second polynomial when subtracting, then combine like terms."
+      },
+      {
+        id: "7.2",
+        title: "7.2 - Multiplying and Dividing Polynomials",
+        status: "UPCOMING",
+        duration: "6:30",
+        videoUrl: "",
+        tip: "Use the Box Method or FOIL so every term in the first polynomial multiplies every term in the second."
+      },
+      {
+        id: "7.3",
+        title: "7.3 - Special Products",
+        status: "UPCOMING",
+        duration: "5:45",
+        videoUrl: "",
+        tip: "(a + b)(a − b) = a² − b², and (a + b)² = a² + 2ab + b²—don't forget the middle 2ab term!"
+      },
+      {
+        id: "7.4",
+        title: "7.4 - Zero Product Property",
+        status: "UPCOMING",
+        duration: "5:35",
+        videoUrl: "",
+        tip: "If A · B = 0, set each factor equal to zero separately and solve for x."
+      },
+      {
+        id: "7.5",
+        title: "7.5 - Factoring when A = 1",
+        status: "UPCOMING",
+        duration: "6:20",
+        videoUrl: "",
+        tip: "Find two numbers that MULTIPLY to c and ADD to b."
+      },
+      {
+        id: "7.6",
+        title: "7.6 - Factoring when A > 1",
+        status: "UPCOMING",
+        duration: "7:25",
+        videoUrl: "",
+        tip: "Always check for a GCF first! Then find two numbers that multiply to a · c and add to b."
+      },
+      {
+        id: "7.7",
+        title: "7.7 - Factoring Special Products",
+        status: "UPCOMING",
+        duration: "5:50",
+        videoUrl: "",
+        tip: "Spot Difference of Two Squares: a² − b² = (a + b)(a − b)."
+      },
+      {
+        id: "7.8",
+        title: "7.8 - Factoring Polynomials Completely",
+        status: "UPCOMING",
+        duration: "6:45",
+        videoUrl: "",
+        tip: "Step 1: Factor out the GCF. Step 2: Check for Difference of Squares or trinomial factoring. Step 3: Factor by grouping if 4 terms."
+      }
+    ]
+  },
+  {
+    id: "unit8",
+    shortTitle: "Unit 8: Graphing Quadratics",
+    fullTitle: "UNIT 8: GRAPHING QUADRATIC FUNCTIONS",
+    status: "LOCKED",
+    locked: true,
+    sim: {
+      title: "ORBITAL LAUNCH: PARABOLA OPS",
+      desc: "Tune vertex, standard, and intercept forms to launch rovers cleanly across canyons.",
+      preview: "f(x) = a(x − h)² + k",
+      par: "3 Targets",
+      url: "#"
+    },
+    lessons: [
+      {
+        id: "8.1-8.3",
+        title: "8.1–8.3 - Graphing Quadratics in Standard Form",
+        status: "UPCOMING",
+        duration: "7:15",
+        videoUrl: "",
+        tip: "Find the Axis of Symmetry first with x = -b / (2a), then plug that x back in to get the vertex!"
+      },
+      {
+        id: "8.4",
+        title: "8.4 - Vertex Form",
+        status: "UPCOMING",
+        duration: "6:10",
+        videoUrl: "",
+        tip: "In f(x) = a(x − h)² + k, read the vertex (h, k) directly—flip the sign inside parentheses, keep the sign outside."
+      },
+      {
+        id: "8.5",
+        title: "8.5 - Intercept Form",
+        status: "UPCOMING",
+        duration: "6:25",
+        videoUrl: "",
+        tip: "In f(x) = a(x − p)(x − q), the x-intercepts are p and q, and the vertex sits halfway between them at x = (p + q) / 2."
+      },
+      {
+        id: "8.6",
+        title: "8.6 - Comparing Functions",
+        status: "UPCOMING",
+        duration: "5:50",
+        videoUrl: "",
+        tip: "Linear = constant 1st differences; Exponential = constant ratio; Quadratic = constant 2nd differences."
+      }
+    ]
+  },
+  {
+    id: "unit9",
+    shortTitle: "Unit 9: Solving Quadratics",
+    fullTitle: "UNIT 9: SOLVING QUADRATIC EQUATIONS",
+    status: "LOCKED",
+    locked: true,
+    sim: {
+      title: "ROOT SCANNER: QUADRATIC PROTOCOL",
+      desc: "Solve quadratic trajectories using square roots, the Quadratic Formula, and discriminants.",
+      preview: "x = (-b ± √(b² − 4ac)) / 2a",
+      par: "3 Moves",
+      url: "#"
+    },
+    lessons: [
+      {
+        id: "9.1-9.2",
+        title: "9.1–9.2 - Simplifying Radicals and Solving by Graphing",
+        status: "UPCOMING",
+        duration: "7:05",
+        videoUrl: "",
+        tip: "Pull out the largest perfect square factor (4, 9, 16, 25, 36...) when simplifying square roots."
+      },
+      {
+        id: "9.3",
+        title: "9.3 - Solving by Square Roots",
+        status: "UPCOMING",
+        duration: "5:45",
+        videoUrl: "",
+        tip: "Whenever you take the square root of both sides to solve for x², include BOTH ± solutions!"
+      },
+      {
+        id: "9.4",
+        title: "9.4 - Quadratic Formula",
+        status: "UPCOMING",
+        duration: "7:30",
+        videoUrl: "",
+        tip: "Set the equation equal to 0 first! Check the discriminant (b² − 4ac) to see if there are 2, 1, or 0 real solutions."
+      },
+      {
+        id: "9.5",
+        title: "9.5 - Quadratic Inequalities",
+        status: "UPCOMING",
+        duration: "6:15",
+        videoUrl: "",
+        tip: "Graph the boundary parabola (dashed vs. solid) and test (0, 0) to shade inside or outside the curve."
+      }
+    ]
+  },
+  {
+    id: "unit10",
+    shortTitle: "Unit 10: Data Analysis",
+    fullTitle: "UNIT 10: DATA ANALYSIS AND DISPLAYS",
+    status: "LOCKED",
+    locked: true,
+    sim: {
+      title: "SIGNAL DECODED: STATS & DISTRIBUTIONS",
+      desc: "Calibrate box plots, interquartile ranges, and distribution shapes to decode telemetry.",
+      preview: "IQR = Q₃ − Q₁",
+      par: "3 Moves",
+      url: "#"
+    },
+    lessons: [
+      {
+        id: "10.1",
+        title: "10.1 - Measures of Center and Variation",
+        status: "UPCOMING",
+        duration: "5:50",
+        videoUrl: "",
+        tip: "Always order the data from least to greatest before finding the median and quartiles!"
+      },
+      {
+        id: "10.2",
+        title: "10.2 - Box and Whisker Plots",
+        status: "UPCOMING",
+        duration: "6:05",
+        videoUrl: "",
+        tip: "Every section of a box-and-whisker plot holds 25% of the data, no matter how wide or narrow it looks."
+      },
+      {
+        id: "10.3-10.4",
+        title: "10.3–10.4 - Shapes of Distributions / Choosing a Data Display",
+        status: "UPCOMING",
+        duration: "6:15",
+        videoUrl: "",
+        tip: "Symmetric data → use Mean & Standard Deviation; Skewed data → use Median & IQR."
+      }
+    ]
+  }
+];
