@@ -34,6 +34,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
 
     header.topbar {
@@ -82,6 +83,13 @@
       text-transform: uppercase;
     }
 
+    .nav-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
     nav.main-nav {
       display: flex;
       gap: 0.35rem;
@@ -109,6 +117,30 @@
       background: rgba(56, 189, 248, 0.16);
       color: var(--cyan);
       box-shadow: inset 0 -2px 0 var(--cyan);
+    }
+
+    .btn-desmos-toggle {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      color: #4ade80;
+      padding: 0.52rem 0.95rem;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.16);
+      transition: all 0.18s ease;
+    }
+
+    .btn-desmos-toggle:hover,
+    .btn-desmos-toggle.open {
+      background: rgba(34, 197, 94, 0.28);
+      color: #fff;
+      border-color: #4ade80;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.35);
     }
 
     .student-hud {
@@ -388,6 +420,29 @@
 
     .btn-notes-secondary:hover { border-color: var(--cyan); }
 
+    .btn-lesson-desmos {
+      grid-column: 1 / -1;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #4ade80;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.65rem 1rem;
+      border-radius: 9px;
+      text-align: center;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all 0.15s;
+    }
+
+    .btn-lesson-desmos:hover {
+      background: rgba(34, 197, 94, 0.25);
+      color: #fff;
+    }
+
     .coach-tip-box {
       background: rgba(15, 23, 42, 0.85);
       border-left: 3px solid var(--gold);
@@ -506,6 +561,125 @@
       background: linear-gradient(90deg, rgba(250, 204, 21, 0.2), rgba(23, 37, 68, 0.95));
     }
 
+    /* SLIDE-OUT DESMOS CALCULATOR DRAWER */
+    .desmos-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 18, 0.45);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .desmos-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .desmos-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: min(640px, 94vw);
+      background: var(--bg-panel);
+      border-left: 1.5px solid var(--border-cyan);
+      box-shadow: -18px 0 50px rgba(0, 0, 0, 0.7);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .desmos-drawer.open {
+      transform: translateX(0);
+    }
+
+    .desmos-drawer-header {
+      padding: 0.85rem 1.15rem;
+      background: rgba(7, 13, 23, 0.95);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .desmos-drawer-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .desmos-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .desmos-mode-switch {
+      display: flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+
+    .desmos-mode-switch button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .desmos-mode-switch button.active {
+      background: var(--cyan);
+      color: #06101f;
+    }
+
+    .btn-close-drawer {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+      padding: 0.4rem 0.75rem;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-close-drawer:hover {
+      background: rgba(244, 63, 94, 0.3);
+      color: #fff;
+    }
+
+    .desmos-frame-body {
+      flex: 1;
+      width: 100%;
+      background: #fff;
+      position: relative;
+    }
+
+    .desmos-frame-body iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
     .view-section { display: none; }
     .view-section.active { display: block; }
 
@@ -604,12 +778,17 @@
       </div>
     </div>
 
-    <nav class="main-nav" id="mainNav">
-      <button class="active" data-view="playbook">Course Playbook</button>
-      <button data-view="gym">Foundations Gym</button>
-      <button data-view="arcade">Unit Arcade</button>
-      <button data-view="admin">Coach Admin View</button>
-    </nav>
+    <div class="nav-cluster">
+      <nav class="main-nav" id="mainNav">
+        <button class="active" data-view="playbook">Course Playbook</button>
+        <button data-view="gym">Foundations Gym</button>
+        <button data-view="arcade">Unit Arcade</button>
+        <button data-view="admin">Coach Admin View</button>
+      </nav>
+      <button class="btn-desmos-toggle" id="desmosToggleBtn" onclick="toggleDesmosDrawer()">
+        🧮 Desmos Calculator
+      </button>
+    </div>
 
     <div class="student-hud" id="studentHud">
       <div class="hud-info">
@@ -663,6 +842,9 @@
             </a>
             <a href="#" target="_blank" rel="noopener" class="btn-notes-secondary" id="keyPdfBtn">
               ✅ Completed Practice Key
+            </a>
+            <a href="#" target="_blank" rel="noopener" class="btn-lesson-desmos" id="lessonDesmosBtn">
+              📈 Open Interactive Desmos Graph for This Lesson
             </a>
           </div>
 
@@ -793,6 +975,24 @@
 
   </main>
 
+  <!-- SLIDE-OUT DESMOS DRAWER -->
+  <div class="desmos-backdrop" id="desmosBackdrop" onclick="toggleDesmosDrawer(false)"></div>
+  <aside class="desmos-drawer" id="desmosDrawer" aria-label="Desmos Calculator Drawer">
+    <div class="desmos-drawer-header">
+      <div class="desmos-drawer-title">🧮 Desmos Calculator</div>
+      <div class="desmos-controls">
+        <div class="desmos-mode-switch">
+          <button id="desmosGraphBtn" class="active" onclick="setDesmosMode('graphing')">Graphing</button>
+          <button id="desmosSciBtn" onclick="setDesmosMode('scientific')">Scientific</button>
+        </div>
+        <button class="btn-close-drawer" onclick="toggleDesmosDrawer(false)">✕ Close</button>
+      </div>
+    </div>
+    <div class="desmos-frame-body">
+      <iframe id="desmosIframe" title="Desmos Calculator"></iframe>
+    </div>
+  </aside>
+
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="curriculum.js"></script>
 
@@ -803,6 +1003,42 @@
     let studentName = localStorage.getItem("cp_student_name") || "JORDAN MILLER • PER 3";
     let ytReady = false;
     let activeLessonForYt = null;
+    let desmosLoadedMode = null;
+
+    function toggleDesmosDrawer(forceState) {
+      const drawer = document.getElementById("desmosDrawer");
+      const backdrop = document.getElementById("desmosBackdrop");
+      const btn = document.getElementById("desmosToggleBtn");
+      const willOpen = typeof forceState === "boolean" ? forceState : !drawer.classList.contains("open");
+
+      drawer.classList.toggle("open", willOpen);
+      backdrop.classList.toggle("open", willOpen);
+      btn.classList.toggle("open", willOpen);
+
+      if (willOpen && !desmosLoadedMode) {
+        setDesmosMode("graphing");
+      }
+    }
+
+    function setDesmosMode(mode) {
+      const iframe = document.getElementById("desmosIframe");
+      const graphBtn = document.getElementById("desmosGraphBtn");
+      const sciBtn = document.getElementById("desmosSciBtn");
+
+      graphBtn.classList.toggle("active", mode === "graphing");
+      sciBtn.classList.toggle("active", mode === "scientific");
+
+      if (desmosLoadedMode !== mode) {
+        iframe.src = mode === "scientific"
+          ? "https://www.desmos.com/scientific"
+          : "https://www.desmos.com/calculator";
+        desmosLoadedMode = mode;
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") toggleDesmosDrawer(false);
+    });
 
     function onYouTubeIframeAPIReady() {
       ytReady = true;
@@ -926,6 +1162,15 @@
 
       document.getElementById("notesPdfBtn").href = lesson.notesUrl || `notes/${lesson.id}-notes.pdf`;
       document.getElementById("keyPdfBtn").href = lesson.keyUrl || `keys/${lesson.id}-key.pdf`;
+
+      const lessonDesmosBtn = document.getElementById("lessonDesmosBtn");
+      if (lesson.desmosUrl) {
+        lessonDesmosBtn.href = lesson.desmosUrl;
+        lessonDesmosBtn.style.display = "flex";
+      } else {
+        lessonDesmosBtn.style.display = "none";
+      }
+
       document.getElementById("coachTipText").textContent = lesson.tip;
 
       const durationLabel = document.getElementById("lessonDurationLabel");
