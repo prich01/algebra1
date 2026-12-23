@@ -793,6 +793,7 @@
 
   </main>
 
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script src="curriculum.js"></script>
 
   <script>
@@ -800,6 +801,34 @@
     let currentLessonIndex = 0;
     let activeMinutes = parseInt(localStorage.getItem("cp_active_mins") || "38", 10);
     let studentName = localStorage.getItem("cp_student_name") || "JORDAN MILLER • PER 3";
+    let ytReady = false;
+    let activeLessonForYt = null;
+
+    function onYouTubeIframeAPIReady() {
+      ytReady = true;
+      if (activeLessonForYt && activeLessonForYt.videoUrl) {
+        bindYouTubeDuration();
+      }
+    }
+
+    function bindYouTubeDuration() {
+      const durationLabel = document.getElementById("lessonDurationLabel");
+      const iframeEl = document.getElementById("ytLessonPlayer");
+      if (!ytReady || !iframeEl || !window.YT || !window.YT.Player) return;
+
+      new YT.Player("ytLessonPlayer", {
+        events: {
+          onReady: (e) => {
+            const secs = Math.round(e.target.getDuration());
+            if (secs > 0) {
+              const m = Math.floor(secs / 60);
+              const s = String(secs % 60).padStart(2, "0");
+              durationLabel.textContent = `Walkthrough (${m}:${s})`;
+            }
+          }
+        }
+      });
+    }
 
     function updateHUD() {
       const bonusPts = Math.min(5, Math.floor(activeMinutes / 10));
@@ -892,23 +921,30 @@
 
       const lesson = unit.lessons[currentLessonIndex];
       if (!lesson) return;
+      activeLessonForYt = lesson;
       document.getElementById("selectedLessonTitle").textContent = lesson.title;
-      document.getElementById("lessonDurationLabel").textContent = `Walkthrough (${lesson.duration})`;
 
       document.getElementById("notesPdfBtn").href = lesson.notesUrl || `notes/${lesson.id}-notes.pdf`;
       document.getElementById("keyPdfBtn").href = lesson.keyUrl || `keys/${lesson.id}-key.pdf`;
       document.getElementById("coachTipText").textContent = lesson.tip;
 
+      const durationLabel = document.getElementById("lessonDurationLabel");
       const videoContainer = document.getElementById("videoContainer");
+
       if (lesson.videoUrl) {
-        videoContainer.innerHTML = `<iframe src="${lesson.videoUrl}" allowfullscreen></iframe>`;
+        durationLabel.textContent = "Walkthrough";
+        const sep = lesson.videoUrl.includes("?") ? "&" : "?";
+        const apiUrl = `${lesson.videoUrl}${sep}enablejsapi=1`;
+        videoContainer.innerHTML = `<iframe id="ytLessonPlayer" src="${apiUrl}" allowfullscreen></iframe>`;
+        bindYouTubeDuration();
       } else {
+        durationLabel.textContent = "Video Coming Soon";
         videoContainer.innerHTML = `
           <div class="video-placeholder">
             <div class="play-circle">▶</div>
-            <strong style="font-size: 0.95rem; margin-bottom: 0.3rem;">Coach Prichard Lesson Walkthrough (${lesson.duration})</strong>
+            <strong style="font-size: 0.95rem; margin-bottom: 0.3rem;">Coach Prichard Lesson Walkthrough</strong>
             <span style="font-size: 0.78rem; color: var(--text-muted); max-width: 420px;">
-              Add your YouTube embed link or Google Drive preview URL to <code>videoUrl</code> for Lesson ${lesson.id} inside <code>curriculum.js</code>.
+              Add your YouTube embed link to <code>videoUrl</code> for Lesson ${lesson.id} inside <code>curriculum.js</code>.
             </span>
           </div>
         `;
