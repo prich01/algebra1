@@ -312,6 +312,22 @@
       box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
     }
 
+    .lesson-card.review-card {
+      margin-top: 0.35rem;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.1), var(--bg-card));
+      border-color: rgba(250, 204, 21, 0.35);
+    }
+
+    .lesson-card.review-card:hover {
+      border-color: var(--gold);
+    }
+
+    .lesson-card.review-card.selected {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), var(--bg-card));
+      border-color: var(--gold);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.22);
+    }
+
     .lesson-card-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 0.35rem; line-height: 1.3; }
 
     .lesson-status {
@@ -327,6 +343,7 @@
     .status-done { background: rgba(34, 197, 94, 0.18); color: var(--emerald); }
     .status-today { background: rgba(56, 189, 248, 0.22); color: var(--cyan); }
     .status-upcoming { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); }
+    .status-review { background: rgba(250, 204, 21, 0.2); color: var(--gold); }
 
     .video-header {
       display: flex;
@@ -819,14 +836,14 @@
         <div class="panel">
           <div class="panel-title">
             <span>Playbook Timeline</span>
-            <span id="lessonCountLabel">5 Lessons</span>
+            <span id="lessonCountLabel">5 Lessons + Review</span>
           </div>
           <div class="lesson-list" id="lessonList"></div>
         </div>
 
         <div class="panel">
           <div class="panel-title">
-            <span>Game Film & Guided Notes</span>
+            <span id="centerPanelHeader">Game Film & Guided Notes</span>
             <span id="lessonDurationLabel">Walkthrough</span>
           </div>
 
@@ -998,11 +1015,11 @@
 
   <script>
     let currentUnitIndex = 0;
-    let currentLessonIndex = 0;
+    let currentSelection = "lesson-0"; // "lesson-0", "lesson-1", ..., or "review"
     let activeMinutes = parseInt(localStorage.getItem("cp_active_mins") || "38", 10);
     let studentName = localStorage.getItem("cp_student_name") || "JORDAN MILLER • PER 3";
     let ytReady = false;
-    let activeLessonForYt = null;
+    let activeItemForYt = null;
     let desmosLoadedMode = null;
 
     function toggleDesmosDrawer(forceState) {
@@ -1042,7 +1059,7 @@
 
     function onYouTubeIframeAPIReady() {
       ytReady = true;
-      if (activeLessonForYt && activeLessonForYt.videoUrl) {
+      if (activeItemForYt && activeItemForYt.videoUrl) {
         bindYouTubeDuration();
       }
     }
@@ -1107,7 +1124,7 @@
         if (!unit.locked) {
           btn.onclick = () => {
             currentUnitIndex = idx;
-            currentLessonIndex = 0;
+            currentSelection = "lesson-0";
             renderPlaybook();
           };
         }
@@ -1120,7 +1137,7 @@
       const unit = CURRICULUM_DATA[currentUnitIndex];
       document.getElementById("activeUnitHeading").textContent = unit.fullTitle;
       document.getElementById("unitStatusBadge").textContent = unit.status;
-      document.getElementById("lessonCountLabel").textContent = `${unit.lessons.length} Lessons`;
+      document.getElementById("lessonCountLabel").textContent = `${unit.lessons.length} Lessons${unit.review ? " + Review" : ""}`;
 
       document.getElementById("simTitle").textContent = unit.sim.title;
       document.getElementById("simDesc").textContent = unit.sim.desc;
@@ -1137,9 +1154,12 @@
 
       const list = document.getElementById("lessonList");
       list.innerHTML = "";
+
+      // Render regular lessons
       unit.lessons.forEach((lesson, idx) => {
+        const key = `lesson-${idx}`;
         const card = document.createElement("div");
-        card.className = `lesson-card ${idx === currentLessonIndex ? "selected" : ""}`;
+        card.className = `lesson-card ${currentSelection === key ? "selected" : ""}`;
         let statusClass = "status-upcoming";
         if (lesson.status.includes("COMPLETED")) statusClass = "status-done";
         if (lesson.status.includes("ACTIVE")) statusClass = "status-today";
@@ -1149,47 +1169,82 @@
           <span class="lesson-status ${statusClass}">${lesson.status}</span>
         `;
         card.onclick = () => {
-          currentLessonIndex = idx;
+          currentSelection = key;
           renderPlaybook();
         };
         list.appendChild(card);
       });
 
-      const lesson = unit.lessons[currentLessonIndex];
-      if (!lesson) return;
-      activeLessonForYt = lesson;
-      document.getElementById("selectedLessonTitle").textContent = lesson.title;
+      // Render Unit Test Review slot at the bottom of the timeline
+      if (unit.review) {
+        const revCard = document.createElement("div");
+        revCard.className = `lesson-card review-card ${currentSelection === "review" ? "selected" : ""}`;
+        revCard.innerHTML = `
+          <div class="lesson-card-title">🏆 ${unit.review.title}</div>
+          <span class="lesson-status status-review">${unit.review.status || "EXAM PREP"}</span>
+        `;
+        revCard.onclick = () => {
+          currentSelection = "review";
+          renderPlaybook();
+        };
+        list.appendChild(revCard);
+      }
 
-      document.getElementById("notesPdfBtn").href = lesson.notesUrl || `notes/${lesson.id}-notes.pdf`;
-      document.getElementById("keyPdfBtn").href = lesson.keyUrl || `keys/${lesson.id}-key.pdf`;
+      // Determine active item (either selected lesson or unit review)
+      const isReview = currentSelection === "review" && unit.review;
+      const lessonIdx = isReview ? 0 : parseInt(currentSelection.replace("lesson-", ""), 10) || 0;
+      const item = isReview ? unit.review : unit.lessons[lessonIdx];
+      if (!item) return;
+
+      activeItemForYt = item;
+      document.getElementById("selectedLessonTitle").textContent = isReview ? `🏆 ${item.title}` : item.title;
+      document.getElementById("centerPanelHeader").textContent = isReview
+        ? "Unit Exam Review & Study Guide"
+        : "Game Film & Guided Notes";
+
+      const notesBtn = document.getElementById("notesPdfBtn");
+      const keyBtn = document.getElementById("keyPdfBtn");
+
+      if (isReview) {
+        notesBtn.innerHTML = "📄 Download Study Guide (PDF)";
+        keyBtn.innerHTML = "✅ Completed Review Key";
+        notesBtn.href = item.notesUrl || `notes/${unit.id}-review.pdf`;
+        keyBtn.href = item.keyUrl || `keys/${unit.id}-review-key.pdf`;
+      } else {
+        notesBtn.innerHTML = "📄 Download Guided Notes (PDF)";
+        keyBtn.innerHTML = "✅ Completed Practice Key";
+        notesBtn.href = item.notesUrl || `notes/${item.id}-notes.pdf`;
+        keyBtn.href = item.keyUrl || `keys/${item.id}-key.pdf`;
+      }
 
       const lessonDesmosBtn = document.getElementById("lessonDesmosBtn");
-      if (lesson.desmosUrl) {
-        lessonDesmosBtn.href = lesson.desmosUrl;
+      if (item.desmosUrl) {
+        lessonDesmosBtn.href = item.desmosUrl;
         lessonDesmosBtn.style.display = "flex";
       } else {
         lessonDesmosBtn.style.display = "none";
       }
 
-      document.getElementById("coachTipText").textContent = lesson.tip;
+      document.getElementById("coachTipText").textContent = item.tip;
 
       const durationLabel = document.getElementById("lessonDurationLabel");
       const videoContainer = document.getElementById("videoContainer");
 
-      if (lesson.videoUrl) {
+      if (item.videoUrl) {
         durationLabel.textContent = "Walkthrough";
-        const sep = lesson.videoUrl.includes("?") ? "&" : "?";
-        const apiUrl = `${lesson.videoUrl}${sep}enablejsapi=1`;
+        const sep = item.videoUrl.includes("?") ? "&" : "?";
+        const apiUrl = `${item.videoUrl}${sep}enablejsapi=1`;
         videoContainer.innerHTML = `<iframe id="ytLessonPlayer" src="${apiUrl}" allowfullscreen></iframe>`;
         bindYouTubeDuration();
       } else {
         durationLabel.textContent = "Video Coming Soon";
+        const targetLabel = isReview ? `${unit.shortTitle} Test Review` : `Lesson ${item.id}`;
         videoContainer.innerHTML = `
           <div class="video-placeholder">
             <div class="play-circle">▶</div>
-            <strong style="font-size: 0.95rem; margin-bottom: 0.3rem;">Coach Prichard Lesson Walkthrough</strong>
+            <strong style="font-size: 0.95rem; margin-bottom: 0.3rem;">Coach Prichard ${isReview ? "Review" : "Lesson"} Walkthrough</strong>
             <span style="font-size: 0.78rem; color: var(--text-muted); max-width: 420px;">
-              Add your YouTube embed link to <code>videoUrl</code> for Lesson ${lesson.id} inside <code>curriculum.js</code>.
+              Add your YouTube embed link to <code>videoUrl</code> for ${targetLabel} inside <code>curriculum.js</code>.
             </span>
           </div>
         `;
