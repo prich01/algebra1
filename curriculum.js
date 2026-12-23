@@ -24,7 +24,7 @@ const CURRICULUM_DATA = [
         id: "1.1",
         title: "1.1 - Solving Simple Equations",
         status: "ACTIVE • TODAY",
-        duration: "5:40",
+        duration: "4:21",
         videoUrl: "https://www.youtube.com/embed/2enFZO1RLZ0",
         tip: "Use inverse operations (+/− and ×/÷) to isolate the variable—whatever you do to one side, do to the other."
       },
@@ -33,7 +33,7 @@ const CURRICULUM_DATA = [
         title: "1.2 - Solving Multi-Step Equations",
         status: "UPCOMING",
         duration: "6:15",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/IEgVh9TsUpQ",
         tip: "Distribute first and combine like terms on each side BEFORE moving terms across the equals sign."
       },
       {
@@ -41,7 +41,7 @@ const CURRICULUM_DATA = [
         title: "1.5 - Solving Equations with Variables on Both Sides",
         status: "UPCOMING",
         duration: "6:45",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/PYoPV3mJ7-g",
         tip: "Collect variable terms on one side first. Watch for special cases: 5 = 5 means Infinite Solutions; 5 = 9 means No Solution."
       },
       {
@@ -49,7 +49,7 @@ const CURRICULUM_DATA = [
         title: "1.6 - Absolute Value Equations",
         status: "UPCOMING",
         duration: "7:10",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/HSMnyvSx-kQ",
         tip: "Isolate the absolute value bars FIRST, then split into two equations (+ and −). Always check for extraneous solutions!"
       },
       {
@@ -57,7 +57,7 @@ const CURRICULUM_DATA = [
         title: "1.7 - Literal Equations",
         status: "UPCOMING",
         duration: "5:50",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/Sm_8QmnHOB8",
         tip: "Treat every other variable like an ordinary number—circle the target variable and undo operations around it in reverse PEMDAS order."
       }
     ]
