@@ -36,7 +36,6 @@
       flex-direction: column;
     }
 
-    /* TOP NAVIGATION BAR */
     header.topbar {
       background: rgba(10, 18, 32, 0.92);
       backdrop-filter: blur(12px);
@@ -52,11 +51,7 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-    }
+    .brand { display: flex; align-items: center; gap: 0.85rem; }
 
     .crest {
       width: 42px;
@@ -116,7 +111,6 @@
       box-shadow: inset 0 -2px 0 var(--cyan);
     }
 
-    /* STUDENT HUD */
     .student-hud {
       display: flex;
       align-items: center;
@@ -127,11 +121,7 @@
       border-radius: 10px;
     }
 
-    .hud-info {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
+    .hud-info { display: flex; flex-direction: column; gap: 0.25rem; }
 
     .hud-top {
       display: flex;
@@ -171,7 +161,6 @@
       cursor: pointer;
     }
 
-    /* MAIN CONTAINER */
     main.container {
       max-width: 1380px;
       width: 100%;
@@ -180,10 +169,9 @@
       flex: 1;
     }
 
-    /* UNIT SELECTOR RIBBON */
     .unit-ribbon {
       display: flex;
-      gap: 0.6rem;
+      gap: 0.55rem;
       overflow-x: auto;
       padding-bottom: 0.75rem;
       margin-bottom: 1.25rem;
@@ -193,22 +181,19 @@
       background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
       color: var(--text-muted);
-      padding: 0.55rem 1rem;
+      padding: 0.52rem 0.9rem;
       border-radius: 9px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       transition: all 0.2s;
     }
 
-    .unit-pill:hover:not(.locked) {
-      border-color: var(--cyan);
-      color: var(--text-main);
-    }
+    .unit-pill:hover:not(.locked) { border-color: var(--cyan); color: var(--text-main); }
 
     .unit-pill.active {
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.9));
@@ -217,10 +202,7 @@
       box-shadow: 0 0 18px var(--cyan-glow);
     }
 
-    .unit-pill.locked {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    .unit-pill.locked { opacity: 0.5; cursor: not-allowed; }
 
     .unit-header-bar {
       display: flex;
@@ -248,10 +230,9 @@
       font-weight: 700;
     }
 
-    /* 3-COLUMN PLAYBOOK WORKSPACE */
     .playbook-grid {
       display: grid;
-      grid-template-columns: 325px 1fr 340px;
+      grid-template-columns: 335px 1fr 340px;
       gap: 1.25rem;
       align-items: start;
     }
@@ -280,27 +261,18 @@
       justify-content: space-between;
     }
 
-    /* LEFT: LESSON TIMELINE */
-    .lesson-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
+    .lesson-list { display: flex; flex-direction: column; gap: 0.6rem; }
 
     .lesson-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
-      padding: 0.85rem;
+      padding: 0.8rem 0.85rem;
       cursor: pointer;
       transition: all 0.18s ease;
-      position: relative;
     }
 
-    .lesson-card:hover {
-      background: var(--bg-card-hover);
-      border-color: rgba(148, 163, 184, 0.4);
-    }
+    .lesson-card:hover { background: var(--bg-card-hover); border-color: rgba(148, 163, 184, 0.4); }
 
     .lesson-card.selected {
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), var(--bg-card));
@@ -308,15 +280,11 @@
       box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
     }
 
-    .lesson-card-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 0.35rem;
-    }
+    .lesson-card-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 0.35rem; line-height: 1.3; }
 
     .lesson-status {
       display: inline-block;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       padding: 0.15rem 0.5rem;
       border-radius: 5px;
@@ -328,7 +296,6 @@
     .status-today { background: rgba(56, 189, 248, 0.22); color: var(--cyan); }
     .status-upcoming { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); }
 
-    /* CENTER: GAME FILM & GUIDED NOTES */
     .video-header {
       display: flex;
       justify-content: space-between;
@@ -338,10 +305,7 @@
       flex-wrap: wrap;
     }
 
-    .video-header h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
+    .video-header h3 { font-size: 1.05rem; font-weight: 700; }
 
     .video-frame-wrap {
       position: relative;
@@ -354,11 +318,7 @@
       margin-bottom: 1rem;
     }
 
-    .video-frame-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
+    .video-frame-wrap iframe { width: 100%; height: 100%; border: 0; }
 
     .video-placeholder {
       width: 100%;
@@ -439,7 +399,6 @@
 
     .coach-tip-box strong { color: var(--gold); }
 
-    /* RIGHT: INTERACTIVE UNIT LAB */
     .lab-panel {
       border-color: var(--border-cyan);
       box-shadow: 0 0 28px rgba(56, 189, 248, 0.12);
@@ -468,7 +427,7 @@
       border: 1px solid var(--border-cyan);
       padding: 0.65rem;
       border-radius: 8px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: #fff;
       margin: 0.6rem 0;
@@ -497,10 +456,7 @@
       text-transform: uppercase;
     }
 
-    .stat-box strong {
-      font-size: 0.92rem;
-      color: var(--gold);
-    }
+    .stat-box strong { font-size: 0.92rem; color: var(--gold); }
 
     .btn-launch-sim {
       display: block;
@@ -531,7 +487,6 @@
       margin-top: 0.65rem;
     }
 
-    /* BOTTOM FOUNDATIONS GYM STRIP */
     .foundations-strip {
       margin-top: 1.35rem;
       background: linear-gradient(90deg, rgba(250, 204, 21, 0.12), rgba(15, 23, 42, 0.95));
@@ -551,15 +506,10 @@
       background: linear-gradient(90deg, rgba(250, 204, 21, 0.2), rgba(23, 37, 68, 0.95));
     }
 
-    /* SECONDARY VIEWS (GYM, ARCADE, ADMIN) */
     .view-section { display: none; }
     .view-section.active { display: block; }
 
-    /* PLASMA GRID MULTIPLICATION GAME */
-    .gym-wrapper {
-      max-width: 720px;
-      margin: 0 auto;
-    }
+    .gym-wrapper { max-width: 720px; margin: 0 auto; }
 
     .gym-hud {
       display: flex;
@@ -603,21 +553,11 @@
       transition: all 0.12s;
     }
 
-    .grid-cell:hover {
-      background: rgba(56, 189, 248, 0.25);
-      border-color: var(--cyan);
-    }
-
-    .grid-cell.header-cell {
-      background: rgba(250, 204, 21, 0.14);
-      color: var(--gold);
-      cursor: default;
-    }
-
+    .grid-cell:hover { background: rgba(56, 189, 248, 0.25); border-color: var(--cyan); }
+    .grid-cell.header-cell { background: rgba(250, 204, 21, 0.14); color: var(--gold); cursor: default; }
     .grid-cell.flash-good { background: var(--emerald) !important; color: #051b0e; }
     .grid-cell.flash-bad { background: var(--rose) !important; color: #fff; }
 
-    /* COACH ADMIN TABLE */
     .admin-table {
       width: 100%;
       border-collapse: collapse;
@@ -646,7 +586,6 @@
       border-radius: 999px;
     }
 
-    /* ARCADE GRID */
     .arcade-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -656,7 +595,6 @@
 </head>
 <body>
 
-  <!-- TOP NAVIGATION -->
   <header class="topbar">
     <div class="brand">
       <div class="crest">CP</div>
@@ -699,7 +637,6 @@
       </div>
 
       <div class="playbook-grid">
-        <!-- LEFT COLUMN: LESSON TIMELINE -->
         <div class="panel">
           <div class="panel-title">
             <span>Playbook Timeline</span>
@@ -708,7 +645,6 @@
           <div class="lesson-list" id="lessonList"></div>
         </div>
 
-        <!-- CENTER COLUMN: GAME FILM & GUIDED NOTES -->
         <div class="panel">
           <div class="panel-title">
             <span>Game Film & Guided Notes</span>
@@ -732,11 +668,10 @@
 
           <div class="coach-tip-box">
             <strong>⚡ COACH'S PLAYBOOK TIP:</strong>
-            <span id="coachTipText">Use inverse operations to isolate the variable—whatever you do to one side, do to the other.</span>
+            <span id="coachTipText">Use inverse operations to isolate the variable.</span>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: INTERACTIVE UNIT LAB -->
         <div class="panel lab-panel">
           <div class="panel-title">
             <span>Unit Interactive Lab</span>
@@ -776,7 +711,6 @@
         </div>
       </div>
 
-      <!-- BOTTOM FOUNDATIONS GYM STRIP -->
       <div class="foundations-strip" onclick="switchView('gym')">
         <div>
           <strong style="color: var(--gold); font-size: 0.92rem;">
@@ -790,7 +724,7 @@
       </div>
     </section>
 
-    <!-- VIEW 2: FOUNDATIONS GYM (PLAYABLE MULTIPLICATION GAME) -->
+    <!-- VIEW 2: FOUNDATIONS GYM -->
     <section id="view-gym" class="view-section">
       <div class="gym-wrapper panel">
         <div class="panel-title">
@@ -820,7 +754,7 @@
     <!-- VIEW 3: UNIT ARCADE -->
     <section id="view-arcade" class="view-section">
       <div class="unit-header-bar">
-        <h2>ALGEBRA 1 UNIT SIMULATION ARCADE</h2>
+        <h2>ALGEBRA 1 UNIT SIMULATION ARCADE (UNITS 1–10)</h2>
         <span class="badge-live">UNLOCKS AS UNITS PROGRESS</span>
       </div>
       <div class="arcade-grid" id="arcadeGrid"></div>
@@ -839,7 +773,7 @@
           </select>
         </div>
         <p style="font-size: 0.84rem; color: var(--text-muted);">
-          Rule: <strong>1 Bonus Point per 10 active minutes</strong> (capped at +5 pts per Unit Test). Once you connect Supabase Google Login, this table populates automatically from student sessions.
+          Rule: <strong>1 Bonus Point per 10 active minutes</strong> (capped at +5 pts per Unit Test).
         </p>
         <table class="admin-table">
           <thead>
@@ -859,167 +793,11 @@
 
   </main>
 
-  <script>
-    /* =========================================================================
-       1. COACH PRICHARD'S CURRICULUM CONFIG
-       Paste your YouTube embed links or Google Drive PDF links below!
-       ========================================================================= */
-    const CURRICULUM_DATA = [
-      {
-        id: "unit1",
-        shortTitle: "Unit 1: Solving Linear Equations",
-        fullTitle: "UNIT 1: SOLVING LINEAR EQUATIONS",
-        status: "ACTIVE PLAYBOOK",
-        locked: false,
-        sim: {
-          title: "EQUILIBRIUM: REACTOR CORE",
-          desc: "Apply inverse operations to both sides of a dual-chamber reactor to isolate the variable.",
-          preview: "2(x + 3) = 5x − 10",
-          par: "4 Moves",
-          url: "games/unit1-reactor.html"
-        },
-        lessons: [
-          {
-            id: "1.1",
-            title: "1.1 - Solving Simple Equations",
-            status: "COMPLETED",
-            duration: "5:40",
-            // Paste your YouTube embed URL (https://www.youtube.com/embed/VIDEO_ID) or Google Drive /preview link:
-            videoUrl: "",
-            notesPdf: "https://drive.google.com/",
-            keyPdf: "https://drive.google.com/",
-            tip: "Use inverse operations (+/− and ×/÷) to isolate the variable—whatever you do to one side, do to the other."
-          },
-          {
-            id: "1.2",
-            title: "1.2 - Solving Multi-step Equations",
-            status: "COMPLETED",
-            duration: "6:15",
-            videoUrl: "",
-            notesPdf: "https://drive.google.com/",
-            keyPdf: "https://drive.google.com/",
-            tip: "Distribute first and combine like terms on each side BEFORE moving terms across the equals sign."
-          },
-          {
-            id: "1.5",
-            title: "1.5 - Solving Equations with Variables on Both Sides",
-            status: "ACTIVE • TODAY",
-            duration: "6:45",
-            videoUrl: "",
-            notesPdf: "https://drive.google.com/",
-            keyPdf: "https://drive.google.com/",
-            tip: "Collect variable terms on one side first. Watch for special cases: 5 = 5 means Infinite Solutions; 5 = 9 means No Solution."
-          },
-          {
-            id: "1.6",
-            title: "1.6 - Solving Absolute Value Equations",
-            status: "UPCOMING",
-            duration: "7:10",
-            videoUrl: "",
-            notesPdf: "https://drive.google.com/",
-            keyPdf: "https://drive.google.com/",
-            tip: "Isolate the absolute value bars FIRST, then split into two equations (+ and −). Always check for extraneous solutions!"
-          },
-          {
-            id: "1.7",
-            title: "1.7 - Solving Literal Equations",
-            status: "UPCOMING",
-            duration: "5:50",
-            videoUrl: "",
-            notesPdf: "https://drive.google.com/",
-            keyPdf: "https://drive.google.com/",
-            tip: "Treat every other variable like an ordinary number—circle the target variable and undo operations around it in reverse PEMDAS order."
-          }
-        ]
-      },
-      {
-        id: "unit2",
-        shortTitle: "Unit 2: Solving Linear Inequalities",
-        fullTitle: "UNIT 2: SOLVING LINEAR INEQUALITIES",
-        status: "UPCOMING UNIT",
-        locked: false,
-        sim: {
-          title: "REACTOR CORE: CONTAINMENT MODE",
-          desc: "Solve multi-step and compound inequalities and plot open/closed solution rays on the number line.",
-          preview: "-3x + 4 ≥ 19",
-          par: "2 Moves",
-          url: "games/unit1-reactor.html"
-        },
-        lessons: [
-          {
-            id: "2.1",
-            title: "2.1 - Writing and Graphing Inequalities",
-            status: "UPCOMING",
-            duration: "5:15",
-            videoUrl: "",
-            notesPdf: "https://drive.google.com/",
-            keyPdf: "https://drive.google.com/",
-            tip: "Use an open circle (○) for < or > and a closed circle (●) for ≤ or ≥."
-          },
-          {
-            id: "2.2",
-            title: "2.2 - Solving Inequalities Using Multiplication or Division",
-            status: "UPCOMING",
-            duration: "6:10",
-            videoUrl: "",
-            notesPdf: "https://drive.google.com/",
-            keyPdf: "https://drive.google.com/",
-            tip: "Whenever you multiply or divide both sides by a NEGATIVE number, flip the inequality symbol!"
-          }
-        ]
-      },
-      {
-        id: "unit3",
-        shortTitle: "Unit 3: Graphing Linear Functions",
-        fullTitle: "UNIT 3: GRAPHING LINEAR FUNCTIONS",
-        status: "LOCKED • NEXT MONTH",
-        locked: true,
-        sim: {
-          title: "LASER TRAJECTORY: SLOPE COMMAND",
-          desc: "Tune slope (m) and y-intercept (b) emitters to thread laser beams through asteroid gates.",
-          preview: "y = -2/3x + 4",
-          par: "3 Targets",
-          url: "#"
-        },
-        lessons: []
-      },
-      {
-        id: "unit4",
-        shortTitle: "Unit 4: Writing Linear Functions",
-        fullTitle: "UNIT 4: WRITING LINEAR FUNCTIONS",
-        status: "LOCKED",
-        locked: true,
-        sim: {
-          title: "INTERCEPT: DRONE PURSUIT",
-          desc: "Write equations in slope-intercept and point-slope form to lock onto moving targets.",
-          preview: "y − y₁ = m(x − x₁)",
-          par: "3 Moves",
-          url: "#"
-        },
-        lessons: []
-      },
-      {
-        id: "unit5",
-        shortTitle: "Unit 5: Systems of Linear Equations",
-        fullTitle: "UNIT 5: SYSTEMS OF LINEAR EQUATIONS",
-        status: "LOCKED",
-        locked: true,
-        sim: {
-          title: "SYSTEM OVERRIDE: ELIMINATION LAB",
-          desc: "Eliminate variables and pinpoint intersection coordinates.",
-          preview: "{ 2x + y = 9 | x − y = 3 }",
-          par: "3 Moves",
-          url: "#"
-        },
-        lessons: []
-      }
-    ];
+  <script src="curriculum.js"></script>
 
-    /* =========================================================================
-       2. STATE & NAVIGATION LOGIC
-       ========================================================================= */
+  <script>
     let currentUnitIndex = 0;
-    let currentLessonIndex = 0; // Defaults to 1.1 - Solving Simple Equations
+    let currentLessonIndex = 0;
     let activeMinutes = parseInt(localStorage.getItem("cp_active_mins") || "38", 10);
     let studentName = localStorage.getItem("cp_student_name") || "JORDAN MILLER • PER 3";
 
@@ -1054,9 +832,6 @@
       });
     }
 
-    /* =========================================================================
-       3. RENDER PLAYBOOK (UNITS, LESSONS, VIDEO & NOTES)
-       ========================================================================= */
     function renderUnitRibbon() {
       const ribbon = document.getElementById("unitRibbon");
       ribbon.innerHTML = "";
@@ -1082,7 +857,6 @@
       document.getElementById("unitStatusBadge").textContent = unit.status;
       document.getElementById("lessonCountLabel").textContent = `${unit.lessons.length} Lessons`;
 
-      // Right-column Simulation Card
       document.getElementById("simTitle").textContent = unit.sim.title;
       document.getElementById("simDesc").textContent = unit.sim.desc;
       document.getElementById("simPreviewEq").textContent = unit.sim.preview;
@@ -1096,7 +870,6 @@
         }
       };
 
-      // Left-column Lesson Timeline
       const list = document.getElementById("lessonList");
       list.innerHTML = "";
       unit.lessons.forEach((lesson, idx) => {
@@ -1117,13 +890,13 @@
         list.appendChild(card);
       });
 
-      // Center-column Game Film & Guided Notes
       const lesson = unit.lessons[currentLessonIndex];
       if (!lesson) return;
       document.getElementById("selectedLessonTitle").textContent = lesson.title;
       document.getElementById("lessonDurationLabel").textContent = `Walkthrough (${lesson.duration})`;
-      document.getElementById("notesPdfBtn").href = lesson.notesPdf;
-      document.getElementById("keyPdfBtn").href = lesson.keyPdf;
+
+      document.getElementById("notesPdfBtn").href = lesson.notesUrl || `notes/${lesson.id}-notes.pdf`;
+      document.getElementById("keyPdfBtn").href = lesson.keyUrl || `keys/${lesson.id}-key.pdf`;
       document.getElementById("coachTipText").textContent = lesson.tip;
 
       const videoContainer = document.getElementById("videoContainer");
@@ -1135,20 +908,14 @@
             <div class="play-circle">▶</div>
             <strong style="font-size: 0.95rem; margin-bottom: 0.3rem;">Coach Prichard Lesson Walkthrough (${lesson.duration})</strong>
             <span style="font-size: 0.78rem; color: var(--text-muted); max-width: 420px;">
-              Paste your YouTube embed link or Google Drive preview URL into <code>videoUrl</code> for Lesson ${lesson.id} inside <code>index.html</code> to play your video right here.
+              Add your YouTube embed link or Google Drive preview URL to <code>videoUrl</code> for Lesson ${lesson.id} inside <code>curriculum.js</code>.
             </span>
           </div>
         `;
       }
     }
 
-    /* =========================================================================
-       4. FOUNDATIONS GYM: PLASMA GRID MULTIPLICATION BLITZ
-       ========================================================================= */
-    let gymTarget = 42;
-    let gymScore = 0;
-    let gymSeconds = 60;
-    let gymTimerInterval = null;
+    let gymTarget = 42, gymScore = 0, gymSeconds = 60, gymTimerInterval = null;
 
     function buildMultGrid() {
       const grid = document.getElementById("multGrid");
@@ -1157,16 +924,10 @@
         for (let c = 0; c <= 9; c++) {
           const cell = document.createElement("button");
           cell.className = "grid-cell";
-          if (r === 0 && c === 0) {
-            cell.classList.add("header-cell");
-            cell.textContent = "×";
-          } else if (r === 0) {
-            cell.classList.add("header-cell");
-            cell.textContent = c;
-          } else if (c === 0) {
-            cell.classList.add("header-cell");
-            cell.textContent = r;
-          } else {
+          if (r === 0 && c === 0) { cell.classList.add("header-cell"); cell.textContent = "×"; }
+          else if (r === 0) { cell.classList.add("header-cell"); cell.textContent = c; }
+          else if (c === 0) { cell.classList.add("header-cell"); cell.textContent = r; }
+          else {
             cell.textContent = `${r}×${c}`;
             cell.onclick = () => checkGridCell(r * c, cell);
           }
@@ -1188,10 +949,7 @@
         document.getElementById("gymScore").textContent = gymScore;
         cellEl.classList.add("flash-good");
         setTimeout(() => cellEl.classList.remove("flash-good"), 300);
-        if (gymScore % 5 === 0) {
-          activeMinutes++;
-          updateHUD();
-        }
+        if (gymScore % 5 === 0) { activeMinutes++; updateHUD(); }
         nextGymTarget();
       } else {
         cellEl.classList.add("flash-bad");
@@ -1201,8 +959,7 @@
 
     function startGymRound() {
       clearInterval(gymTimerInterval);
-      gymScore = 0;
-      gymSeconds = 60;
+      gymScore = 0; gymSeconds = 60;
       document.getElementById("gymScore").textContent = "0";
       document.getElementById("gymTimer").textContent = "60s";
       nextGymTarget();
@@ -1216,9 +973,6 @@
       }, 1000);
     }
 
-    /* =========================================================================
-       5. RENDER UNIT ARCADE & SAMPLE COACH ADMIN ROSTER
-       ========================================================================= */
     function renderArcade() {
       const grid = document.getElementById("arcadeGrid");
       grid.innerHTML = "";
@@ -1272,7 +1026,6 @@
         });
     }
 
-    // Initialize Page
     updateHUD();
     renderPlaybook();
     buildMultGrid();
