@@ -1,7 +1,9 @@
 /* =========================================================================
    COACH PRICHARD'S FULL-YEAR ALGEBRA 1 CURRICULUM (UNITS 1–10)
-   - Guided Notes automatically load from:  notes/<id>-notes.pdf
-   - Practice Keys automatically load from: keys/<id>-key.pdf
+   - Lesson Guided Notes:  notes/<id>-notes.pdf
+   - Lesson Practice Keys: keys/<id>-key.pdf
+   - Unit Review Notes:    notes/<unitId>-review.pdf   (e.g., notes/unit1-review.pdf)
+   - Unit Review Keys:     keys/<unitId>-review-key.pdf (e.g., keys/unit1-review-key.pdf)
    - Paste YouTube embed URLs (https://www.youtube.com/embed/VIDEO_ID) into videoUrl
    ========================================================================= */
 
@@ -60,7 +62,13 @@ const CURRICULUM_DATA = [
         videoUrl: "https://www.youtube.com/embed/Sm_8QmnHOB8",
         tip: "Treat every other variable like an ordinary number—circle the target variable and undo operations around it in reverse PEMDAS order."
       }
-    ]
+    ],
+    review: {
+      title: "Unit 1 Test Review & Study Guide",
+      status: "EXAM PREP",
+      videoUrl: "",
+      tip: "Test Day Checklist: Always check extraneous solutions on absolute value equations, and remember special cases (No Solution vs. Infinitely Many Solutions)."
+    }
   },
   {
     id: "unit2",
@@ -108,7 +116,13 @@ const CURRICULUM_DATA = [
         videoUrl: "",
         tip: "Isolate the bars first: Less ThAND (<, ≤) creates an AND compound inequality; GreatOR (>, ≥) creates an OR inequality."
       }
-    ]
+    ],
+    review: {
+      title: "Unit 2 Test Review & Study Guide",
+      status: "EXAM PREP",
+      videoUrl: "",
+      tip: "Test Day Checklist: Double-check every step where you multiplied or divided by a negative number—did you flip the inequality sign?"
+    }
   },
   {
     id: "unit3",
@@ -164,7 +178,13 @@ const CURRICULUM_DATA = [
         videoUrl: "",
         tip: "In f(x) = a|x − h| + k, the vertex is at (h, k)—remember h shifts horizontally in the opposite direction of its sign!"
       }
-    ]
+    ],
+    review: {
+      title: "Unit 3 Test Review & Study Guide",
+      status: "EXAM PREP",
+      videoUrl: "",
+      tip: "Test Day Checklist: Know how to find x- and y-intercepts from Standard Form and read the vertex (h, k) from absolute value functions."
+    }
   },
   {
     id: "unit4",
@@ -220,7 +240,13 @@ const CURRICULUM_DATA = [
         videoUrl: "",
         tip: "Check which domain interval your x-value falls into BEFORE plugging it into a rule."
       }
-    ]
+    ],
+    review: {
+      title: "Unit 4 Test Review & Study Guide",
+      status: "EXAM PREP",
+      videoUrl: "",
+      tip: "Test Day Checklist: Always check whether the question asks for Slope-Intercept Form (y = mx + b) or Point-Slope Form."
+    }
   },
   {
     id: "unit5",
@@ -284,7 +310,13 @@ const CURRICULUM_DATA = [
         videoUrl: "",
         tip: "The solution set is the double-shaded region where both inequality shadings overlap."
       }
-    ]
+    ],
+    review: {
+      title: "Unit 5 Test Review & Study Guide",
+      status: "EXAM PREP",
+      videoUrl: "",
+      tip: "Test Day Checklist: Plug your final (x, y) solution back into BOTH original equations to verify it works!"
+    }
   },
   {
     id: "unit6",
@@ -332,7 +364,13 @@ const CURRICULUM_DATA = [
         videoUrl: "",
         tip: "Find the common ratio r by dividing any term by the previous term: aₙ = a₁ · rⁿ⁻¹."
       }
-    ]
+    ],
+    review: {
+      title: "Unit 6 Test Review & Study Guide",
+      status: "EXAM PREP",
+      videoUrl: "",
+      tip: "Test Day Checklist: Zero negative exponents in your final simplified answers, and watch the (n − 1) exponent in geometric sequences!"
+    }
   },
   {
     id: "unit7",
@@ -412,7 +450,13 @@ const CURRICULUM_DATA = [
         videoUrl: "",
         tip: "Step 1: Factor out the GCF. Step 2: Check for Difference of Squares or trinomial factoring. Step 3: Factor by grouping if 4 terms."
       }
-    ]
+    ],
+    review: {
+      title: "Unit 7 Test Review & Study Guide",
+      status: "EXAM PREP",
+      videoUrl: "",
+      tip: "Test Day Checklist: Always check for a GCF first, and FOIL/multiply your factors back together to verify your factoring!"
+    }
   },
   {
     id: "unit8",
@@ -460,7 +504,13 @@ const CURRICULUM_DATA = [
         videoUrl: "",
         tip: "Linear = constant 1st differences; Exponential = constant ratio; Quadratic = constant 2nd differences."
       }
-    ]
+    ],
+    review: {
+      title: "Unit 8 Test Review & Study Guide",
+      status: "EXAM PREP",
+      videoUrl: "",
+      tip: "Test Day Checklist: Know how to find the vertex from all three forms: Standard (-b/2a), Vertex (h, k), and Intercept ((p+q)/2)."
+    }
   },
   {
     id: "unit9",
@@ -508,7 +558,13 @@ const CURRICULUM_DATA = [
         videoUrl: "",
         tip: "Graph the boundary parabola (dashed vs. solid) and test (0, 0) to shade inside or outside the curve."
       }
-    ]
+    ],
+    review: {
+      title: "Unit 9 Test Review & Study Guide",
+      status: "EXAM PREP",
+      videoUrl: "",
+      tip: "Test Day Checklist: Always write the equation in standard form ax² + bx + c = 0 before identifying a, b, and c for the Quadratic Formula."
+    }
   },
   {
     id: "unit10",
@@ -548,6 +604,12 @@ const CURRICULUM_DATA = [
         videoUrl: "",
         tip: "Symmetric data → use Mean & Standard Deviation; Skewed data → use Median & IQR."
       }
-    ]
+    ],
+    review: {
+      title: "Unit 10 Test Review & Study Guide",
+      status: "EXAM PREP",
+      videoUrl: "",
+      tip: "Test Day Checklist: Remember that outliers pull the Mean toward the tail, while the Median & IQR stay resistant!"
+    }
   }
 ];
