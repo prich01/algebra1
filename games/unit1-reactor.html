@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Equilibrium: Reactor Core // Unit 1 Lab</title>
+  <style>
+    :root {
+      --bg-void: #050a14;
+      --bg-panel: rgba(12, 22, 40, 0.88);
+      --bg-card: #111f38;
+      --border-subtle: rgba(148, 163, 184, 0.2);
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.35);
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.35);
+      --magenta: #e879f9;
+      --emerald: #22c55e;
+      --crimson: #f43f5e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    #reactor-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* TOP HUD */
+    header.hud {
+      position: relative;
+      z-index: 10;
+      background: rgba(8, 15, 29, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.7rem 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .btn-back {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      text-decoration: none;
+      padding: 0.42rem 0.8rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .btn-back:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .game-title h1 {
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .game-title span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 0.38rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .stat-pill strong { color: var(--amber); }
+
+    select.chamber-select {
+      background: var(--bg-card);
+      color: #fff;
+      border: 1px solid var(--cyan);
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* MAIN ARENA */
+    main.arena {
+      position: relative;
+      z-index: 10;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 1.25rem;
+      flex: 1;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      main.arena { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.15rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* DRONE MASCOT BAR */
+    .drone-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      background: rgba(15, 28, 52, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 11px;
+      padding: 0.7rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .drone-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 35% 35%, #1e3a8a, #091224);
+      border: 2px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px var(--cyan-glow);
+      animation: hoverDrone 2.8s ease-in-out infinite;
+    }
+
+    .drone-eye {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      transition: background 0.2s;
+    }
+
+    .drone-avatar.alert { border-color: var(--crimson); box-shadow: 0 0 16px rgba(244, 63, 94, 0.5); }
+    .drone-avatar.alert .drone-eye { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
+    .drone-avatar.win { border-color: var(--emerald); box-shadow: 0 0 16px rgba(34, 197, 94, 0.5); }
+    .drone-avatar.win .drone-eye { background: var(--emerald); }
+
+    @keyframes hoverDrone {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .drone-speech {
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .drone-speech strong {
+      color: var(--cyan);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      display: block;
+    }
+
+    /* BALANCE BEAM & DUAL CHAMBERS */
+    .beam-stage {
+      padding: 1rem 0.5rem 1.25rem;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .beam-stage.shake {
+      animation: shakeBeam 0.45s ease;
+    }
+
+    @keyframes shakeBeam {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px) rotate(-2deg); }
+      40% { transform: translateX(10px) rotate(2deg); }
+      60% { transform: translateX(-6px) rotate(-1deg); }
+      80% { transform: translateX(6px) rotate(1deg); }
+    }
+
+    .chambers-row {
+      display: grid;
+      grid-template-columns: 1fr 76px 1fr;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 680px) {
+      .chambers-row { grid-template-columns: 1fr; }
+    }
+
+    .chamber-pod {
+      background: rgba(9, 17, 32, 0.9);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1rem;
+      min-height: 138px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chamber-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .blocks-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+    }
+
+    .term-block {
+      padding: 0.42rem 0.75rem;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.75); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .block-var {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1.5px solid var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+    }
+
+    .block-const {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1.5px solid var(--amber);
+      color: var(--amber);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+    }
+
+    .block-group {
+      background: rgba(232, 121, 249, 0.16);
+      border: 1.5px solid var(--magenta);
+      color: var(--magenta);
+    }
+
+    .equation-text {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 0.65rem;
+      color: #fff;
+    }
+
+    .fulcrum-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rel-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 2px solid var(--cyan);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 0 20px var(--cyan-glow);
+    }
+
+    .laser-slice {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.55), transparent);
+      animation: sliceSweep 0.4s ease forwards;
+      pointer-events: none;
+    }
+
+    @keyframes sliceSweep {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
+    }
+
+    /* OPERATION CONSOLE */
+    .console-box {
+      background: rgba(8, 15, 29, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .console-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .op-btn, .type-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .op-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .type-btn.active {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .val-input {
+      width: 90px;
+      background: #060d1a;
+      border: 1.5px solid var(--cyan);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 0.52rem 0.65rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .polarity-toggle {
+      display: none;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fda4af;
+      cursor: pointer;
+    }
+
+    .polarity-toggle.visible { display: flex; }
+
+    .btn-execute {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #041309;
+      border: none;
+      padding: 0.62rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-execute:hover { transform: translateY(-1px); }
+
+    .btn-dist {
+      background: rgba(232, 121, 249, 0.18);
+      border: 1.5px solid var(--magenta);
+      color: var(--magenta);
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-hint {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-hint:hover { color: #fff; border-color: #fff; }
+
+    /* INEQUALITY NUMBER LINE LOCK */
+    .numberline-lock {
+      display: none;
+      margin-top: 1rem;
+      background: rgba(14, 26, 48, 0.95);
+      border: 1.5px solid var(--amber);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .numberline-lock.visible { display: block; }
+
+    .nl-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin: 0.75rem 0;
+    }
+
+    .nl-svg-wrap {
+      background: #060d1a;
+      border-radius: 8px;
+      padding: 0.5rem;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 0.75rem;
+    }
+
+    /* RIGHT SIDEBAR: ALGEBRAIC STEP LOG */
+    .log-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .step-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+
+    .step-op-tag {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--cyan);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .special-cases-bar {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-special {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.45rem;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-special:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* VICTORY MODAL */
+    .victory-banner {
+      display: none;
+      margin-top: 1rem;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(12, 22, 40, 0.95));
+      border: 1.5px solid var(--emerald);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .victory-banner.visible { display: block; }
+  </style>
+</head>
+<body>
+
+  <canvas id="reactor-canvas"></canvas>
+
+  <header class="hud">
+    <div class="hud-left">
+      <a href="../index.html" class="btn-back">← Playbook</a>
+      <div class="game-title">
+        <h1>Equilibrium: Reactor Core</h1>
+        <span>Unit 1 // Equations & Inequalities Simulation</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <select id="chamberSelect" class="chamber-select" onchange="loadLevel(parseInt(this.value, 10))"></select>
+      <div class="stat-pill">Moves: <strong id="moveCount">0</strong> / <span id="parCount">2</span></div>
+      <div class="stat-pill">Active Bonus Time: <strong id="sessionMins">0m</strong></div>
+      <div class="stat-pill">Stars: <strong id="totalStars">0 ⭐</strong></div>
+    </div>
+  </header>
+
+  <main class="arena">
+    <section class="panel">
+      <!-- COMPANION DRONE -->
+      <div class="drone-bar">
+        <div class="drone-avatar" id="droneAvatar">
+          <div class="drone-eye"></div>
+          <div class="drone-eye"></div>
+        </div>
+        <div class="drone-speech">
+          <strong>UNIT-X REACTOR AI</strong>
+          <span id="droneText">Isolate x by applying inverse operations equally to both reactor chambers.</span>
+        </div>
+      </div>
+
+      <!-- DUAL-CHAMBER BALANCE STAGE -->
+      <div class="beam-stage" id="beamStage">
+        <div class="chambers-row">
+          <div class="chamber-pod" id="podLeft">
+            <div class="chamber-label">Chamber A (Left Side)</div>
+            <div class="blocks-tray" id="blocksLeft"></div>
+            <div class="equation-text" id="textLeft">3x − 7</div>
+          </div>
+
+          <div class="fulcrum-box">
+            <div class="rel-badge" id="relSymbol">=</div>
+          </div>
+
+          <div class="chamber-pod" id="podRight">
+            <div class="chamber-label">Chamber B (Right Side)</div>
+            <div class="blocks-tray" id="blocksRight"></div>
+            <div class="equation-text" id="textRight">14</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPERATION CONSOLE -->
+      <div class="console-box" id="opConsole">
+        <div class="console-row" style="margin-bottom: 0.7rem;">
+          <button class="op-btn active" data-op="add" onclick="selectOp('add', this)">+ Add</button>
+          <button class="op-btn" data-op="sub" onclick="selectOp('sub', this)">− Subtract</button>
+          <button class="op-btn" data-op="mul" onclick="selectOp('mul', this)">× Multiply</button>
+          <button class="op-btn" data-op="div" onclick="selectOp('div', this)">÷ Divide</button>
+          <button class="btn-dist" id="distBtn" onclick="applyDistribute()">⚡ Distribute a(x + b)</button>
+        </div>
+
+        <div class="console-row">
+          <input type="number" id="valInput" class="val-input" value="7" step="1" />
+
+          <button class="type-btn active" id="typeConstBtn" onclick="selectTermType('const')">Constant (#)</button>
+          <button class="type-btn" id="typeVarBtn" onclick="selectTermType('var')">Variable (x)</button>
+
+          <label class="polarity-toggle" id="polarityWrap">
+            <input type="checkbox" id="flipCheck" />
+            Invert Polarity (Flip Sign)
+          </label>
+
+          <button class="btn-execute" onclick="executeOperation()">EXECUTE BOTH SIDES</button>
+          <button class="btn-hint" onclick="showSmartHint()">💡 Hint</button>
+        </div>
+      </div>
+
+      <!-- INEQUALITY NUMBER LINE LOCK -->
+      <div class="numberline-lock" id="numberLineLock">
+        <h3 style="color: var(--amber); font-size: 0.98rem;">🔒 CONTAINMENT LOCK: PLOT YOUR INEQUALITY SOLUTION</h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;" id="nlPrompt">
+          Set the boundary value, circle type, and ray direction to stabilize the field.
+        </p>
+
+        <div class="nl-controls">
+          <label style="font-size: 0.8rem; font-weight: 700;">
+            Boundary:
+            <input type="number" id="nlBoundary" class="val-input" style="width: 72px; padding: 0.35rem;" value="0" oninput="drawNumberLine()" />
+          </label>
+          <button class="op-btn active" id="circleOpenBtn" onclick="setCircleType('open')">Open Circle (○)</button>
+          <button class="op-btn" id="circleClosedBtn" onclick="setCircleType('closed')">Closed Circle (●)</button>
+          <button class="op-btn active" id="dirLeftBtn" onclick="setRayDir('left')">Shade Left (←)</button>
+          <button class="op-btn" id="dirRightBtn" onclick="setRayDir('right')">Shade Right (→)</button>
+        </div>
+
+        <div class="nl-svg-wrap">
+          <svg id="nlSvg" width="100%" height="64" viewBox="0 0 600 64"></svg>
+        </div>
+
+        <button class="btn-execute" onclick="verifyNumberLine()">VERIFY CONTAINMENT RAY</button>
+      </div>
+
+      <!-- VICTORY BANNER -->
+      <div class="victory-banner" id="victoryBanner">
+        <h3 style="color: var(--emerald); font-size: 1.1rem;" id="victoryTitle">CHAMBER STABILIZED!</h3>
+        <p style="font-size: 0.85rem; color: var(--text-main); margin: 0.35rem 0 0.8rem;" id="victorySub">
+          Solved in 2 moves (Par: 2). +3 Stars awarded!
+        </p>
+        <button class="btn-execute" onclick="nextLevel()">NEXT CHAMBER →</button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: ALGEBRAIC STEP LOG -->
+    <aside class="panel">
+      <div class="log-title">
+        <span>Algebraic Step Log</span>
+        <button onclick="loadLevel(currentIdx)" style="background:none; border:none; color:var(--cyan); font-weight:700; cursor:pointer; font-size:0.75rem;">Reset</button>
+      </div>
+      <div class="step-list" id="stepList"></div>
+
+      <div class="special-cases-bar">
+        <button class="btn-special" onclick="claimSpecial('none')">No Solution (∅)</button>
+        <button class="btn-special" onclick="claimSpecial('infinite')">Infinite Solutions (∞)</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL MP3s)
+       ========================================================================= */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTone(freq, type = "sine", duration = 0.18, gainVal = 0.12) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function sfxStep() { playTone(520, "triangle", 0.15, 0.14); setTimeout(() => playTone(680, "sine", 0.16, 0.1), 60); }
+    function sfxLaser() { playTone(880, "sawtooth", 0.22, 0.09); setTimeout(() => playTone(320, "sawtooth", 0.22, 0.09), 70); }
+    function sfxError() { playTone(160, "sawtooth", 0.32, 0.16); }
+    function sfxWin() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, "triangle", 0.25, 0.14), i * 85)); }
+
+    /* =========================================================================
+       2. ANIMATED HTML5 CANVAS PLASMA REACTOR
+       ========================================================================= */
+    const canvas = document.getElementById("reactor-canvas");
+    const ctx = canvas.getContext("2d");
+    let reactorMood = "cyan"; // cyan | amber | emerald | crimson
+    let angle = 0;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function renderReactorBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height * 0.42;
+
+      const palette = {
+        cyan: "56, 189, 248",
+        amber: "245, 158, 11",
+        emerald: "34, 197, 94",
+        crimson: "244, 63, 94"
+      };
+      const rgb = palette[reactorMood] || palette.cyan;
+
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 340);
+      grad.addColorStop(0, `rgba(${rgb}, 0.22)`);
+      grad.addColorStop(1, "rgba(5, 10, 20, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      angle += 0.006;
+      [140, 210, 280].forEach((r, idx) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle * (idx % 2 === 0 ? 1 : -1.3));
+        ctx.strokeStyle = `rgba(${rgb}, 0.16)`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([28, 18]);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      requestAnimationFrame(renderReactorBg);
+    }
+    renderReactorBg();
+
+    /* =========================================================================
+       3. CURRICULUM LEVELS (10 CHAMBERS + ENDLESS GENERATOR)
+       ========================================================================= */
+    const LEVELS = [
+      { name: "Chamber 1: Two-Step Basics", par: 2, rel: "=", left: { x: 3, c: -7, group: null }, right: { x: 0, c: 14, group: null } },
+      { name: "Chamber 2: Negative Coefficient", par: 2, rel: "=", left: { x: -4, c: 9, group: null }, right: { x: 0, c: 25, group: null } },
+      { name: "Chamber 3: Constant on Left", par: 2, rel: "=", left: { x: 5, c: 12, group: null }, right: { x: 0, c: -8, group: null } },
+      { name: "Chamber 4: Variables Both Sides", par: 3, rel: "=", left: { x: 5, c: -4, group: null }, right: { x: 2, c: 11, group: null } },
+      { name: "Chamber 5: Negative Variables", par: 3, rel: "=", left: { x: 3, c: 10, group: null }, right: { x: 7, c: -6, group: null } },
+      { name: "Chamber 6: Distributive Property", par: 3, rel: "=", left: { x: 0, c: 0, group: { mult: 2, x: 1, c: 4 } }, right: { x: 0, c: 18, group: null } },
+      { name: "Chamber 7: Distribute + Both Sides", par: 4, rel: "=", left: { x: 0, c: 0, group: { mult: 3, x: 1, c: -2 } }, right: { x: 1, c: 8, group: null } },
+      { name: "Chamber 8: Two-Step Inequality", par: 2, rel: "<", left: { x: 2, c: 5, group: null }, right: { x: 0, c: 13, group: null } },
+      { name: "Chamber 9: Polarity Flip Inequality", par: 2, rel: "≥", left: { x: -3, c: 4, group: null }, right: { x: 0, c: 19, group: null } },
+      { name: "Chamber 10: Special Case Challenge", par: 2, rel: "=", left: { x: 0, c: 0, group: { mult: 2, x: 1, c: 3 } }, right: { x: 2, c: 9, group: null } },
+      { name: "∞ Endless Procedural Core", par: 3, endless: true }
+    ];
+
+    let currentIdx = 0;
+    let state = null;
+    let selectedOp = "add";
+    let termType = "const";
+    let moves = 0;
+    let totalStars = parseInt(localStorage.getItem("cp_reactor_stars") || "0", 10);
+    let nlCircle = "open";
+    let nlDir = "left";
+
+    // Active engagement timer synced with main Playbook site
+    let lastActivity = Date.now();
+    let activeSeconds = 0;
+    ["click", "keydown"].forEach(ev => window.addEventListener(ev, () => { lastActivity = Date.now(); }));
+    setInterval(() => {
+      if (!document.hidden && Date.now() - lastActivity < 45000) {
+        activeSeconds++;
+        const mins = Math.floor(activeSeconds / 60);
+        document.getElementById("sessionMins").textContent = `${mins}m`;
+        if (activeSeconds % 60 === 0) {
+          const prev = parseInt(localStorage.getItem("cp_active_mins") || "38", 10);
+          localStorage.setItem("cp_active_mins", prev + 1);
+        }
+      }
+    }, 1000);
+
+    function initSelect() {
+      const sel = document.getElementById("chamberSelect");
+      LEVELS.forEach((lvl, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = lvl.name;
+        sel.appendChild(opt);
+      });
+      document.getElementById("totalStars").textContent = `${totalStars} ⭐`;
+    }
+
+    function generateEndlessLevel() {
+      const xAns = Math.floor(Math.random() * 11) - 5;
+      const a = (Math.floor(Math.random() * 5) + 2) * (Math.random() < 0.35 ? -1 : 1);
+      const b = Math.floor(Math.random() * 15) - 7;
+      const c = a * xAns + b;
+      const rels = ["=", "=", "<", ">", "≤", "≥"];
+      const rel = rels[Math.floor(Math.random() * rels.length)];
+      return { name: "∞ Endless Procedural Core", par: 2, rel, left: { x: a, c: b, group: null }, right: { x: 0, c, group: null } };
+    }
+
+    function loadLevel(idx) {
+      currentIdx = idx;
+      document.getElementById("chamberSelect").value = idx;
+      const template = LEVELS[idx].endless ? generateEndlessLevel() : LEVELS[idx];
+      state = JSON.parse(JSON.stringify(template));
+      moves = 0;
+      reactorMood = "cyan";
+
+      document.getElementById("parCount").textContent = state.par;
+      document.getElementById("moveCount").textContent = "0";
+      document.getElementById("victoryBanner").classList.remove("visible");
+      document.getElementById("numberLineLock").classList.remove("visible");
+      document.getElementById("opConsole").style.display = "block";
+      document.getElementById("flipCheck").checked = false;
+
+      const stepList = document.getElementById("stepList");
+      stepList.innerHTML = "";
+      addStepLog("INITIAL STATE", formatFullEquation());
+
+      setDrone("cyan", "Apply inverse operations to both sides to isolate x.");
+      renderState();
+    }
+
+    function setDrone(mood, msg) {
+      reactorMood = mood;
+      const av = document.getElementById("droneAvatar");
+      av.className = "drone-avatar" + (mood === "crimson" ? " alert" : mood === "emerald" ? " win" : "");
+      document.getElementById("droneText").textContent = msg;
+    }
+
+    function formatSide(side) {
+      let parts = [];
+      if (side.group) {
+        const innerC = side.group.c >= 0 ? `+ ${side.group.c}` : `− ${Math.abs(side.group.c)}`;
+        const innerX = side.group.x === 1 ? "x" : `${side.group.x}x`;
+        parts.push(`${side.group.mult}(${innerX} ${innerC})`);
+      }
+      if (side.x !== 0) {
+        if (side.x === 1) parts.push("x");
+        else if (side.x === -1) parts.push("-x");
+        else parts.push(`${side.x}x`);
+      }
+      if (side.c !== 0 || parts.length === 0) {
+        if (parts.length === 0) parts.push(`${side.c}`);
+        else parts.push(side.c > 0 ? `+ ${side.c}` : `− ${Math.abs(side.c)}`);
+      }
+      return parts.join(" ");
+    }
+
+    function formatFullEquation() {
+      return `${formatSide(state.left)}  ${state.rel}  ${formatSide(state.right)}`;
+    }
+
+    function renderBlocks(side, containerId) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      if (side.group) {
+        const b = document.createElement("div");
+        b.className = "term-block block-group";
+        const sign = side.group.c >= 0 ? "+" : "−";
+        b.textContent = `${side.group.mult}(${side.group.x === 1 ? "x" : side.group.x + "x"} ${sign} ${Math.abs(side.group.c)})`;
+        box.appendChild(b);
+      }
+      if (side.x !== 0) {
+        const b = document.createElement("div");
+        b.className = "term-block block-var";
+        b.textContent = side.x === 1 ? "x" : side.x === -1 ? "-x" : `${side.x}x`;
+        box.appendChild(b);
+      }
+      if (side.c !== 0 || (!side.group && side.x === 0)) {
+        const b = document.createElement("div");
+        b.className = "term-block block-const";
+        b.textContent = side.c > 0 && (side.x !== 0 || side.group) ? `+${side.c}` : `${side.c}`;
+        box.appendChild(b);
+      }
+    }
+
+    function renderState() {
+      renderBlocks(state.left, "blocksLeft");
+      renderBlocks(state.right, "blocksRight");
+      document.getElementById("textLeft").textContent = formatSide(state.left);
+      document.getElementById("textRight").textContent = formatSide(state.right);
+      document.getElementById("relSymbol").textContent = state.rel;
+      document.getElementById("moveCount").textContent = moves;
+      document.getElementById("distBtn").style.display = (state.left.group || state.right.group) ? "inline-block" : "none";
+      updatePolarityVisibility();
+    }
+
+    function selectOp(op, btn) {
+      selectedOp = op;
+      document.querySelectorAll(".op-btn[data-op]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (op === "mul" || op === "div") selectTermType("const");
+      updatePolarityVisibility();
+    }
+
+    function selectTermType(t) {
+      if ((selectedOp === "mul" || selectedOp === "div") && t === "var") return;
+      termType = t;
+      document.getElementById("typeConstBtn").classList.toggle("active", t === "const");
+      document.getElementById("typeVarBtn").classList.toggle("active", t === "var");
+    }
+
+    function updatePolarityVisibility() {
+      const wrap = document.getElementById("polarityWrap");
+      const isIneq = state && state.rel !== "=";
+      const isMulDiv = selectedOp === "mul" || selectedOp === "div";
+      wrap.classList.toggle("visible", isIneq && isMulDiv);
+    }
+
+    function triggerBeamShake() {
+      const beam = document.getElementById("beamStage");
+      beam.classList.remove("shake");
+      void beam.offsetWidth;
+      beam.classList.add("shake");
+    }
+
+    function triggerLaserSlice() {
+      ["podLeft", "podRight"].forEach(id => {
+        const pod = document.getElementById(id);
+        const s = document.createElement("div");
+        s.className = "laser-slice";
+        pod.appendChild(s);
+        setTimeout(() => s.remove(), 450);
+      });
+    }
+
+    function applyDistribute() {
+      if (!state.left.group && !state.right.group) return;
+      [state.left, state.right].forEach(side => {
+        if (side.group) {
+          side.x += side.group.mult * side.group.x;
+          side.c += side.group.mult * side.group.c;
+          side.group = null;
+        }
+      });
+      moves++;
+      sfxStep();
+      addStepLog("DISTRIBUTE", formatFullEquation());
+      setDrone("cyan", "Parentheses expanded! Now combine constants or gather x terms on one side.");
+      renderState();
+      checkSolved();
+    }
+
+    function flipRel(r) {
+      return { "<": ">", ">": "<", "≤": "≥", "≥": "≤", "=": "=" }[r];
+    }
+
+    function executeOperation() {
+      if (state.left.group || state.right.group) {
+        sfxError();
+        triggerBeamShake();
+        setDrone("crimson", "Expand the parentheses first using Distribute a(x + b)!");
+        return;
+      }
+
+      const val = parseFloat(document.getElementById("valInput").value);
+      if (isNaN(val) || val === 0) {
+        sfxError();
+        setDrone("crimson", "Enter a non-zero number before executing.");
+        return;
+      }
+
+      const isIneq = state.rel !== "=";
+      const flipChecked = document.getElementById("flipCheck").checked;
+
+      // Check Polarity Breach on negative mul/div of inequalities
+      if (isIneq && (selectedOp === "mul" || selectedOp === "div") && val < 0 && !flipChecked) {
+        sfxError();
+        triggerBeamShake();
+        setDrone("crimson", "POLARITY BREACH! Dividing or multiplying an inequality by a negative number reverses the inequality sign. Check 'Invert Polarity'!");
+        return;
+      }
+
+      if (isIneq && (selectedOp === "mul" || selectedOp === "div") && val > 0 && flipChecked) {
+        sfxError();
+        triggerBeamShake();
+        setDrone("crimson", "Careful! Only flip the inequality sign when multiplying or dividing by a NEGATIVE number.");
+        return;
+      }
+
+      if (selectedOp === "add" || selectedOp === "sub") {
+        const delta = selectedOp === "add" ? val : -val;
+        if (termType === "const") {
+          state.left.c += delta;
+          state.right.c += delta;
+        } else {
+          state.left.x += delta;
+          state.right.x += delta;
+        }
+        sfxStep();
+        addStepLog(`${selectedOp === "add" ? "+" : "−"} ${val}${termType === "var" ? "x" : ""} BOTH SIDES`, formatFullEquation());
+      } else if (selectedOp === "mul") {
+        state.left.x *= val;
+        state.left.c *= val;
+        state.right.x *= val;
+        state.right.c *= val;
+        if (val < 0 && isIneq) state.rel = flipRel(state.rel);
+        sfxLaser();
+        triggerLaserSlice();
+        addStepLog(`× ${val} BOTH SIDES`, formatFullEquation());
+      } else if (selectedOp === "div") {
+        if (state.left.x % val !== 0 || state.left.c % val !== 0 || state.right.x % val !== 0 || state.right.c % val !== 0) {
+          sfxError();
+          triggerBeamShake();
+          setDrone("amber", `Dividing by ${val} creates messy fractions here—isolate the variable term first!`);
+          return;
+        }
+        state.left.x /= val;
+        state.left.c /= val;
+        state.right.x /= val;
+        state.right.c /= val;
+        if (val < 0 && isIneq) state.rel = flipRel(state.rel);
+        sfxLaser();
+        triggerLaserSlice();
+        addStepLog(`÷ ${val} BOTH SIDES`, formatFullEquation());
+      }
+
+      moves++;
+      document.getElementById("flipCheck").checked = false;
+      setDrone("cyan", "Clean operation! Keep simplifying until x is completely isolated.");
+      renderState();
+      checkSolved();
+    }
+
+    function addStepLog(label, eqStr) {
+      const list = document.getElementById("stepList");
+      const item = document.createElement("div");
+      item.className = "step-item";
+      item.innerHTML = `<span class="step-op-tag">${label}</span>${eqStr}`;
+      list.appendChild(item);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function claimSpecial(type) {
+      if (state.left.group || state.right.group) {
+        sfxError();
+        setDrone("crimson", "Distribute parentheses first to see if the variables cancel out!");
+        return;
+      }
+      if (state.left.x !== state.right.x) {
+        sfxError();
+        triggerBeamShake();
+        setDrone("crimson", "Variables don't cancel out—this problem has a unique solution!");
+        return;
+      }
+      const isIdentity = state.left.c === state.right.c;
+      if ((type === "infinite" && isIdentity) || (type === "none" && !isIdentity)) {
+        completeLevel(isIdentity ? "INFINITELY MANY SOLUTIONS (Identity Verified!)" : "NO SOLUTION (Contradiction Verified!)");
+      } else {
+        sfxError();
+        triggerBeamShake();
+        setDrone("crimson", isIdentity ? "Both sides are identical (true statement)—that means Infinitely Many Solutions!" : "The constants contradict each other (false statement)—that means No Solution!");
+      }
+    }
+
+    function checkSolved() {
+      const leftSolved = state.left.x === 1 && state.left.c === 0 && state.right.x === 0;
+      const rightSolved = state.right.x === 1 && state.right.c === 0 && state.left.x === 0;
+      if (!leftSolved && !rightSolved) return;
+
+      const ansVal = leftSolved ? state.right.c : state.left.c;
+      let effectiveRel = state.rel;
+      if (rightSolved && state.rel !== "=") effectiveRel = flipRel(state.rel);
+
+      if (state.rel === "=") {
+        completeLevel(`x = ${ansVal}`);
+      } else {
+        // Trigger Number Line Lock for Inequalities
+        document.getElementById("opConsole").style.display = "none";
+        document.getElementById("numberLineLock").classList.add("visible");
+        document.getElementById("nlPrompt").textContent = `Plot the solution ray for:  x ${effectiveRel} ${ansVal}`;
+        state.solvedInequality = { rel: effectiveRel, val: ansVal };
+        setDrone("amber", `Almost done! Plot  x ${effectiveRel} ${ansVal}  on the containment number line below.`);
+        drawNumberLine();
+      }
+    }
+
+    function setCircleType(t) {
+      nlCircle = t;
+      document.getElementById("circleOpenBtn").classList.toggle("active", t === "open");
+      document.getElementById("circleClosedBtn").classList.toggle("active", t === "closed");
+      drawNumberLine();
+    }
+
+    function setRayDir(d) {
+      nlDir = d;
+      document.getElementById("dirLeftBtn").classList.toggle("active", d === "left");
+      document.getElementById("dirRightBtn").classList.toggle("active", d === "right");
+      drawNumberLine();
+    }
+
+    function drawNumberLine() {
+      const svg = document.getElementById("nlSvg");
+      const bVal = parseInt(document.getElementById("nlBoundary").value || "0", 10);
+      const clamped = Math.max(-10, Math.min(10, bVal));
+      const xPos = 300 + clamped * 25;
+
+      let ticks = "";
+      for (let i = -10; i <= 10; i += 2) {
+        const tx = 300 + i * 25;
+        ticks += `<line x1="${tx}" y1="26" x2="${tx}" y2="38" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="${tx}" y="53" fill="#94a3b8" font-size="11" text-anchor="middle">${i}</text>`;
+      }
+
+      const rayEnd = nlDir === "left" ? 30 : 570;
+      const circleFill = nlCircle === "closed" ? "#f59e0b" : "#060d1a";
+
+      svg.innerHTML = `
+        <line x1="30" y1="32" x2="570" y2="32" stroke="#334155" stroke-width="3" />
+        ${ticks}
+        <line x1="${xPos}" y1="32" x2="${rayEnd}" y2="32" stroke="#f59e0b" stroke-width="5" />
+        <circle cx="${xPos}" cy="32" r="7" fill="${circleFill}" stroke="#f59e0b" stroke-width="3" />
+      `;
+    }
+
+    function verifyNumberLine() {
+      const target = state.solvedInequality;
+      const userB = parseInt(document.getElementById("nlBoundary").value, 10);
+      const needClosed = target.rel === "≤" || target.rel === "≥";
+      const needDir = (target.rel === "<" || target.rel === "≤") ? "left" : "right";
+
+      if (userB === target.val && (nlCircle === "closed") === needClosed && nlDir === needDir) {
+        document.getElementById("numberLineLock").classList.remove("visible");
+        completeLevel(`x ${target.rel} ${target.val}`);
+      } else {
+        sfxError();
+        setDrone("crimson", "Check your boundary number, open/closed circle (<, > vs ≤, ≥), and shading direction!");
+      }
+    }
+
+    function completeLevel(summaryText) {
+      sfxWin();
+      const earned = moves <= state.par ? 3 : moves === state.par + 1 ? 2 : 1;
+      totalStars += earned;
+      localStorage.setItem("cp_reactor_stars", totalStars);
+      document.getElementById("totalStars").textContent = `${totalStars} ⭐`;
+
+      document.getElementById("opConsole").style.display = "none";
+      document.getElementById("victoryBanner").classList.add("visible");
+      document.getElementById("victoryTitle").textContent = `CHAMBER STABILIZED: ${summaryText}`;
+      document.getElementById("victorySub").textContent = `Completed in ${moves} moves (Par: ${state.par}) • +${earned} Stars Earned!`;
+      setDrone("emerald", `Outstanding engineering! ${summaryText} verified.`);
+    }
+
+    function nextLevel() {
+      const next = (currentIdx + 1) % LEVELS.length;
+      loadLevel(next);
+    }
+
+    function showSmartHint() {
+      if (state.left.group || state.right.group) {
+        setDrone("amber", "Hint: Click 'Distribute a(x + b)' first to clear the parentheses.");
+      } else if (state.left.x !== 0 && state.right.x !== 0) {
+        const smaller = Math.abs(state.left.x) <= Math.abs(state.right.x) ? state.left.x : state.right.x;
+        setDrone("amber", `Hint: Move the variable term by ${smaller > 0 ? "subtracting" : "adding"} ${Math.abs(smaller)}x on both sides.`);
+      } else if (state.left.x !== 0 && state.left.c !== 0) {
+        setDrone("amber", `Hint: Undo the constant on the left by ${state.left.c > 0 ? "subtracting" : "adding"} ${Math.abs(state.left.c)}.`);
+      } else if (state.left.x !== 1 && state.left.x !== 0) {
+        setDrone("amber", `Hint: Divide both sides by ${state.left.x}${state.rel !== "=" && state.left.x < 0 ? " (and check Invert Polarity!)" : ""}.`);
+      } else {
+        setDrone("amber", "Hint: Check if the variable terms cancel out for a Special Case!");
+      }
+    }
+
+    initSelect();
+    loadLevel(0);
+  </script>
+</body>
+</html>
