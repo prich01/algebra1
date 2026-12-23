@@ -251,7 +251,7 @@
     /* 3-COLUMN PLAYBOOK WORKSPACE */
     .playbook-grid {
       display: grid;
-      grid-template-columns: 310px 1fr 340px;
+      grid-template-columns: 325px 1fr 340px;
       gap: 1.25rem;
       align-items: start;
     }
@@ -677,10 +677,10 @@
       <div class="hud-info">
         <div class="hud-top">
           <span id="studentLabel">STUDENT: DEMO ATHLETE • PER 3</span>
-          <span class="hud-bonus-text" id="bonusText">38 / 45 MINS (+4 PTS)</span>
+          <span class="hud-bonus-text" id="bonusText">38 / 50 MINS (+3 PTS)</span>
         </div>
         <div class="progress-track">
-          <div class="progress-fill" id="bonusBar" style="width: 84%;"></div>
+          <div class="progress-fill" id="bonusBar" style="width: 76%;"></div>
         </div>
       </div>
       <button class="btn-signin" id="signInBtn" onclick="toggleStudentName()">Set Name</button>
@@ -694,8 +694,8 @@
       <div class="unit-ribbon" id="unitRibbon"></div>
 
       <div class="unit-header-bar">
-        <h2 id="activeUnitHeading">UNIT 1: SOLVING EQUATIONS & INEQUALITIES</h2>
-        <span class="badge-live" id="unitStatusBadge">CURRENT ACTIVE PLAYBOOK</span>
+        <h2 id="activeUnitHeading">UNIT 1: SOLVING LINEAR EQUATIONS</h2>
+        <span class="badge-live" id="unitStatusBadge">ACTIVE PLAYBOOK</span>
       </div>
 
       <div class="playbook-grid">
@@ -716,7 +716,7 @@
           </div>
 
           <div class="video-header">
-            <h3 id="selectedLessonTitle">Lesson 1.1: Two-Step Equations</h3>
+            <h3 id="selectedLessonTitle">1.1 - Solving Simple Equations</h3>
           </div>
 
           <div class="video-frame-wrap" id="videoContainer"></div>
@@ -732,11 +732,11 @@
 
           <div class="coach-tip-box">
             <strong>⚡ COACH'S PLAYBOOK TIP:</strong>
-            <span id="coachTipText">Undo addition or subtraction first before multiplying or dividing to isolate the variable cleanly.</span>
+            <span id="coachTipText">Use inverse operations to isolate the variable—whatever you do to one side, do to the other.</span>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: UNIT INTERACTIVE LAB -->
+        <!-- RIGHT COLUMN: INTERACTIVE UNIT LAB -->
         <div class="panel lab-panel">
           <div class="panel-title">
             <span>Unit Interactive Lab</span>
@@ -746,7 +746,7 @@
           <div class="lab-banner">
             <h4 id="simTitle">EQUILIBRIUM: REACTOR CORE</h4>
             <p style="font-size: 0.78rem; color: var(--text-muted);" id="simDesc">
-              Balance dual-chamber equations and flip containment polarity on negative inequalities.
+              Apply inverse operations to both sides of a dual-chamber reactor to isolate the variable.
             </p>
             <div class="reactor-preview" id="simPreviewEq">2(x + 3) = 5x − 10</div>
           </div>
@@ -810,7 +810,7 @@
         </div>
 
         <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.75rem;">
-          Click any tile on the $9 \times 9$ grid where <strong>Row × Column = Target</strong>! Every 5 solves adds +1 active bonus minute to your HUD.
+          Click any tile on the 9 × 9 grid where <strong>Row × Column = Target</strong>! Every 5 solves adds +1 active bonus minute to your HUD.
         </p>
 
         <div class="mult-grid" id="multGrid"></div>
@@ -862,18 +862,18 @@
   <script>
     /* =========================================================================
        1. COACH PRICHARD'S CURRICULUM CONFIG
-       Edit the links below to plug in your own YouTube / Google Drive links!
+       Paste your YouTube embed links or Google Drive PDF links below!
        ========================================================================= */
     const CURRICULUM_DATA = [
       {
         id: "unit1",
-        shortTitle: "Unit 1: Equations & Inequalities",
-        fullTitle: "UNIT 1: SOLVING EQUATIONS & INEQUALITIES",
+        shortTitle: "Unit 1: Solving Linear Equations",
+        fullTitle: "UNIT 1: SOLVING LINEAR EQUATIONS",
         status: "ACTIVE PLAYBOOK",
         locked: false,
         sim: {
           title: "EQUILIBRIUM: REACTOR CORE",
-          desc: "Apply inverse operations to both sides of a dual-chamber reactor and flip polarity on negative inequalities.",
+          desc: "Apply inverse operations to both sides of a dual-chamber reactor to isolate the variable.",
           preview: "2(x + 3) = 5x − 10",
           par: "4 Moves",
           url: "games/unit1-reactor.html"
@@ -881,63 +881,99 @@
         lessons: [
           {
             id: "1.1",
-            title: "1.1: Two-Step Equations",
+            title: "1.1 - Solving Simple Equations",
             status: "COMPLETED",
             duration: "5:40",
-            // Paste your YouTube embed link (https://www.youtube.com/embed/VIDEO_ID) or Google Drive /preview link:
+            // Paste your YouTube embed URL (https://www.youtube.com/embed/VIDEO_ID) or Google Drive /preview link:
             videoUrl: "",
             notesPdf: "https://drive.google.com/",
             keyPdf: "https://drive.google.com/",
-            tip: "Undo addition or subtraction first, then undo multiplication or division."
+            tip: "Use inverse operations (+/− and ×/÷) to isolate the variable—whatever you do to one side, do to the other."
           },
           {
             id: "1.2",
-            title: "1.2: Multi-Step Equations & Distribution",
+            title: "1.2 - Solving Multi-step Equations",
             status: "COMPLETED",
             duration: "6:15",
             videoUrl: "",
             notesPdf: "https://drive.google.com/",
             keyPdf: "https://drive.google.com/",
-            tip: "Distribute to EVERY term inside the parentheses—watch out for negative signs!"
+            tip: "Distribute first and combine like terms on each side BEFORE moving terms across the equals sign."
           },
           {
-            id: "1.3",
-            title: "1.3: Variables on Both Sides",
+            id: "1.5",
+            title: "1.5 - Solving Equations with Variables on Both Sides",
             status: "ACTIVE • TODAY",
             duration: "6:45",
             videoUrl: "",
             notesPdf: "https://drive.google.com/",
             keyPdf: "https://drive.google.com/",
-            tip: "Move the smaller variable term first to keep your coefficient positive whenever possible."
+            tip: "Collect variable terms on one side first. Watch for special cases: 5 = 5 means Infinite Solutions; 5 = 9 means No Solution."
           },
           {
-            id: "1.4",
-            title: "1.4: Solving Inequalities & Polarity Flip",
+            id: "1.6",
+            title: "1.6 - Solving Absolute Value Equations",
             status: "UPCOMING",
             duration: "7:10",
             videoUrl: "",
             notesPdf: "https://drive.google.com/",
             keyPdf: "https://drive.google.com/",
-            tip: "Whenever you multiply or divide both sides by a NEGATIVE number, flip the inequality sign!"
+            tip: "Isolate the absolute value bars FIRST, then split into two equations (+ and −). Always check for extraneous solutions!"
           },
           {
-            id: "1.5",
-            title: "1.5: Special Cases (No / Infinite Solutions)",
+            id: "1.7",
+            title: "1.7 - Solving Literal Equations",
             status: "UPCOMING",
-            duration: "4:55",
+            duration: "5:50",
             videoUrl: "",
             notesPdf: "https://drive.google.com/",
             keyPdf: "https://drive.google.com/",
-            tip: "If the variables cancel out: a true statement (5 = 5) means Infinite Solutions; false (5 = 9) means No Solution."
+            tip: "Treat every other variable like an ordinary number—circle the target variable and undo operations around it in reverse PEMDAS order."
           }
         ]
       },
       {
         id: "unit2",
-        shortTitle: "Unit 2: Linear Functions",
-        fullTitle: "UNIT 2: LINEAR FUNCTIONS & GRAPHING",
+        shortTitle: "Unit 2: Solving Linear Inequalities",
+        fullTitle: "UNIT 2: SOLVING LINEAR INEQUALITIES",
         status: "UPCOMING UNIT",
         locked: false,
+        sim: {
+          title: "REACTOR CORE: CONTAINMENT MODE",
+          desc: "Solve multi-step and compound inequalities and plot open/closed solution rays on the number line.",
+          preview: "-3x + 4 ≥ 19",
+          par: "2 Moves",
+          url: "games/unit1-reactor.html"
+        },
+        lessons: [
+          {
+            id: "2.1",
+            title: "2.1 - Writing and Graphing Inequalities",
+            status: "UPCOMING",
+            duration: "5:15",
+            videoUrl: "",
+            notesPdf: "https://drive.google.com/",
+            keyPdf: "https://drive.google.com/",
+            tip: "Use an open circle (○) for < or > and a closed circle (●) for ≤ or ≥."
+          },
+          {
+            id: "2.2",
+            title: "2.2 - Solving Inequalities Using Multiplication or Division",
+            status: "UPCOMING",
+            duration: "6:10",
+            videoUrl: "",
+            notesPdf: "https://drive.google.com/",
+            keyPdf: "https://drive.google.com/",
+            tip: "Whenever you multiply or divide both sides by a NEGATIVE number, flip the inequality symbol!"
+          }
+        ]
+      },
+      {
+        id: "unit3",
+        shortTitle: "Unit 3: Graphing Linear Functions",
+        fullTitle: "UNIT 3: GRAPHING LINEAR FUNCTIONS",
+        status: "LOCKED • NEXT MONTH",
+        locked: true,
         sim: {
           title: "LASER TRAJECTORY: SLOPE COMMAND",
           desc: "Tune slope (m) and y-intercept (b) emitters to thread laser beams through asteroid gates.",
@@ -945,70 +981,34 @@
           par: "3 Targets",
           url: "#"
         },
-        lessons: [
-          {
-            id: "2.1",
-            title: "2.1: Rate of Change & Slope",
-            status: "UPCOMING",
-            duration: "6:00",
-            videoUrl: "",
-            notesPdf: "https://drive.google.com/",
-            keyPdf: "https://drive.google.com/",
-            tip: "Slope is Rise over Run: (y2 - y1) / (x2 - x1). Always read graphs from left to right."
-          },
-          {
-            id: "2.2",
-            title: "2.2: Slope-Intercept Form (y = mx + b)",
-            status: "UPCOMING",
-            duration: "6:30",
-            videoUrl: "",
-            notesPdf: "https://drive.google.com/",
-            keyPdf: "https://drive.google.com/",
-            tip: "Begin at b (the y-intercept), then move using m (the slope)."
-          }
-        ]
+        lessons: []
       },
       {
-        id: "unit3",
-        shortTitle: "Unit 3: Systems of Equations",
-        fullTitle: "UNIT 3: SYSTEMS OF LINEAR EQUATIONS",
-        status: "LOCKED • NEXT MONTH",
+        id: "unit4",
+        shortTitle: "Unit 4: Writing Linear Functions",
+        fullTitle: "UNIT 4: WRITING LINEAR FUNCTIONS",
+        status: "LOCKED",
         locked: true,
         sim: {
           title: "INTERCEPT: DRONE PURSUIT",
-          desc: "Find intersection coordinates and eliminate variables to deploy EMP nets.",
-          preview: "{ 2x + y = 9 | x - y = 3 }",
+          desc: "Write equations in slope-intercept and point-slope form to lock onto moving targets.",
+          preview: "y − y₁ = m(x − x₁)",
           par: "3 Moves",
           url: "#"
         },
         lessons: []
       },
       {
-        id: "unit4",
-        shortTitle: "Unit 4: Exponents & Polynomials",
-        fullTitle: "UNIT 4: EXPONENTS & POLYNOMIALS",
-        status: "LOCKED",
-        locked: true,
-        sim: {
-          title: "GENE SPLICE: MONOMIAL LAB",
-          desc: "Combine exponent strands and build binomial area models.",
-          preview: "(2x + 3)(x - 5)",
-          par: "4 Moves",
-          url: "#"
-        },
-        lessons: []
-      },
-      {
         id: "unit5",
-        shortTitle: "Unit 5: Factoring Quadratics",
-        fullTitle: "UNIT 5: FACTORING QUADRATICS",
+        shortTitle: "Unit 5: Systems of Linear Equations",
+        fullTitle: "UNIT 5: SYSTEMS OF LINEAR EQUATIONS",
         status: "LOCKED",
         locked: true,
         sim: {
-          title: "VAULT CRACKER: DIAMOND LOCK",
-          desc: "Crack trinomial vaults using product-sum diamond puzzles.",
-          preview: "x² - 5x - 24 = 0",
-          par: "2 Factors",
+          title: "SYSTEM OVERRIDE: ELIMINATION LAB",
+          desc: "Eliminate variables and pinpoint intersection coordinates.",
+          preview: "{ 2x + y = 9 | x − y = 3 }",
+          par: "3 Moves",
           url: "#"
         },
         lessons: []
@@ -1019,7 +1019,7 @@
        2. STATE & NAVIGATION LOGIC
        ========================================================================= */
     let currentUnitIndex = 0;
-    let currentLessonIndex = 2; // Defaults to Lesson 1.3 (Active Today)
+    let currentLessonIndex = 0; // Defaults to 1.1 - Solving Simple Equations
     let activeMinutes = parseInt(localStorage.getItem("cp_active_mins") || "38", 10);
     let studentName = localStorage.getItem("cp_student_name") || "JORDAN MILLER • PER 3";
 
@@ -1120,7 +1120,7 @@
       // Center-column Game Film & Guided Notes
       const lesson = unit.lessons[currentLessonIndex];
       if (!lesson) return;
-      document.getElementById("selectedLessonTitle").textContent = `Lesson ${lesson.title}`;
+      document.getElementById("selectedLessonTitle").textContent = lesson.title;
       document.getElementById("lessonDurationLabel").textContent = `Walkthrough (${lesson.duration})`;
       document.getElementById("notesPdfBtn").href = lesson.notesPdf;
       document.getElementById("keyPdfBtn").href = lesson.keyPdf;
