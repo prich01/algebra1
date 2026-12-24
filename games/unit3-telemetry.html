@@ -103,6 +103,9 @@
     }
     .stat-pill strong { color: var(--amber); font-family: var(--font-mono); }
 
+    .acc-pill.good strong { color: var(--emerald); }
+    .acc-pill.warn strong { color: var(--crimson); }
+
     .streak-pill { border-color: rgba(56, 189, 248, 0.45); transition: all 0.25s ease; }
     .streak-pill.tier-2 { border-color: var(--amber); box-shadow: 0 0 12px var(--amber-glow); }
     .streak-pill.tier-3 {
@@ -318,6 +321,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 0.75rem;
+      position: relative;
     }
     .mission-tag {
       font-size: 0.68rem;
@@ -352,6 +356,35 @@
       margin-top: 0.35rem;
     }
 
+    /* LOCKOUT OVERLAY (ANTI-GUESSING COOLDOWN) */
+    .lockout-banner {
+      display: none;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1.5px solid var(--crimson);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      text-align: center;
+      animation: pulseAlert 1s infinite alternate;
+    }
+    .lockout-banner.visible { display: block; }
+    .lockout-timer {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--crimson);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+    .lockout-diag {
+      font-size: 0.78rem;
+      color: #fecdd3;
+      line-height: 1.35;
+    }
+    @keyframes pulseAlert {
+      from { box-shadow: 0 0 8px rgba(244, 63, 94, 0.25); }
+      to { box-shadow: 0 0 18px rgba(244, 63, 94, 0.55); }
+    }
+
     /* CHOICE BUTTONS */
     .choice-stack {
       display: flex;
@@ -371,10 +404,15 @@
       transition: all 0.15s;
       line-height: 1.35;
     }
-    .choice-btn:hover {
+    .choice-btn:hover:not(:disabled) {
       background: rgba(56, 189, 248, 0.2);
       border-color: var(--cyan);
       transform: translateX(3px);
+    }
+    .choice-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      border-color: var(--border-subtle);
     }
     .choice-btn.mono { font-family: var(--font-mono); font-size: 0.88rem; }
 
@@ -414,6 +452,7 @@
       text-align: center;
     }
     .val-input:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 10px var(--amber-glow); }
+    .val-input:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .btn-execute {
       background: linear-gradient(135deg, #22c55e, #16a34a);
@@ -426,7 +465,8 @@
       cursor: pointer;
       box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35);
     }
-    .btn-execute:hover { filter: brightness(1.08); }
+    .btn-execute:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-execute:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .btn-hint {
       background: transparent;
@@ -530,7 +570,7 @@
       background: linear-gradient(160deg, #0d1a33, #070e1d);
       border: 2px solid var(--cyan);
       border-radius: 16px;
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
       padding: 1.5rem;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
@@ -557,7 +597,7 @@
       <a href="../index.html" class="btn-back">← Playbook</a>
       <div class="game-title">
         <h1>Telemetry Command: Graph &amp; Function Lab</h1>
-        <span>Unit 3 // 36-Wave Graph Interpretation &amp; Linear Function Analysis</span>
+        <span>Unit 3 // 36-Wave EOC Graph Interpretation &amp; Function Analysis</span>
       </div>
     </div>
 
@@ -567,6 +607,7 @@
         🏆 Test Bonus: <strong id="hudBonusPts">0 / 5 pts</strong>
       </button>
       <div class="stat-pill">Waves: <strong id="totalWaves">0 / 36</strong></div>
+      <div class="stat-pill acc-pill" id="accPill">First-Try: <strong id="firstTryRate">100%</strong></div>
       <div class="stat-pill">Output: <strong id="totalMw">0 MW</strong></div>
       <div class="stat-pill streak-pill" id="streakPill">Streak: <strong id="streakMult">1.0x</strong></div>
       <div class="stat-pill">Focus: <strong id="sessionMins">0m</strong></div>
@@ -584,7 +625,7 @@
           <span class="wave-pip">WAVE 3/3</span>
         </div>
         <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">
-          Attempts: <strong id="moveCount" style="color:var(--amber); font-family:var(--font-mono);">0</strong>
+          Wave Attempts: <strong id="moveCount" style="color:var(--amber); font-family:var(--font-mono);">0</strong>
         </div>
       </div>
 
@@ -595,8 +636,8 @@
           <div class="drone-eye"></div>
         </div>
         <div class="drone-speech">
-          <strong>TELEMETRY AI // EOC EXAM PREP</strong>
-          <span id="droneText">Hover over the sensor graph to inspect coordinates, read real-world intercepts and rates of change, and decode function behavior.</span>
+          <strong>TELEMETRY AI // ANTI-GUESSING PROTOCOL ACTIVE</strong>
+          <span id="droneText">Hover over the sensor graph to inspect coordinates. Careful: wrong scans trigger a 4-second recalibration lockout and re-roll the telemetry feed!</span>
         </div>
       </div>
 
@@ -620,6 +661,12 @@
             <div class="mission-formula" id="missionFormula"></div>
           </div>
 
+          <!-- ANTI-GUESSING LOCKOUT BANNER -->
+          <div class="lockout-banner" id="lockoutBanner">
+            <span class="lockout-timer" id="lockoutTimer">🔒 SENSOR RECALIBRATING: 4.0s</span>
+            <span class="lockout-diag" id="lockoutDiag">Diagnostic feedback...</span>
+          </div>
+
           <!-- MULTIPLE CHOICE CONSOLE -->
           <div class="choice-stack" id="choiceStack"></div>
 
@@ -627,13 +674,13 @@
           <div class="numeric-box" id="numericBox" style="display:none;">
             <div class="input-row" id="numericInputsRow"></div>
             <div class="input-row">
-              <button class="btn-execute" onclick="submitNumericAnswer()">LOCK TELEMETRY</button>
-              <button class="btn-hint" onclick="showSmartHint()">💡 Coach Question</button>
+              <button class="btn-execute" id="numExecBtn" onclick="submitNumericAnswer()">LOCK TELEMETRY</button>
+              <button class="btn-hint" id="numHintBtn" onclick="showSmartHint()">💡 Coach Question</button>
             </div>
           </div>
 
           <div style="display:flex; justify-content:flex-end;" id="choiceHintRow">
-            <button class="btn-hint" onclick="showSmartHint()">💡 Coach Question</button>
+            <button class="btn-hint" id="choiceHintBtn" onclick="showSmartHint()">💡 Coach Question</button>
           </div>
         </div>
       </div>
@@ -653,7 +700,7 @@
     <aside class="panel">
       <div class="log-title">
         <span>Telemetry Log</span>
-        <button onclick="loadWave(currentStageIdx, currentWaveIdx)" style="background:none; border:none; color:var(--cyan); font-weight:700; cursor:pointer; font-size:0.75rem;">New Variant</button>
+        <span style="color:var(--amber); font-size:0.68rem;">AUTO-REROLL ON MISS</span>
       </div>
       <div class="step-list" id="stepList"></div>
 
@@ -673,7 +720,7 @@
       <div class="cert-header">
         <h2>Unit 3 Test Bonus Certification</h2>
         <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">
-          Master all 36 Graph &amp; Function Waves (Sections 3.1–3.8), reach 6,500 MW, and review the Unit 3 videos.
+          Master all 36 Graph &amp; Function Waves (≥80% first-try accuracy), reach 6,500 MW, and review Unit 3 videos.
         </p>
       </div>
 
@@ -694,8 +741,8 @@
 
         <div class="tier-row" id="tierMwRow">
           <div>
-            <strong>Tier 2: Signal Precision Surge</strong>
-            <div style="font-size: 0.72rem; color: var(--text-muted);" id="tierMwDesc">Generate ≥ 6,500 MW via clean streaks &amp; speed</div>
+            <strong>Tier 2: Signal Precision Surge (≥ 6,500 MW &amp; ≥ 80% Accuracy)</strong>
+            <div style="font-size: 0.72rem; color: var(--text-muted);" id="tierMwDesc">Generate ≥ 6,500 MW with at least 80% first-try accuracy</div>
           </div>
           <span class="tier-pts" id="tierMwPts">0 / 1 pt</span>
         </div>
@@ -714,13 +761,13 @@
 
       <div class="verify-box">
         <span style="font-size: 0.68rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;">
-          Unit 3 Verification Code (Write on Test Header)
+          Unit 3 Verification Code (Includes Accuracy Tag)
         </span>
-        <span class="verify-code" id="verifyCode">U3-00W-0000MW-0P-100</span>
+        <span class="verify-code" id="verifyCode">U3-00W-100A-0000MW-0P-100</span>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;">
-        <span style="font-size: 0.72rem; color: var(--text-muted);" id="certTelemetry">Waves: 0/36 • Output: 0 MW • Focus: 0m</span>
+        <span style="font-size: 0.72rem; color: var(--text-muted);" id="certTelemetry">Waves: 0/36 • Accuracy: 100% • Output: 0 MW</span>
         <button class="btn-execute" style="padding: 0.5rem 1.1rem;" onclick="closeBonusModal()">CLOSE</button>
       </div>
     </div>
@@ -744,7 +791,7 @@
       osc.start();
       osc.stop(audioCtx.currentTime + duration);
     }
-    function sfxError() { playTone(160, "sawtooth", 0.3, 0.15); }
+    function sfxError() { playTone(150, "sawtooth", 0.35, 0.16); }
     function sfxWin() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, "triangle", 0.24, 0.13), i * 80)); }
 
     /* =========================================================================
@@ -841,8 +888,6 @@
       const pad = { l: 48, r: 22, t: 22, b: 40 };
       gCtx.clearRect(0, 0, W, H);
 
-      // Grid lines
-      gCtx.lineWidth = 1;
       for (let x = cfg.xMin; x <= cfg.xMax; x += cfg.xStep) {
         const { px } = mapToPx(x, cfg.yMin, cfg);
         gCtx.strokeStyle = x === 0 ? "rgba(241, 245, 249, 0.55)" : "rgba(148, 163, 184, 0.14)";
@@ -871,7 +916,6 @@
         }
       }
 
-      // Axis Titles
       if (cfg.xTitle) {
         gCtx.fillStyle = "#38bdf8";
         gCtx.font = "bold 11px sans-serif";
@@ -889,13 +933,11 @@
         gCtx.restore();
       }
 
-      // Clip plotting region
       gCtx.save();
       gCtx.beginPath();
       gCtx.rect(pad.l, pad.t, W - pad.l - pad.r, H - pad.t - pad.b);
       gCtx.clip();
 
-      // Draw Curves
       (cfg.curves || []).forEach(curve => {
         gCtx.strokeStyle = curve.color || "#38bdf8";
         gCtx.lineWidth = 3;
@@ -957,7 +999,6 @@
         }
       });
 
-      // Highlighted Key Points
       (cfg.points || []).forEach(pt => {
         const { px, py } = mapToPx(pt.x, pt.y, cfg);
         gCtx.fillStyle = pt.open ? "#040914" : (pt.color || "#f59e0b");
@@ -975,7 +1016,6 @@
         }
       });
 
-      // Interactive Hover Crosshair
       if (hoverMathPos) {
         const { px, py } = mapToPx(hoverMathPos.x, hoverMathPos.y, cfg);
         gCtx.strokeStyle = "rgba(245, 158, 11, 0.5)";
@@ -992,7 +1032,7 @@
     }
 
     /* =========================================================================
-       4. UNIT 3 CURRICULUM: 12 STAGES × 3 WAVES (EOC GRAPH INTERPRETATION)
+       4. UNIT 3 CURRICULUM: 12 STAGES × 3 WAVES (RANDOMIZED EVERY LOAD/MISS)
        ========================================================================= */
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const pick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -1005,8 +1045,11 @@
           if (w === 0) {
             const isFunc = Math.random() < 0.5;
             const curve = isFunc
-              ? { type: "parabola", a: 0.35, h: 1, k: -3, color: "#38bdf8" }
-              : pick([{ type: "sideways", color: "#f43f5e" }, { type: "circle", r: 5, color: "#f43f5e" }]);
+              ? pick([
+                  { type: "parabola", a: 0.35, h: randInt(-2, 2), k: -3, color: "#38bdf8" },
+                  { type: "abs", a: 1, h: randInt(-2, 2), k: -2, color: "#38bdf8" }
+                ])
+              : pick([{ type: "sideways", color: "#f43f5e" }, { type: "circle", r: randInt(4, 6), color: "#f43f5e" }]);
             const correct = isFunc
               ? "YES — Every x-value pairs with exactly ONE y-value (passes Vertical Line Test)"
               : "NO — At least one vertical line intersects the graph at TWO or more points";
@@ -1016,6 +1059,9 @@
               context: "Scan the sensor curve to verify whether y is a valid function of x.",
               question: "Does the graphed relation represent a function?",
               hint: "Coach Question: Imagine sweeping a vertical line across the graph—does it ever hit the curve twice at the same x-value?",
+              missDiag: isFunc
+                ? "Even though the curve bends, any vertical line crosses it at most ONCE—so each input x has only one output y."
+                : "Look vertically at x = 0: a single vertical line hits the curve at BOTH a positive y and a negative y, failing the Vertical Line Test.",
               graph: { xMin: -8, xMax: 8, xStep: 1, yMin: -8, yMax: 8, yStep: 1, curves: [curve] },
               options: [
                 correct,
@@ -1027,43 +1073,50 @@
             };
           } else if (w === 1) {
             const isFunc = Math.random() < 0.5;
-            const xVals = isFunc ? [-2, 0, 3, 5] : [2, 4, 2, 7];
-            const yVals = [4, 7, 11, 15];
+            const dupX = randInt(1, 5);
+            const xVals = isFunc ? [-3, 0, 2, 6] : [dupX, 4, dupX, 8];
+            const yVals = [randInt(2, 5), randInt(6, 9), randInt(10, 13), randInt(14, 18)];
             const correct = isFunc
               ? "YES — Each input (x) maps to a single unique output (y)"
-              : "NO — Input x = 2 maps to two different outputs (4 and 11)";
+              : `NO — Input x = ${dupX} maps to two different outputs (${yVals[0]} and ${yVals[2]})`;
             return {
               kind: "choice",
               tag: "3.1 INPUT–OUTPUT MAPPING",
               context: "Inspect the telemetry log table below.",
               question: "Does this table represent y as a function of x?",
               hint: "Coach Question: Check the input (x) row—does any single x-value repeat with two different y-values?",
+              missDiag: isFunc
+                ? "Every x-value in the top row appears only once, so no input has conflicting outputs."
+                : `Input x = ${dupX} appears twice with two different y-values (${yVals[0]} vs ${yVals[2]}), violating the definition of a function.`,
               table: { x: xVals, y: yVals },
               options: [
                 correct,
-                isFunc ? "NO — The outputs are not increasing by a constant amount" : "YES — All y-values in the bottom row are unique",
+                isFunc ? "NO — The outputs do not increase by the same step" : "YES — All y-values in the bottom row are unique",
                 "NO — Negative inputs are not allowed in a function",
                 "YES — Tables always represent linear functions"
               ].sort(() => Math.random() - 0.5),
               correctChoice: correct
             };
           } else {
-            const pts = [
-              { x: -4, y: 2 }, { x: -1, y: 5 }, { x: 2, y: -3 }, { x: 6, y: 4 }
-            ];
-            const correct = "{ -4, -1, 2, 6 }";
+            const xs = [-5, -2, 1, 4].map(v => v + randInt(-1, 1));
+            const ys = [-4, 1, 3, 6].map(v => v + randInt(-1, 1));
+            const pts = xs.map((x, i) => ({ x, y: ys[i] }));
+            const sortedX = [...xs].sort((a, b) => a - b);
+            const sortedY = [...new Set(ys)].sort((a, b) => a - b);
+            const correct = `{ ${sortedX.join(", ")} }`;
             return {
               kind: "choice",
               tag: "3.2 DISCRETE DOMAIN & RANGE",
               context: "Four discrete beacon coordinates are plotted on the radar.",
               question: "What is the DOMAIN of this relation?",
               hint: "Coach Question: Domain is the set of all x-coordinates (left-to-right inputs), while Range is the set of y-coordinates.",
+              missDiag: `Domain collects only the x-coordinates (first numbers) of the plotted points: ${correct}.`,
               graph: { xMin: -8, xMax: 8, xStep: 1, yMin: -8, yMax: 8, yStep: 1, points: pts },
               options: [
                 correct,
-                "{ -3, 2, 4, 5 }",
-                "-4 ≤ x ≤ 6",
-                "-3 ≤ y ≤ 5"
+                `{ ${sortedY.join(", ")} }`,
+                `${sortedX[0]} ≤ x ≤ ${sortedX[3]}`,
+                `${sortedY[0]} ≤ y ≤ ${sortedY[sortedY.length - 1]}`
               ].sort(() => Math.random() - 0.5),
               correctChoice: correct,
               mono: true
@@ -1085,6 +1138,7 @@
               context: `A generator starts with ${startGal} gallons of fuel and runs for ${maxHrs} hours until the tank is empty.`,
               question: "Which inequality best represents the realistic DOMAIN of this situation?",
               hint: "Coach Question: Domain tracks the horizontal axis (Hours). What is the minimum and maximum time the generator runs?",
+              missDiag: `Domain measures the x-axis (Time in Hours), which runs from 0 hours up to ${maxHrs} hours when fuel hits 0.`,
               graph: {
                 xMin: 0, xMax: 8, xStep: 1, xLabelEvery: 1, xTitle: "Time (Hours)",
                 yMin: 0, yMax: 120, yStep: 15, yLabelEvery: 1, yTitle: "Fuel (Gallons)",
@@ -1102,7 +1156,7 @@
             };
           } else if (w === 1) {
             const maxTix = randInt(5, 8);
-            const price = 15;
+            const price = pick([10, 15]);
             const maxRev = maxTix * price;
             const correct = `0 ≤ y ≤ ${maxRev}`;
             return {
@@ -1111,6 +1165,7 @@
               context: `A theater sells up to ${maxTix} VIP passes at $${price} each, shown by the graph.`,
               question: "Which inequality represents the realistic RANGE of total revenue y?",
               hint: "Coach Question: Range tracks the vertical axis (Revenue $). Look at the lowest and highest y-values on the segment.",
+              missDiag: `Range measures the vertical y-axis (Revenue $), spanning from $0 up to $${maxRev}.`,
               graph: {
                 xMin: 0, xMax: 10, xStep: 1, xLabelEvery: 1, xTitle: "Passes Sold (x)",
                 yMin: 0, yMax: 135, yStep: 15, yLabelEvery: 1, yTitle: "Revenue ($)",
@@ -1127,23 +1182,25 @@
               mono: true
             };
           } else {
+            const unitCost = pick([15, 20, 25]);
             const correct = "Discrete — Only whole numbers of tickets can be sold (individual points)";
             return {
               kind: "choice",
               tag: "3.3 DISCRETE VS. CONTINUOUS",
-              context: "The graph plots the total cost C(n) for purchasing n concert tickets.",
+              context: `The graph plots the total cost C(n) at $${unitCost} per ticket for purchasing n concert tickets.`,
               question: "Is this real-world function discrete or continuous, and why?",
               hint: "Coach Question: Can someone purchase 2.47 tickets, or only whole-number counts?",
+              missDiag: "Because you cannot buy fractional tickets (like 1.5 tickets), the domain is restricted to whole numbers—making the graph discrete.",
               graph: {
                 xMin: 0, xMax: 6, xStep: 1, xLabelEvery: 1, xTitle: "Tickets (n)",
-                yMin: 0, yMax: 120, yStep: 20, yLabelEvery: 1, yTitle: "Total Cost ($)",
-                points: [1, 2, 3, 4, 5].map(n => ({ x: n, y: n * 20, tag: `(${n}, ${n * 20})` }))
+                yMin: 0, yMax: unitCost * 6, yStep: unitCost, yLabelEvery: 1, yTitle: "Total Cost ($)",
+                points: [1, 2, 3, 4, 5].map(n => ({ x: n, y: n * unitCost, tag: `(${n}, ${n * unitCost})` }))
               },
               options: [
                 correct,
-                "Continuous — Time and money can always be divided into decimals",
+                "Continuous — Money can always be divided into decimals",
                 "Continuous — The points follow a straight diagonal pattern",
-                "Discrete — The total cost has a maximum limit of $100"
+                `Discrete — The total cost stops at $${unitCost * 5}`
               ].sort(() => Math.random() - 0.5),
               correctChoice: correct
             };
@@ -1164,6 +1221,7 @@
               context: "Hover the probe along the plotted function f(x) to read its output.",
               question: `Using the graph of f(x), find the value of f(${targetX}).`,
               hint: `Coach Question: Locate x = ${targetX} on the horizontal axis, then move vertically to read the y-coordinate on the line.`,
+              missDiag: `At x = ${targetX}, the line sits at height y = ${ansY}, so f(${targetX}) = ${ansY}.`,
               graph: {
                 xMin: -6, xMax: 6, xStep: 1, xLabelEvery: 1,
                 yMin: -8, yMax: 8, yStep: 1, yLabelEvery: 2,
@@ -1182,6 +1240,7 @@
               context: "Scan the graph horizontally at the target output height.",
               question: `If f(x) = ${targetY}, what is the input value of x?`,
               hint: `Coach Question: Find y = ${targetY} on the vertical axis, then scan across to see which x-value lands on the line.`,
+              missDiag: `f(x) = ${targetY} gives the y-value (${targetY}). Scanning horizontally across y = ${targetY} hits the line at x = ${ansX}.`,
               graph: {
                 xMin: -6, xMax: 6, xStep: 1, xLabelEvery: 1,
                 yMin: -8, yMax: 8, yStep: 1, yLabelEvery: 2,
@@ -1190,8 +1249,9 @@
               fields: [{ id: "ans", label: "x =", expected: ansX }]
             };
           } else {
-            const hrs = randInt(3, 6);
-            const dist = hrs * 45;
+            const hrs = randInt(2, 6);
+            const speed = pick([35, 45, 50]);
+            const dist = hrs * speed;
             const correct = `After ${hrs} hours of travel, the supply drone is ${dist} miles from base.`;
             return {
               kind: "choice",
@@ -1199,10 +1259,11 @@
               context: "Let d(t) represent a supply drone's distance from base (in miles) after t hours.",
               question: `What is the real-world meaning of the statement d(${hrs}) = ${dist}?`,
               hint: "Coach Question: Inside the parentheses is the input t (hours); after the equals sign is the output d(t) (miles).",
+              missDiag: `In d(${hrs}) = ${dist}, the input inside parentheses is t = ${hrs} hours and the output is ${dist} miles.`,
               graph: {
                 xMin: 0, xMax: 8, xStep: 1, xLabelEvery: 1, xTitle: "Time t (Hours)",
-                yMin: 0, yMax: 360, yStep: 45, yLabelEvery: 1, yTitle: "Distance d(t) (Miles)",
-                curves: [{ type: "line", m: 45, b: 0, xStart: 0, xEnd: 8, color: "#38bdf8" }],
+                yMin: 0, yMax: speed * 8, yStep: speed, yLabelEvery: 1, yTitle: "Distance d(t) (Miles)",
+                curves: [{ type: "line", m: speed, b: 0, xStart: 0, xEnd: 8, color: "#38bdf8" }],
                 points: [{ x: hrs, y: dist, tag: `(${hrs}, ${dist})` }]
               },
               options: [
@@ -1234,6 +1295,9 @@
               hint: askX
                 ? "Coach Question: Look along the horizontal x-axis (where y = 0) to see where the line touches it."
                 : "Coach Question: Look along the vertical y-axis (where x = 0) to see where the line crosses it.",
+              missDiag: askX
+                ? `The x-intercept is on the horizontal axis where y = 0, which is x = ${xInt}.`
+                : `The y-intercept is on the vertical axis where x = 0, which is y = ${yInt}.`,
               graph: {
                 xMin: -2, xMax: 9, xStep: 1, xLabelEvery: 1,
                 yMin: -2, yMax: 9, yStep: 1, yLabelEvery: 1,
@@ -1243,25 +1307,28 @@
               fields: [{ id: "ans", label: askX ? "x-intercept =" : "y-intercept =", expected: askX ? xInt : yInt }]
             };
           } else {
-            const totalBudget = 24;
-            const correct = "If 0 large batteries are bought, a maximum of 8 small batteries can be purchased.";
+            const smallMax = pick([6, 8, 10]);
+            const largeMax = smallMax / 2;
+            const budget = smallMax * 3;
+            const correct = `If 0 large batteries are bought, a maximum of ${smallMax} small batteries can be purchased.`;
             return {
               kind: "choice",
               tag: "3.5 INTERCEPT MEANING IN CONTEXT",
-              context: "The graph models 3x + 6y = 24, where x is small batteries ($3) and y is large batteries ($6).",
-              question: "What does the x-intercept (8, 0) represent in this context?",
-              hint: "Coach Question: At (8, 0), x = 8 small batteries and y = 0 large batteries.",
+              context: `The graph models 3x + 6y = ${budget}, where x is small batteries ($3) and y is large batteries ($6).`,
+              question: `What does the x-intercept (${smallMax}, 0) represent in this context?`,
+              hint: `Coach Question: At (${smallMax}, 0), x = ${smallMax} small batteries and y = 0 large batteries.`,
+              missDiag: `At (${smallMax}, 0), the y-coordinate (large batteries) is 0, meaning the entire $${budget} budget goes toward ${smallMax} small batteries.`,
               graph: {
-                xMin: 0, xMax: 10, xStep: 1, xLabelEvery: 1, xTitle: "Small Batteries (x)",
-                yMin: 0, yMax: 6, yStep: 1, yLabelEvery: 1, yTitle: "Large Batteries (y)",
-                curves: [{ type: "line", m: -0.5, b: 4, xStart: 0, xEnd: 8, color: "#f59e0b" }],
-                points: [{ x: 8, y: 0, tag: "(8, 0)" }, { x: 0, y: 4, tag: "(0, 4)" }]
+                xMin: 0, xMax: 12, xStep: 1, xLabelEvery: 1, xTitle: "Small Batteries (x)",
+                yMin: 0, yMax: 7, yStep: 1, yLabelEvery: 1, yTitle: "Large Batteries (y)",
+                curves: [{ type: "line", m: -0.5, b: largeMax, xStart: 0, xEnd: smallMax, color: "#f59e0b" }],
+                points: [{ x: smallMax, y: 0, tag: `(${smallMax}, 0)` }, { x: 0, y: largeMax, tag: `(0, ${largeMax})` }]
               },
               options: [
                 correct,
-                "If 0 small batteries are bought, a maximum of 8 large batteries can be purchased.",
-                "Each small battery costs $8 and each large battery costs $4.",
-                "The team must buy 8 small batteries and 4 large batteries together."
+                `If 0 small batteries are bought, a maximum of ${smallMax} large batteries can be purchased.`,
+                `Each small battery costs $${smallMax} and each large battery costs $${largeMax}.`,
+                `The team must buy ${smallMax} small batteries and ${largeMax} large batteries together.`
               ].sort(() => Math.random() - 0.5),
               correctChoice: correct
             };
@@ -1274,9 +1341,10 @@
           const pairs = [
             { A: 2, B: 3, C: 12, xInt: 6, yInt: 4 },
             { A: 3, B: 4, C: 12, xInt: 4, yInt: 3 },
-            { A: 2, B: 5, C: 10, xInt: 5, yInt: 2 }
+            { A: 2, B: 5, C: 10, xInt: 5, yInt: 2 },
+            { A: 3, B: 5, C: 15, xInt: 5, yInt: 3 }
           ];
-          const p = pairs[w % pairs.length];
+          const p = pick(pairs);
           const correct = `${p.A}x + ${p.B}y = ${p.C}`;
           return {
             kind: "choice",
@@ -1284,6 +1352,7 @@
             context: `Use the intercepts shown on the graph: x-intercept = (${p.xInt}, 0) and y-intercept = (0, ${p.yInt}).`,
             question: "Which Standard Form equation matches the graphed line?",
             hint: `Coach Question: Use the Cover-Up Method—plug (${p.xInt}, 0) and (0, ${p.yInt}) into each equation to see which gives ${p.C} both times!`,
+            missDiag: `In ${correct}, setting y = 0 gives ${p.A}x = ${p.C} → x = ${p.xInt}, and setting x = 0 gives ${p.B}y = ${p.C} → y = ${p.yInt}.`,
             graph: {
               xMin: -1, xMax: 8, xStep: 1, xLabelEvery: 1,
               yMin: -1, yMax: 7, yStep: 1, yLabelEvery: 1,
@@ -1317,6 +1386,7 @@
               context: "Two lattice points are locked on the telemetry line.",
               question: "Calculate the slope m of the graphed line (enter as a decimal or integer).",
               hint: `Coach Question: Use m = (y₂ − y₁) / (x₂ − x₁) from (0, ${b}) to (${x2}, ${y2}). Watch the sign!`,
+              missDiag: `From (0, ${b}) to (${x2}, ${y2}), Rise = ${y2 - b} and Run = ${x2}, so m = ${y2 - b} / ${x2} = ${m}.`,
               graph: {
                 xMin: -6, xMax: 6, xStep: 1, xLabelEvery: 1,
                 yMin: -8, yMax: 8, yStep: 1, yLabelEvery: 2,
@@ -1326,22 +1396,24 @@
               fields: [{ id: "ans", label: "Slope m =", expected: m }]
             };
           } else {
+            const alt = randInt(3, 6);
             const correct = "Zero slope (m = 0) — A horizontal line has 0 vertical change";
             return {
               kind: "choice",
               tag: "3.6 ZERO VS. UNDEFINED SLOPE",
-              context: "The rover maintains a constant altitude of 4 km over time.",
+              context: `The rover maintains a constant altitude of ${alt} km over time.`,
               question: "What is the slope of this horizontal line?",
               hint: "Coach Question: Rise = 0 while Run changes. What is 0 divided by any run?",
+              missDiag: "A flat horizontal line has Rise = 0, and 0 divided by any horizontal run equals 0 (Zero Slope).",
               graph: {
                 xMin: 0, xMax: 8, xStep: 1, xLabelEvery: 1, xTitle: "Time (Hours)",
                 yMin: 0, yMax: 8, yStep: 1, yLabelEvery: 1, yTitle: "Altitude (km)",
-                curves: [{ type: "line", m: 0, b: 4, xStart: 0, xEnd: 8, color: "#22c55e" }]
+                curves: [{ type: "line", m: 0, b: alt, xStart: 0, xEnd: 8, color: "#22c55e" }]
               },
               options: [
                 correct,
                 "Undefined slope — Horizontal lines have no slope",
-                "Slope m = 4 — Equal to the y-intercept",
+                `Slope m = ${alt} — Equal to the y-intercept`,
                 "Slope m = 1 — Every hour increases by 1"
               ].sort(() => Math.random() - 0.5),
               correctChoice: correct
@@ -1354,7 +1426,7 @@
         buildWave(w) {
           if (w === 0) {
             const start = 100;
-            const drop = 15;
+            const drop = pick([10, 15, 20]);
             const correct = `The battery loses ${drop}% charge per hour (rate of change = -${drop}).`;
             return {
               kind: "choice",
@@ -1362,11 +1434,12 @@
               context: "The graph shows remaining battery percentage y after x hours of field operation.",
               question: `What does the slope m = -${drop} represent in this situation?`,
               hint: "Coach Question: Slope compares the vertical units (% charge) per 1 horizontal unit (hour). Negative means decreasing.",
+              missDiag: `Slope m = -${drop} is the rate of change: y drops by ${drop}% for every +1 hour on the x-axis.`,
               graph: {
                 xMin: 0, xMax: 6, xStep: 1, xLabelEvery: 1, xTitle: "Operating Time (Hours)",
                 yMin: 0, yMax: 105, yStep: 15, yLabelEvery: 1, yTitle: "Battery Charge (%)",
-                curves: [{ type: "line", m: -drop, b: start, xStart: 0, xEnd: 6, color: "#f59e0b" }],
-                points: [{ x: 0, y: 100, tag: "(0, 100)" }, { x: 2, y: 70, tag: "(2, 70)" }]
+                curves: [{ type: "line", m: -drop, b: start, xStart: 0, xEnd: 5, color: "#f59e0b" }],
+                points: [{ x: 0, y: 100, tag: "(0, 100)" }, { x: 2, y: 100 - 2 * drop, tag: `(2, ${100 - 2 * drop})` }]
               },
               options: [
                 correct,
@@ -1377,7 +1450,7 @@
               correctChoice: correct
             };
           } else if (w === 1) {
-            const fee = 25;
+            const fee = pick([15, 25, 30]);
             const perHr = 15;
             const correct = `A flat base setup fee of $${fee} charged at 0 hours.`;
             return {
@@ -1386,6 +1459,7 @@
               context: "The graph models total equipment rental cost y for x hours.",
               question: `What is the real-world meaning of the y-intercept (0, ${fee})?`,
               hint: "Coach Question: At the y-intercept, x = 0 hours have passed—so this is the starting cost before hourly charges.",
+              missDiag: `At (0, ${fee}), x = 0 hours, so $${fee} is the initial starting cost before any hourly usage.`,
               graph: {
                 xMin: 0, xMax: 6, xStep: 1, xLabelEvery: 1, xTitle: "Rental Hours (x)",
                 yMin: 0, yMax: 120, yStep: 15, yLabelEvery: 1, yTitle: "Total Cost ($)",
@@ -1408,6 +1482,7 @@
               context: "Two telemetry drones depart simultaneously, tracked on the distance-time graph.",
               question: "Which drone is traveling at a faster speed, and how does the graph show it?",
               hint: "Coach Question: On a Distance vs. Time graph, a steeper upward slope means more miles covered per hour.",
+              missDiag: "A steeper line has a larger slope (rate of change), meaning Drone B covers 20 miles per hour compared to Drone A's 10 miles per hour.",
               graph: {
                 xMin: 0, xMax: 5, xStep: 1, xLabelEvery: 1, xTitle: "Time (Hours)",
                 yMin: 0, yMax: 100, yStep: 20, yLabelEvery: 1, yTitle: "Distance (Miles)",
@@ -1430,8 +1505,8 @@
       {
         title: "3.6 // Matching Graphs to Slope-Intercept Equations",
         buildWave(w) {
-          const m = w === 0 ? 2 : w === 1 ? -2 : -1;
-          const b = w === 0 ? -3 : w === 1 ? 4 : 2;
+          const m = w === 0 ? pick([2, 3]) : w === 1 ? pick([-2, -3]) : -1;
+          const b = nonZero(-4, 4);
           const fmt = (slope, yInt) => {
             const mStr = slope === 1 ? "x" : slope === -1 ? "-x" : `${slope}x`;
             const bStr = yInt === 0 ? "" : yInt > 0 ? ` + ${yInt}` : ` − ${Math.abs(yInt)}`;
@@ -1444,6 +1519,7 @@
             context: "Read the y-intercept (b) and count Rise/Run (m) from the graphed line.",
             question: "Which equation in Slope-Intercept Form (y = mx + b) matches this graph?",
             hint: `Coach Question: Check where the line crosses the y-axis (b = ${b}), and check whether the line goes uphill (+) or downhill (−).`,
+            missDiag: `The line crosses the y-axis at b = ${b} and has slope m = ${m}, giving ${correct}.`,
             graph: {
               xMin: -6, xMax: 6, xStep: 1, xLabelEvery: 1,
               yMin: -8, yMax: 8, yStep: 1, yLabelEvery: 2,
@@ -1465,25 +1541,30 @@
         title: "3.7 // Linear Transformations (Shifts & Reflections)",
         buildWave(w) {
           if (w === 0) {
+            const isUp = Math.random() < 0.5;
             const shift = randInt(3, 5);
-            const correct = `g(x) = f(x) + ${shift}  (Vertical translation UP ${shift} units)`;
+            const signedShift = isUp ? shift : -shift;
+            const correct = isUp
+              ? `g(x) = f(x) + ${shift}  (Vertical translation UP ${shift} units)`
+              : `g(x) = f(x) − ${shift}  (Vertical translation DOWN ${shift} units)`;
             return {
               kind: "choice",
               tag: "3.7 VERTICAL TRANSLATION",
-              context: `The dashed cyan line is parent function f(x) = x. The solid amber line g(x) is shifted upward by ${shift} units.`,
+              context: `The dashed cyan line is parent function f(x) = x. The solid amber line g(x) is shifted ${isUp ? "upward" : "downward"} by ${shift} units.`,
               question: "Which transformation equation describes g(x) in terms of f(x)?",
-              hint: `Coach Question: Every output y-value increased by ${shift} units, so add ${shift} outside f(x).`,
+              hint: `Coach Question: Every output y-value shifted ${isUp ? "up" : "down"} by ${shift} units outside f(x).`,
+              missDiag: `Adding/subtracting outside f(x) shifts the graph vertically: ${correct}.`,
               graph: {
                 xMin: -6, xMax: 6, xStep: 1, xLabelEvery: 1,
-                yMin: -6, yMax: 8, yStep: 1, yLabelEvery: 2,
+                yMin: -7, yMax: 8, yStep: 1, yLabelEvery: 2,
                 curves: [
                   { type: "line", m: 1, b: 0, color: "#38bdf8", dashed: true, label: "f(x)", labelPos: [2.2, 1.5] },
-                  { type: "line", m: 1, b: shift, color: "#f59e0b", label: "g(x)", labelPos: [-1.5, shift - 0.5] }
+                  { type: "line", m: 1, b: signedShift, color: "#f59e0b", label: "g(x)", labelPos: [-1.5, signedShift - 0.5] }
                 ]
               },
               options: [
                 correct,
-                `g(x) = f(x) − ${shift}  (Vertical translation DOWN ${shift} units)`,
+                isUp ? `g(x) = f(x) − ${shift}  (Vertical translation DOWN ${shift} units)` : `g(x) = f(x) + ${shift}  (Vertical translation UP ${shift} units)`,
                 `g(x) = ${shift}f(x)  (Vertical stretch by factor ${shift})`,
                 `g(x) = -f(x) + ${shift}  (Reflection across x-axis)`
               ].sort(() => Math.random() - 0.5),
@@ -1497,6 +1578,7 @@
               context: "Parent function f(x) = 2x (dashed) is flipped upside-down to produce g(x) = -2x (solid).",
               question: "Which transformation rule maps f(x) onto g(x)?",
               hint: "Coach Question: Every positive y-output became negative (and vice versa), which negates the entire function -f(x).",
+              missDiag: "Flipping a graph upside-down across the x-axis multiplies all outputs by -1: g(x) = -f(x).",
               graph: {
                 xMin: -5, xMax: 5, xStep: 1, xLabelEvery: 1,
                 yMin: -8, yMax: 8, yStep: 2, yLabelEvery: 1,
@@ -1514,26 +1596,28 @@
               correctChoice: correct
             };
           } else {
-            const correct = "g(x) = 3f(x)  (Vertical stretch — steeper slope)";
+            const factor = pick([2, 3]);
+            const correct = `g(x) = ${factor}f(x)  (Vertical stretch — steeper slope)`;
             return {
               kind: "choice",
               tag: "3.7 VERTICAL STRETCH",
-              context: "Parent function f(x) = x (dashed) becomes 3 times steeper in g(x) = 3x (solid).",
+              context: `Parent function f(x) = x (dashed) becomes ${factor} times steeper in g(x) = ${factor}x (solid).`,
               question: "Which transformation rule produces the steeper line g(x)?",
               hint: "Coach Question: Multiplying outputs outside f(x) by a factor > 1 stretches the graph vertically.",
+              missDiag: `Multiplying f(x) by ${factor} stretches all y-values away from the x-axis, making the slope ${factor} times steeper.`,
               graph: {
                 xMin: -5, xMax: 5, xStep: 1, xLabelEvery: 1,
                 yMin: -8, yMax: 8, yStep: 2, yLabelEvery: 1,
                 curves: [
                   { type: "line", m: 1, b: 0, color: "#38bdf8", dashed: true, label: "f(x)", labelPos: [3, 2.2] },
-                  { type: "line", m: 3, b: 0, color: "#22c55e", label: "g(x)", labelPos: [1.5, 6] }
+                  { type: "line", m: factor, b: 0, color: "#22c55e", label: "g(x)", labelPos: [1.5, 6] }
                 ]
               },
               options: [
                 correct,
-                "g(x) = f(x) + 3  (Vertical shift up 3 units)",
-                "g(x) = ⅓f(x)  (Vertical shrink by 1/3)",
-                "g(x) = f(x − 3)  (Horizontal shift right 3 units)"
+                `g(x) = f(x) + ${factor}  (Vertical shift up ${factor} units)`,
+                `g(x) = (1/${factor})f(x)  (Vertical shrink)`,
+                `g(x) = f(x − ${factor})  (Horizontal shift right ${factor} units)`
               ].sort(() => Math.random() - 0.5),
               correctChoice: correct
             };
@@ -1553,6 +1637,7 @@
               context: "Inspect the sharp turning point (vertex) of the V-shaped absolute value graph.",
               question: "Enter the coordinates (h, k) of the vertex shown on the graph.",
               hint: "Coach Question: Hover directly over the corner point of the V-shape to read its x-coordinate (h) and y-coordinate (k).",
+              missDiag: `The sharp corner (vertex) sits at x = ${h} and y = ${k}, so (h, k) = (${h}, ${k}).`,
               graph: {
                 xMin: -7, xMax: 7, xStep: 1, xLabelEvery: 1,
                 yMin: -7, yMax: 7, yStep: 1, yLabelEvery: 1,
@@ -1571,6 +1656,7 @@
               context: "The V-shaped graph is symmetric across a vertical mirror line passing through its vertex.",
               question: "What is the equation of the Axis of Symmetry (x = h)?",
               hint: "Coach Question: The axis of symmetry is always the vertical line x = h passing straight through the x-coordinate of the vertex.",
+              missDiag: `The vertical mirror line cuts through the vertex (${h}, ${k}) at x = ${h}.`,
               graph: {
                 xMin: -7, xMax: 7, xStep: 1, xLabelEvery: 1,
                 yMin: -7, yMax: 7, yStep: 1, yLabelEvery: 1,
@@ -1587,6 +1673,7 @@
               context: `The downward-opening absolute value graph has its maximum peak at vertex (${h}, ${k}).`,
               question: "What is the RANGE of this graphed function?",
               hint: `Coach Question: Because the V opens downward, all y-values stay at or below the peak height k = ${k}.`,
+              missDiag: `Since the V opens downward, the highest possible y-value is k = ${k}, making the range y ≤ ${k}.`,
               graph: {
                 xMin: -7, xMax: 7, xStep: 1, xLabelEvery: 1,
                 yMin: -7, yMax: 7, yStep: 1, yLabelEvery: 1,
@@ -1623,6 +1710,7 @@
             context: `The vertex of the graphed V-shape sits at (${h}, ${k}). Remember: h flips sign inside the bars!`,
             question: "Which equation matches the graphed absolute value function?",
             hint: `Coach Question: Plug vertex (${h}, ${k}) into f(x) = a|x − h| + k. Notice that x − (${h}) flips the sign inside the bars!`,
+            missDiag: `In f(x) = a|x − h| + k, h = ${h} flips sign inside the bars while k = ${k} keeps its sign outside: ${correct}.`,
             graph: {
               xMin: -7, xMax: 7, xStep: 1, xLabelEvery: 1,
               yMin: -7, yMax: 7, yStep: 1, yLabelEvery: 1,
@@ -1653,6 +1741,7 @@
               context: `An upward-opening V-graph has its minimum vertex at (${h}, ${k}).`,
               question: "For which interval of x-values is the function INCREASING (rising left-to-right)?",
               hint: `Coach Question: Read the graph from left to right—after passing the lowest point at x = ${h}, the graph climbs upward.`,
+              missDiag: `Intervals of increase/decrease always use x-values: to the right of x = ${h} (x > ${h}), the graph goes uphill.`,
               graph: {
                 xMin: -6, xMax: 6, xStep: 1, xLabelEvery: 1,
                 yMin: -6, yMax: 6, yStep: 1, yLabelEvery: 1,
@@ -1668,8 +1757,8 @@
               correctChoice: correct
             };
           } else if (w === 1) {
-            const peakT = 4;
-            const peakAlt = 80;
+            const peakT = pick([3, 4, 5]);
+            const peakAlt = peakT * 20;
             const correct = `At ${peakT} seconds, the drone reached its maximum altitude of ${peakAlt} meters.`;
             return {
               kind: "choice",
@@ -1677,9 +1766,10 @@
               context: "A test drone climbs at a steady rate, then descends back toward the landing pad.",
               question: `What does the vertex (${peakT}, ${peakAlt}) represent in this mission?`,
               hint: "Coach Question: The horizontal axis is Time (seconds) and the vertical axis is Altitude (meters).",
+              missDiag: `The x-coordinate (${peakT}) is Time in seconds, and the y-coordinate (${peakAlt}) is the peak Altitude in meters.`,
               graph: {
-                xMin: 0, xMax: 8, xStep: 1, xLabelEvery: 1, xTitle: "Time (Seconds)",
-                yMin: 0, yMax: 100, yStep: 20, yLabelEvery: 1, yTitle: "Altitude (Meters)",
+                xMin: 0, xMax: peakT * 2, xStep: 1, xLabelEvery: 1, xTitle: "Time (Seconds)",
+                yMin: 0, yMax: peakAlt + 20, yStep: 20, yLabelEvery: 1, yTitle: "Altitude (Meters)",
                 curves: [{ type: "abs", a: -20, h: peakT, k: peakAlt, color: "#f59e0b" }],
                 points: [{ x: peakT, y: peakAlt, tag: `(${peakT}, ${peakAlt})` }]
               },
@@ -1692,24 +1782,28 @@
               correctChoice: correct
             };
           } else {
-            const correct = "y = -2x + 6  (Downhill slope -2 and y-intercept at +6)";
+            const xInt = pick([2, 3, 4]);
+            const m = -2;
+            const yInt = -m * xInt;
+            const correct = `y = -2x + ${yInt}  (Downhill slope -2 and y-intercept at +${yInt})`;
             return {
               kind: "choice",
               tag: "3.1–3.8 FINAL EOC SYNTHESIS",
-              context: "Cross-check intercepts, slope direction, and function behavior on the final telemetry scan.",
-              question: "Which linear function matches the graphed line passing through (0, 6) and (3, 0)?",
-              hint: "Coach Question: Check both intercepts: y-intercept is 6, and Rise/Run from (0, 6) to (3, 0) is -6 / 3 = -2.",
+              context: `Cross-check intercepts, slope direction, and function behavior on the final telemetry scan.`,
+              question: `Which linear function matches the graphed line passing through (0, ${yInt}) and (${xInt}, 0)?`,
+              hint: `Coach Question: Check both intercepts: y-intercept is ${yInt}, and Rise/Run from (0, ${yInt}) to (${xInt}, 0) is -${yInt} / ${xInt} = -2.`,
+              missDiag: `The y-intercept is b = ${yInt}, and Rise/Run from (0, ${yInt}) to (${xInt}, 0) is -${yInt}/${xInt} = -2.`,
               graph: {
                 xMin: -2, xMax: 6, xStep: 1, xLabelEvery: 1,
-                yMin: -2, yMax: 8, yStep: 1, yLabelEvery: 1,
-                curves: [{ type: "line", m: -2, b: 6, color: "#38bdf8" }],
-                points: [{ x: 0, y: 6, tag: "(0, 6)" }, { x: 3, y: 0, tag: "(3, 0)" }]
+                yMin: -2, yMax: 10, yStep: 1, yLabelEvery: 1,
+                curves: [{ type: "line", m: -2, b: yInt, color: "#38bdf8" }],
+                points: [{ x: 0, y: yInt, tag: `(0, ${yInt})` }, { x: xInt, y: 0, tag: `(${xInt}, 0)` }]
               },
               options: [
                 correct,
-                "y = 2x + 6  (Positive slope +2)",
-                "y = -½x + 6  (Slope -1/2)",
-                "y = -2x + 3  (y-intercept at +3)"
+                `y = 2x + ${yInt}  (Positive slope +2)`,
+                `y = -½x + ${yInt}  (Slope -1/2)`,
+                `y = -2x + ${xInt}  (y-intercept at +${xInt})`
               ].sort(() => Math.random() - 0.5),
               correctChoice: correct
             };
@@ -1719,12 +1813,16 @@
     ];
 
     /* =========================================================================
-       5. PERSISTENT PROGRESS & 5-POINT BONUS TRACKING (UNIT 3 KEYS)
+       5. PERSISTENT PROGRESS, ACCURACY TRACKER & 5-POINT BONUS
        ========================================================================= */
     let stageProgress = JSON.parse(localStorage.getItem("cp_unit3_waves_v1") || "null");
     if (!Array.isArray(stageProgress) || stageProgress.length !== 12) stageProgress = Array(12).fill(0);
     let totalMw = parseInt(localStorage.getItem("cp_unit3_mw") || "0", 10);
     let videoReviewed = localStorage.getItem("cp_unit3_video_watched") === "true";
+
+    // Anti-guessing persistent accuracy tracking
+    let totalSubmissions = parseInt(localStorage.getItem("cp_unit3_subs") || "0", 10);
+    let firstTryWins = parseInt(localStorage.getItem("cp_unit3_first_wins") || "0", 10);
 
     let currentStageIdx = 0;
     let currentWaveIdx = 0;
@@ -1733,6 +1831,8 @@
     let waveStartTime = Date.now();
     let hintUsedThisWave = false;
     let cleanStreak = 0;
+    let isLockedOut = false;
+    let lockoutInterval = null;
 
     let lastActivity = Date.now();
     let activeSeconds = parseInt(localStorage.getItem("cp_unit3_secs") || "0", 10);
@@ -1750,12 +1850,18 @@
     function getTotalWavesCleared() { return stageProgress.reduce((acc, v) => acc + Math.min(3, v), 0); }
     function getMasteredStagesCount() { return stageProgress.filter(v => v >= 3).length; }
 
+    function getAccuracyPct() {
+      if (totalSubmissions === 0) return 100;
+      return Math.round((firstTryWins / totalSubmissions) * 100);
+    }
+
     function calculateBonusBreakdown() {
       const waves = getTotalWavesCleared();
+      const acc = getAccuracyPct();
       const wavePts = Math.floor(waves / 12);
-      const mwPts = totalMw >= 6500 ? 1 : 0;
+      const mwPts = (totalMw >= 6500 && acc >= 80) ? 1 : 0;
       const vidPts = videoReviewed ? 1 : 0;
-      return { waves, wavePts, mwPts, vidPts, totalPts: wavePts + mwPts + vidPts };
+      return { waves, acc, wavePts, mwPts, vidPts, totalPts: wavePts + mwPts + vidPts };
     }
 
     function getMultiplier() {
@@ -1765,8 +1871,8 @@
       return 1.0;
     }
 
-    function getRankTitle(mw, waves) {
-      if (waves >= 36 && mw >= 6500) return "Chief Telemetry Director";
+    function getRankTitle(mw, waves, acc) {
+      if (waves >= 36 && mw >= 6500 && acc >= 80) return "Chief Telemetry Director";
       if (waves >= 24) return "Senior Function Analyst";
       if (waves >= 12) return "Radar Specialist";
       return "Cadet";
@@ -1775,8 +1881,8 @@
     function buildVerificationCode() {
       const b = calculateBonusBreakdown();
       const mins = Math.floor(activeSeconds / 60);
-      const checksum = ((b.waves * 23 + Math.floor(totalMw / 50) * 13 + b.totalPts * 31 + mins * 7) % 899 + 100);
-      return `U3-${String(b.waves).padStart(2, "0")}W-${totalMw}MW-${b.totalPts}P-${checksum}`;
+      const checksum = ((b.waves * 23 + b.acc * 17 + Math.floor(totalMw / 50) * 13 + b.totalPts * 31 + mins * 7) % 899 + 100);
+      return `U3-${String(b.waves).padStart(2, "0")}W-${b.acc}A-${totalMw}MW-${b.totalPts}P-${checksum}`;
     }
 
     function updatePowerHud() {
@@ -1784,6 +1890,12 @@
       document.getElementById("totalMw").textContent = `${totalMw.toLocaleString()} MW`;
       document.getElementById("totalWaves").textContent = `${b.waves} / 36`;
       document.getElementById("hudBonusPts").textContent = `${b.totalPts} / 5 pts`;
+
+      const accEl = document.getElementById("firstTryRate");
+      const accPill = document.getElementById("accPill");
+      accEl.textContent = `${b.acc}%`;
+      accPill.classList.remove("good", "warn");
+      accPill.classList.add(b.acc >= 80 ? "good" : "warn");
 
       const mult = getMultiplier();
       const pill = document.getElementById("streakPill");
@@ -1817,7 +1929,7 @@
         const cell = document.createElement("div");
         cell.className = "matrix-cell" + (cleared >= 3 ? " mastered" : "") + (idx === currentStageIdx ? " current" : "");
         cell.title = st.title;
-        cell.onclick = () => selectStage(idx);
+        cell.onclick = () => { if (!isLockedOut) selectStage(idx); };
         cell.innerHTML = `<span class="c-num">S${idx + 1}</span><span class="c-waves">${cleared}/3</span>`;
         grid.appendChild(cell);
       });
@@ -1826,16 +1938,15 @@
 
     function openBonusModal() {
       const b = calculateBonusBreakdown();
-      const mins = Math.floor(activeSeconds / 60);
       document.getElementById("certTotalPts").textContent = `${b.totalPts} / 5 PTS`;
-      document.getElementById("certRankLine").textContent = `Clearance Rank: ${getRankTitle(totalMw, b.waves)}`;
+      document.getElementById("certRankLine").textContent = `Clearance Rank: ${getRankTitle(totalMw, b.waves, b.acc)}`;
 
       document.getElementById("tierMasteryPts").textContent = `${b.wavePts} / 3 pts`;
       document.getElementById("tierMasteryDesc").textContent = `Cleared ${b.waves} / 36 waves across ${getMasteredStagesCount()}/12 stages`;
       document.getElementById("tierMasteryRow").classList.toggle("unlocked", b.wavePts === 3);
 
       document.getElementById("tierMwPts").textContent = `${b.mwPts} / 1 pt`;
-      document.getElementById("tierMwDesc").textContent = `Current output: ${totalMw.toLocaleString()} / 6,500 MW`;
+      document.getElementById("tierMwDesc").textContent = `Output: ${totalMw.toLocaleString()} / 6,500 MW • First-Try Accuracy: ${b.acc}% (Need ≥ 80%)`;
       document.getElementById("tierMwRow").classList.toggle("unlocked", b.mwPts === 1);
 
       document.getElementById("tierVideoPts").textContent = `${b.vidPts} / 1 pt`;
@@ -1846,7 +1957,7 @@
       vBtn.style.color = videoReviewed ? "var(--emerald)" : "var(--cyan)";
 
       document.getElementById("verifyCode").textContent = buildVerificationCode();
-      document.getElementById("certTelemetry").textContent = `Waves: ${b.waves}/36 • Output: ${totalMw.toLocaleString()} MW • Focus: ${mins}m`;
+      document.getElementById("certTelemetry").textContent = `Waves: ${b.waves}/36 • Accuracy: ${b.acc}% • Output: ${totalMw.toLocaleString()} MW`;
       document.getElementById("bonusModal").classList.add("visible");
     }
     function closeBonusModal() { document.getElementById("bonusModal").classList.remove("visible"); }
@@ -1873,13 +1984,15 @@
     }
 
     /* =========================================================================
-       6. WAVE EXECUTION & VERIFICATION
+       6. WAVE EXECUTION, LOCKOUT COOLDOWN & AUTO-REROLL ANTI-GUESSING
        ========================================================================= */
     function selectStage(stageIdx) {
+      if (isLockedOut) return;
       currentStageIdx = stageIdx;
       const saved = stageProgress[stageIdx];
       currentWaveIdx = saved < 3 ? saved : 0;
-      loadWave(currentStageIdx, currentWaveIdx);
+      attempts = 0;
+      loadWave(currentStageIdx, currentWaveIdx, false);
     }
 
     function updateWaveStrip() {
@@ -1911,18 +2024,56 @@
       list.scrollTop = list.scrollHeight;
     }
 
-    function loadWave(stageIdx, waveIdx) {
+    function setInputsDisabled(disabled) {
+      document.querySelectorAll(".choice-btn, .val-input, #numExecBtn, #chamberSelect").forEach(el => {
+        el.disabled = disabled;
+      });
+    }
+
+    function triggerAntiGuessLockout(diagMessage) {
+      isLockedOut = true;
+      setInputsDisabled(true);
+      const banner = document.getElementById("lockoutBanner");
+      const timerEl = document.getElementById("lockoutTimer");
+      const diagEl = document.getElementById("lockoutDiag");
+
+      diagEl.textContent = `${diagMessage} Generating a new telemetry variant after recalibration...`;
+      banner.classList.add("visible");
+
+      let remaining = 4.0;
+      timerEl.textContent = `🔒 SENSOR RECALIBRATING: ${remaining.toFixed(1)}s`;
+
+      if (lockoutInterval) clearInterval(lockoutInterval);
+      lockoutInterval = setInterval(() => {
+        remaining = Math.max(0, remaining - 0.1);
+        timerEl.textContent = `🔒 SENSOR RECALIBRATING: ${remaining.toFixed(1)}s`;
+        if (remaining <= 0.01) {
+          clearInterval(lockoutInterval);
+          lockoutInterval = null;
+          isLockedOut = false;
+          banner.classList.remove("visible");
+          setInputsDisabled(false);
+          // Re-roll fresh problem variant so student cannot eliminate answers by guessing
+          loadWave(currentStageIdx, currentWaveIdx, true);
+        }
+      }, 100);
+    }
+
+    function loadWave(stageIdx, waveIdx, isReroll = false) {
       currentStageIdx = stageIdx;
       currentWaveIdx = waveIdx;
       currentWave = STAGES[stageIdx].buildWave(waveIdx);
-      attempts = 0;
+      if (!isReroll) {
+        attempts = 0;
+        document.getElementById("stepList").innerHTML = "";
+      }
       waveStartTime = Date.now();
       hintUsedThisWave = false;
       reactorMood = "cyan";
 
-      document.getElementById("moveCount").textContent = "0";
+      document.getElementById("moveCount").textContent = attempts;
       document.getElementById("victoryBanner").classList.remove("visible");
-      document.getElementById("stepList").innerHTML = "";
+      document.getElementById("lockoutBanner").classList.remove("visible");
       updateWaveStrip();
       updatePowerHud();
 
@@ -1931,7 +2082,6 @@
       document.getElementById("missionQuestion").textContent = currentWave.question;
       document.getElementById("missionFormula").textContent = currentWave.formula || "";
 
-      // Graph vs Table Mount
       const tableMount = document.getElementById("tableMount");
       if (currentWave.table) {
         gCanvas.style.display = "none";
@@ -1956,7 +2106,6 @@
         renderGraph(currentGraphSpec);
       }
 
-      // Choice vs Numeric Mount
       const choiceStack = document.getElementById("choiceStack");
       const numericBox = document.getElementById("numericBox");
       const choiceHintRow = document.getElementById("choiceHintRow");
@@ -1989,25 +2138,43 @@
         }, 40);
       }
 
-      addLogEntry(`WAVE ${waveIdx + 1}/3 ACTIVE`, currentWave.question);
-      setDrone("cyan", `Wave ${waveIdx + 1}/3: Analyze the telemetry feed and lock in your interpretation.`);
+      if (isReroll) {
+        addLogEntry("NEW VARIANT LOADED", currentWave.question);
+        setDrone("amber", "Fresh telemetry variant loaded! Take your time and verify the graph before locking in.");
+      } else {
+        addLogEntry(`WAVE ${waveIdx + 1}/3 ACTIVE`, currentWave.question);
+        setDrone("cyan", `Wave ${waveIdx + 1}/3: Analyze the telemetry feed and lock in your interpretation.`);
+      }
+    }
+
+    function recordSubmission(isFirstTryWin) {
+      totalSubmissions++;
+      if (isFirstTryWin) firstTryWins++;
+      localStorage.setItem("cp_unit3_subs", totalSubmissions);
+      localStorage.setItem("cp_unit3_first_wins", firstTryWins);
     }
 
     function checkChoice(selected) {
+      if (isLockedOut) return;
       attempts++;
       document.getElementById("moveCount").textContent = attempts;
+
       if (selected === currentWave.correctChoice) {
+        recordSubmission(attempts === 1);
         completeWave(selected);
       } else {
+        recordSubmission(false);
         cleanStreak = 0;
         updatePowerHud();
         sfxError();
         addLogEntry("SCAN MISMATCH", `Rejected: "${selected}"`);
-        setDrone("crimson", "Telemetry mismatch! Re-check the axes labels, sign of the slope, or vertex coordinates. Streak reset.");
+        setDrone("crimson", "Telemetry mismatch! Streak reset and 4-second lockout triggered—read the diagnostic below.");
+        triggerAntiGuessLockout(currentWave.missDiag || "Re-check the graph coordinates, slope sign, and axis labels.");
       }
     }
 
     function submitNumericAnswer() {
+      if (isLockedOut) return;
       attempts++;
       document.getElementById("moveCount").textContent = attempts;
       let allMatch = true;
@@ -2016,17 +2183,20 @@
       currentWave.fields.forEach(f => {
         const raw = parseFloat(document.getElementById(`num_${f.id}`).value);
         if (isNaN(raw) || Math.abs(raw - f.expected) > 0.01) allMatch = false;
-        summaryParts.push(`${f.label} ${raw}`);
+        summaryParts.push(`${f.label} ${isNaN(raw) ? "?" : raw}`);
       });
 
       if (allMatch) {
+        recordSubmission(attempts === 1);
         completeWave(summaryParts.join("  "));
       } else {
+        recordSubmission(false);
         cleanStreak = 0;
         updatePowerHud();
         sfxError();
         addLogEntry("SENSOR ERROR", `Submitted: ${summaryParts.join(", ")}`);
-        setDrone("crimson", "Reading off-target! Hover your probe directly over the plotted points and check signs. Streak reset.");
+        setDrone("crimson", "Reading off-target! Streak reset and 4-second lockout triggered—read the diagnostic below.");
+        triggerAntiGuessLockout(currentWave.missDiag || "Hover your probe directly over the plotted points and check signs.");
       }
     }
 
@@ -2042,7 +2212,7 @@
       localStorage.setItem("cp_unit3_waves_v1", JSON.stringify(stageProgress));
 
       const elapsedSec = (Date.now() - waveStartTime) / 1000;
-      const accuracyBonus = attempts === 1 ? 260 : 140;
+      const accuracyBonus = attempts === 1 ? 260 : 120;
       const speedSurge = (!hintUsedThisWave && elapsedSec <= 25) ? 100 : 0;
       const stageMasteryBonus = isStageMasteredNow ? 300 : 0;
       const totalSurge = awardMegawatts(accuracyBonus + speedSurge + stageMasteryBonus, true);
@@ -2068,16 +2238,17 @@
       document.getElementById("victorySub").textContent =
         `${summaryText} • Surge: +${totalSurge} MW` +
         (isStageMasteredNow ? " • +300 MW Stage Mastery Bonus!" : "");
-      setDrone("emerald", `Telemetry verified! Unit 3 EOC prep progress: ${getTotalWavesCleared()}/36 waves.`);
+      setDrone("emerald", `Telemetry verified! Progress: ${getTotalWavesCleared()}/36 waves (${getAccuracyPct()}% first-try accuracy).`);
     }
 
     function advanceWaveOrStage() {
-      if (currentWaveIdx < 2) loadWave(currentStageIdx, currentWaveIdx + 1);
+      if (currentWaveIdx < 2) loadWave(currentStageIdx, currentWaveIdx + 1, false);
       else if (currentStageIdx < STAGES.length - 1) selectStage(currentStageIdx + 1);
       else openBonusModal();
     }
 
     function showSmartHint() {
+      if (isLockedOut) return;
       hintUsedThisWave = true;
       cleanStreak = 0;
       updatePowerHud();
