@@ -299,7 +299,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
-      padding: 0.8rem 0.85rem;
+      padding: 0.85rem 0.9rem;
       cursor: pointer;
       transition: all 0.18s ease;
     }
@@ -328,7 +328,7 @@
       box-shadow: 0 0 22px rgba(250, 204, 21, 0.22);
     }
 
-    .lesson-card-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 0.35rem; line-height: 1.3; }
+    .lesson-card-title { font-size: 0.88rem; font-weight: 700; line-height: 1.35; }
 
     .lesson-status {
       display: inline-block;
@@ -338,11 +338,9 @@
       border-radius: 5px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      margin-top: 0.35rem;
     }
 
-    .status-done { background: rgba(34, 197, 94, 0.18); color: var(--emerald); }
-    .status-today { background: rgba(56, 189, 248, 0.22); color: var(--cyan); }
-    .status-upcoming { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); }
     .status-review { background: rgba(250, 204, 21, 0.2); color: var(--gold); }
 
     .video-header {
@@ -1101,13 +1099,13 @@
 
       <div class="unit-header-bar">
         <h2 id="activeUnitHeading">UNIT 1: SOLVING LINEAR EQUATIONS</h2>
-        <span class="badge-live" id="unitStatusBadge">ACTIVE PLAYBOOK</span>
+        <span class="badge-live" id="unitStatusBadge">REFERENCE & LAB</span>
       </div>
 
       <div class="playbook-grid">
         <div class="panel">
           <div class="panel-title">
-            <span>Playbook Timeline</span>
+            <span>Unit Lessons</span>
             <span id="lessonCountLabel">5 Lessons + Review</span>
           </div>
           <div class="lesson-list" id="lessonList"></div>
@@ -1462,7 +1460,7 @@
       renderUnitRibbon();
       const unit = CURRICULUM_DATA[currentUnitIndex];
       document.getElementById("activeUnitHeading").textContent = unit.fullTitle;
-      document.getElementById("unitStatusBadge").textContent = unit.status;
+      document.getElementById("unitStatusBadge").textContent = "REFERENCE & LAB";
       document.getElementById("lessonCountLabel").textContent = `${unit.lessons.length} Lessons${unit.review ? " + Review" : ""}`;
 
       document.getElementById("simTitle").textContent = unit.sim.title;
@@ -1481,18 +1479,14 @@
       const list = document.getElementById("lessonList");
       list.innerHTML = "";
 
-      // Render regular lessons
+      // Render regular lessons (clean, on-demand reference mode)
       unit.lessons.forEach((lesson, idx) => {
         const key = `lesson-${idx}`;
         const card = document.createElement("div");
         card.className = `lesson-card ${currentSelection === key ? "selected" : ""}`;
-        let statusClass = "status-upcoming";
-        if (lesson.status.includes("COMPLETED")) statusClass = "status-done";
-        if (lesson.status.includes("ACTIVE")) statusClass = "status-today";
 
         card.innerHTML = `
           <div class="lesson-card-title">${lesson.title}</div>
-          <span class="lesson-status ${statusClass}">${lesson.status}</span>
         `;
         card.onclick = () => {
           currentSelection = key;
