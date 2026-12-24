@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plasma Barrier: Inequality Lab // Unit 2</title>
+  <style>
+    :root {
+      --bg-void: #050a14;
+      --bg-panel: rgba(12, 22, 40, 0.9);
+      --bg-card: #111f38;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.35);
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.35);
+      --magenta: #e879f9;
+      --emerald: #22c55e;
+      --crimson: #f43f5e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    #reactor-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* TOP HUD */
+    header.hud {
+      position: relative;
+      z-index: 10;
+      background: rgba(8, 15, 29, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.65rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .hud-left { display: flex; align-items: center; gap: 0.85rem; }
+
+    .btn-back {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      text-decoration: none;
+      padding: 0.42rem 0.75rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .btn-back:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .game-title h1 {
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+    .game-title span { font-size: 0.7rem; color: var(--text-muted); }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 0.34rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.32rem;
+    }
+    .stat-pill strong { color: var(--amber); font-family: var(--font-mono); }
+
+    .streak-pill { border-color: rgba(56, 189, 248, 0.45); transition: all 0.25s ease; }
+    .streak-pill.tier-2 { border-color: var(--amber); box-shadow: 0 0 12px var(--amber-glow); }
+    .streak-pill.tier-3 {
+      border-color: var(--magenta);
+      box-shadow: 0 0 16px rgba(232, 121, 249, 0.45);
+      background: rgba(232, 121, 249, 0.14);
+    }
+    .streak-pill.tier-3 strong { color: var(--magenta); }
+
+    .btn-bonus-hud {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(56, 189, 248, 0.2));
+      border: 1.5px solid var(--emerald);
+      color: #dcfce7;
+      padding: 0.36rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
+    }
+
+    select.chamber-select {
+      background: var(--bg-card);
+      color: #fff;
+      border: 1px solid var(--cyan);
+      padding: 0.38rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 260px;
+    }
+
+    /* MAIN ARENA */
+    main.arena {
+      position: relative;
+      z-index: 10;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.15rem;
+      display: grid;
+      grid-template-columns: 1fr 315px;
+      gap: 1.15rem;
+      flex: 1;
+      align-items: start;
+    }
+    @media (max-width: 1024px) { main.arena { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.15rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    /* STAGE WAVE STRIP */
+    .wave-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: rgba(8, 15, 29, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.5rem 0.85rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .wave-title { font-size: 0.76rem; font-weight: 800; color: var(--cyan); letter-spacing: 0.04em; }
+    .wave-pips { display: flex; align-items: center; gap: 0.45rem; }
+    .wave-pip {
+      padding: 0.24rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      background: #0a1326;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+    .wave-pip.active { border-color: var(--amber); color: var(--amber); box-shadow: 0 0 10px var(--amber-glow); }
+    .wave-pip.done { border-color: var(--emerald); background: rgba(34, 197, 94, 0.18); color: var(--emerald); }
+
+    /* DRONE MASCOT BAR */
+    .drone-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: rgba(15, 28, 52, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 11px;
+      padding: 0.65rem 0.95rem;
+      margin-bottom: 0.85rem;
+    }
+    .drone-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 35% 35%, #1e3a8a, #091224);
+      border: 2px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px var(--cyan-glow);
+      animation: hoverDrone 2.8s ease-in-out infinite;
+    }
+    .drone-eye { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .drone-avatar.alert { border-color: var(--crimson); box-shadow: 0 0 16px rgba(244, 63, 94, 0.5); }
+    .drone-avatar.alert .drone-eye { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
+    .drone-avatar.win { border-color: var(--emerald); box-shadow: 0 0 16px rgba(34, 197, 94, 0.5); }
+    .drone-avatar.win .drone-eye { background: var(--emerald); }
+    @keyframes hoverDrone { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .drone-speech { font-size: 0.85rem; line-height: 1.4; }
+    .drone-speech strong { color: var(--cyan); font-size: 0.72rem; letter-spacing: 0.06em; display: block; }
+
+    /* FLOATING MW POPUPS */
+    .mw-popup {
+      position: absolute;
+      left: 50%;
+      top: 35%;
+      transform: translate(-50%, 0);
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: var(--amber);
+      text-shadow: 0 0 14px rgba(245, 158, 11, 0.85);
+      pointer-events: none;
+      z-index: 30;
+      animation: floatUpMw 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .mw-popup.surge { font-size: 1.35rem; color: var(--emerald); text-shadow: 0 0 18px rgba(34, 197, 94, 0.9); }
+    @keyframes floatUpMw {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(1); }
+    }
+
+    /* MISSION PROMPT BANNER (WORD / TRANSLATE / ABS SPLIT) */
+    .mission-prompt-card {
+      background: rgba(17, 31, 56, 0.95);
+      border: 1.5px solid var(--cyan);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 0.85rem;
+      text-align: center;
+    }
+    .mission-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+    .mission-main-text {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.45;
+    }
+    .mission-sub-formula {
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--cyan);
+      margin-top: 0.35rem;
+    }
+
+    /* CHAMBERS STAGE */
+    .beam-stage { padding: 0.6rem 0.4rem 1rem; }
+    .beam-stage.shake { animation: shakeBeam 0.45s ease; }
+    @keyframes shakeBeam {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .chambers-row {
+      display: grid;
+      grid-template-columns: 1fr 56px 1fr;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .chambers-row.compound-mode { grid-template-columns: 1fr 48px 1.25fr 48px 1fr; }
+    @media (max-width: 760px) { .chambers-row, .chambers-row.compound-mode { grid-template-columns: 1fr; } }
+
+    .chamber-pod {
+      background: rgba(9, 17, 32, 0.94);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.85rem;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .chamber-pod.stabilized { border-color: var(--emerald); box-shadow: inset 0 0 18px rgba(34, 197, 94, 0.16); }
+
+    .chamber-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .blocks-tray { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; justify-content: center; min-height: 40px; }
+    .term-block { padding: 0.34rem 0.62rem; border-radius: 8px; font-family: var(--font-mono); font-weight: 800; font-size: 0.88rem; }
+    .block-var { background: rgba(56, 189, 248, 0.16); border: 1.5px solid var(--cyan); color: var(--cyan); }
+    .block-const { background: rgba(245, 158, 11, 0.16); border: 1.5px solid var(--amber); color: var(--amber); }
+    .block-group { background: rgba(232, 121, 249, 0.16); border: 1.5px solid var(--magenta); color: var(--magenta); }
+    .equation-text { text-align: center; font-family: var(--font-mono); font-size: 1.06rem; font-weight: 800; margin-top: 0.5rem; color: #fff; }
+
+    .fulcrum-box { display: flex; align-items: center; justify-content: center; }
+    .rel-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 2px solid var(--cyan);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 0 16px var(--cyan-glow);
+    }
+
+    /* DUAL OR INEQUALITY TABS */
+    .or-tabs {
+      display: none;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+    .or-tabs.visible { display: flex; }
+    .or-tab-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.45rem 0.9rem;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .or-tab-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(56, 189, 248, 0.15); }
+    .or-tab-btn.done { border-color: var(--emerald); color: var(--emerald); }
+
+    /* CHOICE CONSOLE (TRANSLATE / ABS SPLIT) */
+    .choice-console {
+      display: none;
+      background: rgba(8, 15, 29, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .choice-console.visible { display: block; }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.7rem;
+    }
+    .choice-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--cyan);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 0.68rem 0.85rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .choice-btn:hover { background: rgba(56, 189, 248, 0.24); transform: translateY(-1px); }
+
+    /* ALGEBRAIC OPERATION CONSOLE */
+    .console-box {
+      background: rgba(8, 15, 29, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .console-row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; justify-content: center; }
+
+    .op-btn, .type-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .op-btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--cyan); color: var(--cyan); }
+    .type-btn.active { background: rgba(245, 158, 11, 0.22); border-color: var(--amber); color: var(--amber); }
+
+    .val-input {
+      width: 88px;
+      background: #060d1a;
+      border: 1.5px solid var(--cyan);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 800;
+      padding: 0.48rem 0.6rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .polarity-toggle {
+      display: none;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1.5px solid rgba(244, 63, 94, 0.65);
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fda4af;
+      cursor: pointer;
+    }
+    .polarity-toggle.visible { display: flex; }
+
+    .btn-execute {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #041309;
+      border: none;
+      padding: 0.58rem 1.15rem;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.86rem;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35);
+    }
+    .btn-dist {
+      background: rgba(232, 121, 249, 0.18);
+      border: 1.5px solid var(--magenta);
+      color: var(--magenta);
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-combine {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1.5px solid var(--cyan);
+      color: var(--cyan);
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-hint {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* DUAL-EMITTER PLASMA NUMBER LINE LOCK */
+    .numberline-lock {
+      display: none;
+      margin-top: 0.85rem;
+      background: rgba(14, 26, 48, 0.96);
+      border: 1.5px solid var(--amber);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .numberline-lock.visible { display: block; }
+
+    .nl-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      margin: 0.65rem 0;
+    }
+
+    .nl-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      margin: 0.65rem 0;
+      align-items: center;
+    }
+
+    .nl-svg-wrap {
+      background: #060d1a;
+      border-radius: 10px;
+      padding: 0.55rem;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 0.75rem;
+    }
+
+    /* RIGHT SIDEBAR */
+    .log-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .step-list { display: flex; flex-direction: column; gap: 0.45rem; max-height: 245px; overflow-y: auto; }
+    .step-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.48rem 0.68rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    .step-op-tag { font-family: var(--font-sans); font-size: 0.66rem; font-weight: 700; color: var(--cyan); display: block; margin-bottom: 0.12rem; }
+
+    .special-cases-bar {
+      margin-top: 0.7rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      gap: 0.45rem;
+    }
+    .btn-special {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.44rem;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-special:hover { border-color: var(--amber); color: var(--amber); }
+
+    .mastery-matrix-wrap { margin-top: 0.85rem; padding-top: 0.8rem; border-top: 1px solid var(--border-subtle); }
+    .matrix-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.5rem; }
+    .matrix-cell {
+      background: #0a1326;
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 0.36rem 0.2rem;
+      text-align: center;
+      cursor: pointer;
+    }
+    .matrix-cell.current { border-color: var(--amber); box-shadow: 0 0 8px var(--amber-glow); }
+    .matrix-cell.mastered { border-color: var(--emerald); background: rgba(34, 197, 94, 0.15); }
+    .matrix-cell .c-num { font-size: 0.66rem; font-weight: 800; display: block; }
+    .matrix-cell .c-waves { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); }
+    .matrix-cell.mastered .c-waves { color: var(--emerald); font-weight: 800; }
+
+    /* VICTORY & MODAL */
+    .victory-banner {
+      display: none;
+      margin-top: 0.9rem;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(12, 22, 40, 0.95));
+      border: 1.5px solid var(--emerald);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .victory-banner.visible { display: block; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.visible { display: flex; }
+    .cert-modal {
+      background: linear-gradient(160deg, #0d1a33, #070e1d);
+      border: 2px solid var(--cyan);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .cert-header { text-align: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.85rem; margin-bottom: 0.95rem; }
+    .cert-header h2 { font-size: 1.12rem; font-weight: 900; color: var(--cyan); text-transform: uppercase; }
+    .cert-score-hero { text-align: center; background: rgba(34, 197, 94, 0.12); border: 1.5px solid var(--emerald); border-radius: 12px; padding: 0.8rem; margin-bottom: 0.95rem; }
+    .cert-score-hero .pts { font-family: var(--font-mono); font-size: 1.95rem; font-weight: 900; color: var(--emerald); display: block; }
+    .tier-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+    .tier-row { background: rgba(15, 28, 52, 0.8); border: 1px solid var(--border-subtle); border-radius: 9px; padding: 0.6rem 0.8rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; }
+    .tier-row.unlocked { border-color: var(--emerald); background: rgba(34, 197, 94, 0.1); }
+    .tier-pts { font-family: var(--font-mono); font-weight: 900; color: var(--amber); }
+    .tier-row.unlocked .tier-pts { color: var(--emerald); }
+    .verify-box { background: #050a14; border: 1px dashed var(--cyan); border-radius: 9px; padding: 0.7rem; text-align: center; margin-bottom: 0.95rem; }
+    .verify-code { font-family: var(--font-mono); font-size: 1.02rem; font-weight: 900; color: var(--amber); letter-spacing: 0.08em; margin-top: 0.25rem; display: block; }
+  </style>
+</head>
+<body>
+
+  <canvas id="reactor-canvas"></canvas>
+
+  <header class="hud">
+    <div class="hud-left">
+      <a href="../index.html" class="btn-back">← Playbook</a>
+      <div class="game-title">
+        <h1>Plasma Barrier: Inequality Lab</h1>
+        <span>Unit 2 // 36-Wave Linear & Absolute Value Inequalities</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <select id="chamberSelect" class="chamber-select" onchange="selectStage(parseInt(this.value, 10))"></select>
+      <button class="btn-bonus-hud" onclick="openBonusModal()">
+        🏆 Test Bonus: <strong id="hudBonusPts">0 / 5 pts</strong>
+      </button>
+      <div class="stat-pill">Waves: <strong id="totalWaves">0 / 36</strong></div>
+      <div class="stat-pill">Output: <strong id="totalMw">0 MW</strong></div>
+      <div class="stat-pill streak-pill" id="streakPill">Streak: <strong id="streakMult">1.0x</strong></div>
+      <div class="stat-pill">Focus: <strong id="sessionMins">0m</strong></div>
+    </div>
+  </header>
+
+  <main class="arena">
+    <section class="panel" id="mainArenaPanel">
+      <!-- STAGE WAVE STRIP -->
+      <div class="wave-strip">
+        <div class="wave-title" id="stageHeading">2.1–2.3 // WRITING & GRAPHING INEQUALITIES</div>
+        <div class="wave-pips" id="wavePips">
+          <span class="wave-pip active">WAVE 1/3</span>
+          <span class="wave-pip">WAVE 2/3</span>
+          <span class="wave-pip">WAVE 3/3</span>
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">
+          Moves: <strong id="moveCount" style="color:var(--amber); font-family:var(--font-mono);">0</strong> / <span id="parCount">2</span>
+        </div>
+      </div>
+
+      <!-- COMPANION DRONE -->
+      <div class="drone-bar">
+        <div class="drone-avatar" id="droneAvatar">
+          <div class="drone-eye"></div>
+          <div class="drone-eye"></div>
+        </div>
+        <div class="drone-speech">
+          <strong>UNIT-X CONTAINMENT AI</strong>
+          <span id="droneText">Isolate the variable, watch for negative polarity flips, and lock the laser barrier on the number line.</span>
+        </div>
+      </div>
+
+      <!-- MISSION PROMPT CARD (TRANSLATION / ABSOLUTE VALUE / GRAPH READ) -->
+      <div class="mission-prompt-card" id="missionCard" style="display:none;">
+        <span class="mission-tag" id="missionTag">CONTAINMENT PROTOCOL</span>
+        <div class="mission-main-text" id="missionMainText"></div>
+        <div class="mission-sub-formula" id="missionSubFormula"></div>
+      </div>
+
+      <!-- DUAL OR-INEQUALITY TABS -->
+      <div class="or-tabs" id="orTabs">
+        <button class="or-tab-btn active" id="orTab0" onclick="switchOrBranch(0)">Branch A</button>
+        <button class="or-tab-btn" id="orTab1" onclick="switchOrBranch(1)">Branch B</button>
+      </div>
+
+      <!-- CHAMBERS STAGE -->
+      <div class="beam-stage" id="beamStage">
+        <div class="chambers-row" id="chambersRow">
+          <div class="chamber-pod" id="podLeft">
+            <div class="chamber-label" id="labelLeft">Left Expression</div>
+            <div class="blocks-tray" id="blocksLeft"></div>
+            <div class="equation-text" id="textLeft">2x + 5</div>
+          </div>
+
+          <div class="fulcrum-box">
+            <div class="rel-badge" id="relSymbol"><</div>
+          </div>
+
+          <div class="chamber-pod" id="podCenter" style="display:none;">
+            <div class="chamber-label">Center Core</div>
+            <div class="blocks-tray" id="blocksCenter"></div>
+            <div class="equation-text" id="textCenter">2x + 1</div>
+          </div>
+
+          <div class="fulcrum-box" id="fulcrumRightBox" style="display:none;">
+            <div class="rel-badge" id="relSymbolRight">≤</div>
+          </div>
+
+          <div class="chamber-pod" id="podRight">
+            <div class="chamber-label" id="labelRight">Right Boundary</div>
+            <div class="blocks-tray" id="blocksRight"></div>
+            <div class="equation-text" id="textRight">13</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MULTIPLE-CHOICE SPLIT / TRANSLATION CONSOLE -->
+      <div class="choice-console" id="choiceConsole">
+        <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;" id="choicePromptLabel">
+          Select the correct algebraic setup:
+        </div>
+        <div class="choice-grid" id="choiceGrid"></div>
+      </div>
+
+      <!-- ALGEBRAIC OPERATION CONSOLE -->
+      <div class="console-box" id="opConsole">
+        <div class="console-row" style="margin-bottom: 0.65rem;">
+          <button class="op-btn" data-op="add" onclick="selectOp('add', this)">+ Add</button>
+          <button class="op-btn" data-op="sub" onclick="selectOp('sub', this)">− Subtract</button>
+          <button class="op-btn" data-op="mul" onclick="selectOp('mul', this)">× Multiply</button>
+          <button class="op-btn" data-op="div" onclick="selectOp('div', this)">÷ Divide</button>
+          <button class="btn-dist" id="distBtn" onclick="applyDistribute()">⚡ Distribute</button>
+          <button class="btn-combine" id="combineBtn" onclick="applyCombine()">🧬 Combine Like Terms</button>
+        </div>
+
+        <div class="console-row">
+          <input type="number" id="valInput" class="val-input" placeholder="?" step="1" />
+          <button class="type-btn active" id="typeConstBtn" onclick="selectTermType('const')">Constant (#)</button>
+          <button class="type-btn" id="typeVarBtn" onclick="selectTermType('var')">Variable (x)</button>
+
+          <label class="polarity-toggle" id="polarityWrap">
+            <input type="checkbox" id="flipCheck" />
+            Invert Polarity (Flip Sign)
+          </label>
+
+          <button class="btn-execute" id="execBtn" onclick="executeOperation()">EXECUTE BOTH SIDES</button>
+          <button class="btn-hint" onclick="showSmartHint()">💡 Coach Question</button>
+        </div>
+      </div>
+
+      <!-- DUAL-EMITTER PLASMA NUMBER LINE LOCK -->
+      <div class="numberline-lock" id="numberLineLock">
+        <h3 style="color: var(--amber); font-size: 0.96rem;">🔒 CONTAINMENT BARRIER LOCK: PROGRAM THE NUMBER LINE</h3>
+        <p style="font-size: 0.82rem; color: var(--text-main); margin-top: 0.25rem; font-family: var(--font-mono);" id="nlPrompt">
+          Graph: x < 4
+        </p>
+
+        <!-- Graph Type Selector -->
+        <div class="nl-mode-bar" id="nlGraphModeBar">
+          <button class="op-btn active" id="gmSingleBtn" onclick="setGraphMode('single')">Single Ray (← / →)</button>
+          <button class="op-btn" id="gmAndBtn" onclick="setGraphMode('and')">AND Bridge (Between)</button>
+          <button class="op-btn" id="gmOrBtn" onclick="setGraphMode('or')">OR Split Rays (Outward)</button>
+          <button class="op-btn" id="gmAllBtn" onclick="setGraphMode('all')">All Real Numbers (ℝ)</button>
+          <button class="op-btn" id="gmNoneBtn" onclick="setGraphMode('none')">No Solution (∅)</button>
+        </div>
+
+        <!-- Single Ray Controls -->
+        <div class="nl-controls" id="nlSingleControls">
+          <label style="font-size: 0.78rem; font-weight: 700;">
+            Boundary:
+            <input type="number" id="nlBoundary" class="val-input" style="width: 68px; padding: 0.35rem;" placeholder="?" oninput="drawNumberLine()" />
+          </label>
+          <button class="op-btn active" id="circleOpenBtn" onclick="setCircleType('open')">Open (○)</button>
+          <button class="op-btn" id="circleClosedBtn" onclick="setCircleType('closed')">Closed (●)</button>
+          <button class="op-btn active" id="dirLeftBtn" onclick="setRayDir('left')">Shade Left (←)</button>
+          <button class="op-btn" id="dirRightBtn" onclick="setRayDir('right')">Shade Right (→)</button>
+        </div>
+
+        <!-- Dual Emitter Controls (AND / OR) -->
+        <div class="nl-controls" id="nlDualControls" style="display:none;">
+          <label style="font-size: 0.78rem; font-weight: 700;">
+            Left Node:
+            <input type="number" id="nlLeftVal" class="val-input" style="width: 64px; padding: 0.35rem;" placeholder="?" oninput="drawNumberLine()" />
+          </label>
+          <button class="op-btn active" id="leftCircleOpenBtn" onclick="setDualCircle('left', 'open')">Left ○</button>
+          <button class="op-btn" id="leftCircleClosedBtn" onclick="setDualCircle('left', 'closed')">Left ●</button>
+          <label style="font-size: 0.78rem; font-weight: 700;">
+            Right Node:
+            <input type="number" id="nlRightVal" class="val-input" style="width: 64px; padding: 0.35rem;" placeholder="?" oninput="drawNumberLine()" />
+          </label>
+          <button class="op-btn active" id="rightCircleOpenBtn" onclick="setDualCircle('right', 'open')">Right ○</button>
+          <button class="op-btn" id="rightCircleClosedBtn" onclick="setDualCircle('right', 'closed')">Right ●</button>
+        </div>
+
+        <div class="nl-svg-wrap">
+          <svg id="nlSvg" width="100%" height="68" viewBox="0 0 600 68"></svg>
+        </div>
+
+        <button class="btn-execute" onclick="verifyNumberLine()">ACTIVATE PLASMA BARRIER</button>
+      </div>
+
+      <!-- VICTORY BANNER -->
+      <div class="victory-banner" id="victoryBanner">
+        <h3 style="color: var(--emerald); font-size: 1.06rem;" id="victoryTitle">BARRIER STABILIZED!</h3>
+        <p style="font-size: 0.84rem; color: var(--text-main); margin: 0.35rem 0 0.8rem;" id="victorySub"></p>
+        <div style="display:flex; justify-content:center; gap:0.65rem; flex-wrap:wrap;">
+          <button class="btn-execute" id="nextWaveBtn" onclick="advanceWaveOrStage()">NEXT WAVE →</button>
+          <button class="btn-bonus-hud" onclick="openBonusModal()">🏆 VIEW BONUS STATUS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: STEP LOG & 12-STAGE MATRIX -->
+    <aside class="panel">
+      <div class="log-title">
+        <span>Inequality Step Log</span>
+        <button onclick="loadWave(currentStageIdx, currentWaveIdx)" style="background:none; border:none; color:var(--cyan); font-weight:700; cursor:pointer; font-size:0.75rem;">New Variant</button>
+      </div>
+      <div class="step-list" id="stepList"></div>
+
+      <div class="special-cases-bar" id="specialCasesBar">
+        <button class="btn-special" onclick="claimSpecial('none')">No Solution (∅)</button>
+        <button class="btn-special" onclick="claimSpecial('all')">All Real Numbers (ℝ)</button>
+      </div>
+
+      <div class="mastery-matrix-wrap">
+        <div class="log-title" style="margin-bottom:0.25rem;">
+          <span>Unit 2 Certification Grid</span>
+          <span id="stagesMasteredLabel" style="color:var(--emerald);">0/12 Stages</span>
+        </div>
+        <div class="matrix-grid" id="matrixGrid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 5-POINT TEST BONUS CERTIFICATE MODAL -->
+  <div class="modal-backdrop" id="bonusModal" onclick="if(event.target===this) closeBonusModal()">
+    <div class="cert-modal">
+      <div class="cert-header">
+        <h2>Unit 2 Test Bonus Certification</h2>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">
+          Master all 36 Inequality Waves (Sections 2.1–2.6), reach 6,500 MW, and review the Unit 2 videos.
+        </p>
+      </div>
+
+      <div class="cert-score-hero">
+        <span style="font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; color: var(--text-muted); text-transform: uppercase;">Current Unit 2 Test Bonus</span>
+        <span class="pts" id="certTotalPts">0 / 5 PTS</span>
+        <span style="font-size: 0.78rem; color: var(--cyan); font-weight: 700;" id="certRankLine">Clearance Rank: Cadet</span>
+      </div>
+
+      <div class="tier-list">
+        <div class="tier-row" id="tierMasteryRow">
+          <div>
+            <strong>Tier 1: 36-Wave Inequality Mastery</strong>
+            <div style="font-size: 0.72rem; color: var(--text-muted);" id="tierMasteryDesc">Clear 3 waves in all 12 stages (1 pt per 12 waves)</div>
+          </div>
+          <span class="tier-pts" id="tierMasteryPts">0 / 3 pts</span>
+        </div>
+
+        <div class="tier-row" id="tierMwRow">
+          <div>
+            <strong>Tier 2: Containment Efficiency Surge</strong>
+            <div style="font-size: 0.72rem; color: var(--text-muted);" id="tierMwDesc">Generate ≥ 6,500 MW via clean streaks & sign flips</div>
+          </div>
+          <span class="tier-pts" id="tierMwPts">0 / 1 pt</span>
+        </div>
+
+        <div class="tier-row" id="tierVideoRow">
+          <div>
+            <strong>Tier 3: Unit 2 Video Lesson Review</strong>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Watch the Section 2.1–2.6 Playbook videos</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.4rem;">
+            <button id="videoConfirmBtn" onclick="toggleVideoCheck()" style="background:var(--bg-card); border:1px solid var(--cyan); color:var(--cyan); border-radius:6px; padding:0.25rem 0.5rem; font-size:0.7rem; font-weight:800; cursor:pointer;">Mark Watched</button>
+            <span class="tier-pts" id="tierVideoPts">0 / 1 pt</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="verify-box">
+        <span style="font-size: 0.68rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;">
+          Unit 2 Verification Code (Write on Test Header)
+        </span>
+        <span class="verify-code" id="verifyCode">U2-00W-0000MW-0P-100</span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;">
+        <span style="font-size: 0.72rem; color: var(--text-muted);" id="certTelemetry">Waves: 0/36 • Output: 0 MW • Focus: 0m</span>
+        <button class="btn-execute" style="padding: 0.5rem 1.1rem;" onclick="closeBonusModal()">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO SYNTHESIZER
+       ========================================================================= */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type = "sine", duration = 0.18, gainVal = 0.12) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+    function sfxStep(streakBoost = 0) {
+      const shift = Math.min(streakBoost * 35, 210);
+      playTone(520 + shift, "triangle", 0.15, 0.14);
+      setTimeout(() => playTone(680 + shift, "sine", 0.16, 0.1), 60);
+    }
+    function sfxLaser() { playTone(880, "sawtooth", 0.22, 0.09); setTimeout(() => playTone(320, "sawtooth", 0.22, 0.09), 70); }
+    function sfxError() { playTone(160, "sawtooth", 0.32, 0.16); }
+    function sfxWin() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, "triangle", 0.25, 0.14), i * 85)); }
+
+    /* =========================================================================
+       2. ANIMATED PLASMA GRID BACKGROUND
+       ========================================================================= */
+    const canvas = document.getElementById("reactor-canvas");
+    const ctx = canvas.getContext("2d");
+    let reactorMood = "cyan";
+    let angle = 0;
+
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function renderReactorBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height * 0.42;
+      const palette = { cyan: "56, 189, 248", amber: "245, 158, 11", emerald: "34, 197, 94", crimson: "244, 63, 94", magenta: "232, 121, 249" };
+      const rgb = palette[reactorMood] || palette.cyan;
+
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 350);
+      grad.addColorStop(0, `rgba(${rgb}, 0.2)`);
+      grad.addColorStop(1, "rgba(5, 10, 20, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      angle += 0.005;
+      [150, 225, 300].forEach((r, idx) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle * (idx % 2 === 0 ? 1 : -1.2));
+        ctx.strokeStyle = `rgba(${rgb}, 0.16)`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([24, 18]);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+      requestAnimationFrame(renderReactorBg);
+    }
+    renderReactorBg();
+
+    /* =========================================================================
+       3. UNIT 2 CURRICULUM: 12 STAGES × 3 WAVES (SECTIONS 2.1 - 2.6)
+       ========================================================================= */
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const nonZero = (min, max) => { let v = 0; while (v === 0) v = randInt(min, max); return v; };
+
+    const STAGES = [
+      {
+        title: "2.1 // Writing & Graphing Simple Inequalities",
+        par: 1,
+        buildWave(w) {
+          const val = randInt(-7, 7);
+          const scenarios = [
+            { text: `Reactor pressure x must be AT LEAST ${val} MPa to sustain fusion.`, rel: "≥", distractors: [`x > ${val}`, `x ≤ ${val}`, `x < ${val}`] },
+            { text: `Core temperature x must stay FEWER THAN ${val}°C to prevent meltdown.`, rel: "<", distractors: [`x ≤ ${val}`, `x > ${val}`, `x ≥ ${val}`] },
+            { text: `Shield load x can be NO MORE THAN ${val} gigawatts.`, rel: "≤", distractors: [`x < ${val}`, `x ≥ ${val}`, `x > ${val}`] },
+            { text: `Coolant flow x must be GREATER THAN ${val} liters/sec.`, rel: ">", distractors: [`x ≥ ${val}`, `x < ${val}`, `x ≤ ${val}`] }
+          ];
+          const sc = scenarios[(w + randInt(0, 3)) % scenarios.length];
+          const correct = `x ${sc.rel} ${val}`;
+          const opts = [correct, ...sc.distractors].sort(() => Math.random() - 0.5);
+          return {
+            mode: "translate",
+            par: 1,
+            promptTag: "2.1 TRANSLATE PROTOCOL",
+            promptText: sc.text,
+            options: opts,
+            correctChoice: correct,
+            targetGraph: { kind: "single", rel: sc.rel, val, label: correct }
+          };
+        }
+      },
+      {
+        title: "2.2 // Solving Inequalities by + or −",
+        par: 1,
+        buildWave(w) {
+          const ans = randInt(-7, 7);
+          const shift = nonZero(-9, 9);
+          const rel = pick(["<", ">", "≤", "≥"]);
+          return {
+            mode: "standard",
+            par: 1,
+            rel,
+            left: { x: 1, c: shift, group: null },
+            right: { x: 0, c: ans + shift, group: null }
+          };
+        }
+      },
+      {
+        title: "2.3 // Solving Inequalities by × or ÷ (Polarity Flips)",
+        par: 1,
+        buildWave(w) {
+          const ans = randInt(-6, 6);
+          const a = w === 0 ? -randInt(2, 5) : (Math.random() < 0.7 ? -randInt(2, 6) : randInt(2, 6));
+          const rel = pick(["<", ">", "≤", "≥"]);
+          return {
+            mode: "standard",
+            par: 1,
+            rel,
+            left: { x: a, c: 0, group: null },
+            right: { x: 0, c: a * ans, group: null }
+          };
+        }
+      },
+      {
+        title: "2.4 // Multi-Step Inequalities (Two-Step & Flips)",
+        par: 2,
+        buildWave(w) {
+          const ans = randInt(-6, 6);
+          const a = w >= 1 ? -randInt(2, 5) : randInt(2, 5);
+          const b = nonZero(-10, 10);
+          const rel = pick(["<", ">", "≤", "≥"]);
+          return {
+            mode: "standard",
+            par: 2,
+            rel,
+            left: { x: a, c: b, group: null },
+            right: { x: 0, c: a * ans + b, group: null }
+          };
+        }
+      },
+      {
+        title: "2.4 // Distribute & Variables on Both Sides",
+        par: 3,
+        buildWave(w) {
+          const ans = randInt(-5, 5);
+          const mult = randInt(2, 4);
+          const innerC = nonZero(-4, 4);
+          const rightX = randInt(1, mult - 1);
+          const rightC = (mult - rightX) * ans + mult * innerC;
+          const rel = pick(["<", ">", "≤", "≥"]);
+          return {
+            mode: "standard",
+            par: 3,
+            rel,
+            left: { x: 0, c: 0, group: { mult, x: 1, c: innerC } },
+            right: { x: rightX, c: rightC, group: null }
+          };
+        }
+      },
+      {
+        title: "2.4 // Special Cases (All Real Numbers ℝ vs No Solution ∅)",
+        par: 2,
+        buildWave(w) {
+          const isAllReal = w === 1 ? true : w === 0 ? false : Math.random() < 0.5;
+          const mult = randInt(2, 4);
+          const innerC = nonZero(-5, 5);
+          const leftTotalC = mult * innerC;
+          const rel = pick(["<", ">", "≤", "≥"]);
+          let rightC;
+          if (isAllReal) {
+            rightC = (rel === "<" || rel === "≤") ? leftTotalC + randInt(2, 6) : leftTotalC - randInt(2, 6);
+          } else {
+            rightC = (rel === "<" || rel === "≤") ? leftTotalC - randInt(2, 6) : leftTotalC + randInt(2, 6);
+          }
+          return {
+            mode: "standard",
+            par: 2,
+            rel,
+            left: { x: 0, c: 0, group: { mult, x: 1, c: innerC } },
+            right: { x: 0, c: rightC, group: null },
+            specialExpect: isAllReal ? "all" : "none"
+          };
+        }
+      },
+      {
+        title: "2.5 // Compound Inequalities: AND Bridges",
+        par: 2,
+        buildWave(w) {
+          const xCenter = randInt(-3, 3);
+          const spanL = randInt(2, 4);
+          const spanR = randInt(2, 4);
+          const a = randInt(2, 4);
+          const b = nonZero(-7, 7);
+          return {
+            mode: "compound",
+            par: 2,
+            relLeft: pick(["<", "≤"]),
+            relRight: pick(["<", "≤"]),
+            left: { c: a * (xCenter - spanL) + b },
+            center: { x: a, c: b },
+            right: { c: a * (xCenter + spanR) + b }
+          };
+        }
+      },
+      {
+        title: "2.5 // Compound Inequalities: OR Split Rays",
+        par: 3,
+        buildWave(w) {
+          const low = randInt(-8, -2);
+          const high = randInt(2, 8);
+          const rL = pick(["<", "≤"]);
+          const rR = pick([">", "≥"]);
+          const a1 = randInt(2, 4);
+          const b1 = nonZero(-6, 6);
+          const a2 = w === 2 ? -randInt(2, 3) : randInt(2, 4);
+          const b2 = nonZero(-6, 6);
+          const r2Initial = a2 < 0 ? flipRel(rR) : rR;
+          return {
+            mode: "or_system",
+            par: 3,
+            activeBranch: 0,
+            branches: [
+              { rel: rL, left: { x: a1, c: b1, group: null }, right: { x: 0, c: a1 * low + b1, group: null }, solved: false, ansRel: rL, ansVal: low },
+              { rel: r2Initial, left: { x: a2, c: b2, group: null }, right: { x: 0, c: a2 * high + b2, group: null }, solved: false, ansRel: rR, ansVal: high }
+            ]
+          };
+        }
+      },
+      {
+        title: "2.5 // Compound Negative Division & Interval Translation",
+        par: 2,
+        buildWave(w) {
+          const low = randInt(-7, -1);
+          const high = randInt(1, 7);
+          const a = -randInt(2, 3);
+          const b = nonZero(-5, 5);
+          const rLow = pick(["<", "≤"]);
+          const rHigh = pick(["<", "≤"]);
+          return {
+            mode: "compound",
+            par: 2,
+            relLeft: rHigh,
+            relRight: rLow,
+            left: { c: a * high + b },
+            center: { x: a, c: b },
+            right: { c: a * low + b }
+          };
+        }
+      },
+      {
+        title: "2.6 // Absolute Value: Isolate the Core First",
+        par: 2,
+        buildWave(w) {
+          const h = nonZero(-4, 4);
+          const k = randInt(2, 6);
+          const mult = randInt(2, 4);
+          const outside = nonZero(-6, 6);
+          const rel = pick(["<", "≤", ">", "≥"]);
+          const insideStr = h > 0 ? `|x − ${h}|` : `|x + ${Math.abs(h)}|`;
+          const fullStr = `${mult}${insideStr} ${outside > 0 ? "+ " + outside : "− " + Math.abs(outside)} ${rel} ${mult * k + outside}`;
+          const correct = `${insideStr} ${rel} ${k}`;
+          const opts = [
+            correct,
+            `${insideStr} ${rel} ${k + outside}`,
+            `${insideStr} ${flipRel(rel)} ${k}`,
+            `${insideStr} ${rel} ${mult * k}`
+          ].sort(() => Math.random() - 0.5);
+          const low = h - k;
+          const high = h + k;
+          const isAnd = rel === "<" || rel === "≤";
+          const rL = (rel === "<" || rel === ">") ? "<" : "≤";
+          const rR = isAnd ? rL : (rL === "<" ? ">" : "≥");
+          return {
+            mode: "translate",
+            par: 1,
+            promptTag: "2.6 ISOLATE ABSOLUTE VALUE",
+            promptText: "Isolate the absolute value expression before splitting into two inequalities:",
+            subFormula: fullStr,
+            options: opts,
+            correctChoice: correct,
+            targetGraph: isAnd
+              ? { kind: "and", low, high, rL, rR, label: `${low} ${rL} x ${rR} ${high}` }
+              : { kind: "or", low, high, rL, rR, label: `x ${rL} ${low}  OR  x ${rR} ${high}` }
+          };
+        }
+      },
+      {
+        title: "2.6 // Absolute Value 'Less ThAND' (|ax + b| < c)",
+        par: 3,
+        buildWave(w) {
+          const h = nonZero(-3, 3);
+          const k = randInt(2, 5);
+          const rel = pick(["<", "≤"]);
+          const insideStr = h > 0 ? `|x − ${h}|` : `|x + ${Math.abs(h)}|`;
+          const rawExpr = h > 0 ? `x − ${h}` : `x + ${Math.abs(h)}`;
+          const promptFormula = `${insideStr} ${rel} ${k}`;
+          const correctSplit = `-${k} ${rel} ${rawExpr} ${rel} ${k}`;
+          const opts = [
+            correctSplit,
+            `${rawExpr} ${rel} -${k}  OR  ${rawExpr} ${rel} ${k}`,
+            `0 ${rel} ${rawExpr} ${rel} ${k}`,
+            `-${k} ${flipRel(rel)} ${rawExpr} ${flipRel(rel)} ${k}`
+          ].sort(() => Math.random() - 0.5);
+
+          return {
+            mode: "abs_split",
+            par: 2,
+            promptTag: "2.6 LESS TH-AND SPLIT",
+            promptText: "Rewrite the absolute value inequality as a compound AND chain:",
+            subFormula: promptFormula,
+            options: opts,
+            correctChoice: correctSplit,
+            nextCompound: {
+              mode: "compound",
+              par: 1,
+              relLeft: rel,
+              relRight: rel,
+              left: { c: -k },
+              center: { x: 1, c: -h },
+              right: { c: k }
+            }
+          };
+        }
+      },
+      {
+        title: "2.6 // Absolute Value 'GreatOR' & Special Cases",
+        par: 2,
+        buildWave(w) {
+          if (w === 2) {
+            const isAll = Math.random() < 0.5;
+            const rel = isAll ? "≥" : "<";
+            const neg = -randInt(2, 7);
+            const promptFormula = `|x + ${randInt(1, 5)}| ${rel} ${neg}`;
+            const correct = isAll ? "All Real Numbers (ℝ) — Always ≥ 0" : "No Solution (∅) — Distance Cannot Be Negative";
+            const opts = [
+              correct,
+              isAll ? "No Solution (∅)" : "All Real Numbers (ℝ)",
+              `x ${rel} ${neg}`,
+              `${neg} ≤ x ≤ ${Math.abs(neg)}`
+            ].sort(() => Math.random() - 0.5);
+            return {
+              mode: "translate",
+              par: 1,
+              promptTag: "2.6 SPECIAL CASE DIAGNOSTIC",
+              promptText: "Analyze the absolute value inequality and activate the matching containment grid:",
+              subFormula: promptFormula,
+              options: opts,
+              correctChoice: correct,
+              targetGraph: { kind: isAll ? "all" : "none", label: isAll ? "All Real Numbers (ℝ)" : "No Solution (∅)" }
+            };
+          }
+
+          const h = nonZero(-3, 3);
+          const k = randInt(2, 5);
+          const rel = pick([">", "≥"]);
+          const oppRel = rel === ">" ? "<" : "≤";
+          const insideStr = h > 0 ? `|x − ${h}|` : `|x + ${Math.abs(h)}|`;
+          const rawExpr = h > 0 ? `x − ${h}` : `x + ${Math.abs(h)}`;
+          const promptFormula = `${insideStr} ${rel} ${k}`;
+          const correctSplit = `${rawExpr} ${oppRel} -${k}  OR  ${rawExpr} ${rel} ${k}`;
+          const opts = [
+            correctSplit,
+            `-${k} ${oppRel} ${rawExpr} ${oppRel} ${k}`,
+            `${rawExpr} ${rel} -${k}  OR  ${rawExpr} ${oppRel} ${k}`,
+            `${rawExpr} ${rel} ${k}`
+          ].sort(() => Math.random() - 0.5);
+
+          return {
+            mode: "abs_split",
+            par: 3,
+            promptTag: "2.6 GREAT-OR SPLIT",
+            promptText: "Split the absolute value inequality into two outward OR branches:",
+            subFormula: promptFormula,
+            options: opts,
+            correctChoice: correctSplit,
+            nextOrSystem: {
+              mode: "or_system",
+              par: 2,
+              activeBranch: 0,
+              branches: [
+                { rel: oppRel, left: { x: 1, c: -h, group: null }, right: { x: 0, c: -k, group: null }, solved: false, ansRel: oppRel, ansVal: h - k },
+                { rel: rel, left: { x: 1, c: -h, group: null }, right: { x: 0, c: k, group: null }, solved: false, ansRel: rel, ansVal: h + k }
+              ]
+            }
+          };
+        }
+      }
+    ];
+
+    /* =========================================================================
+       4. PERSISTENT PROGRESS & 5-POINT BONUS TRACKING (UNIT 2 KEYS)
+       ========================================================================= */
+    let stageProgress = JSON.parse(localStorage.getItem("cp_unit2_waves_v1") || "null");
+    if (!Array.isArray(stageProgress) || stageProgress.length !== 12) stageProgress = Array(12).fill(0);
+    let totalMw = parseInt(localStorage.getItem("cp_unit2_mw") || "0", 10);
+    let videoReviewed = localStorage.getItem("cp_unit2_video_watched") === "true";
+
+    let currentStageIdx = 0;
+    let currentWaveIdx = 0;
+    let state = null;
+    let selectedOp = null;
+    let termType = "const";
+    let moves = 0;
+    let chamberStartTime = Date.now();
+    let hintUsedThisChamber = false;
+    let cleanStreak = 0;
+
+    let nlGraphMode = "single";
+    let nlCircle = "open";
+    let nlDir = "left";
+    let nlLeftCircle = "open";
+    let nlRightCircle = "open";
+
+    let lastActivity = Date.now();
+    let activeSeconds = parseInt(localStorage.getItem("cp_unit2_secs") || "0", 10);
+    ["click", "keydown"].forEach(ev => window.addEventListener(ev, () => { lastActivity = Date.now(); }));
+    function updateFocusDisplay() { document.getElementById("sessionMins").textContent = `${Math.floor(activeSeconds / 60)}m`; }
+    updateFocusDisplay();
+    setInterval(() => {
+      if (!document.hidden && Date.now() - lastActivity < 45000) {
+        activeSeconds++;
+        updateFocusDisplay();
+        if (activeSeconds % 15 === 0) localStorage.setItem("cp_unit2_secs", activeSeconds);
+      }
+    }, 1000);
+
+    function getTotalWavesCleared() { return stageProgress.reduce((acc, v) => acc + Math.min(3, v), 0); }
+    function getMasteredStagesCount() { return stageProgress.filter(v => v >= 3).length; }
+
+    function calculateBonusBreakdown() {
+      const waves = getTotalWavesCleared();
+      const wavePts = Math.floor(waves / 12);
+      const mwPts = totalMw >= 6500 ? 1 : 0;
+      const vidPts = videoReviewed ? 1 : 0;
+      return { waves, wavePts, mwPts, vidPts, totalPts: wavePts + mwPts + vidPts };
+    }
+
+    function getMultiplier() {
+      if (cleanStreak >= 6) return 3.0;
+      if (cleanStreak >= 4) return 2.0;
+      if (cleanStreak >= 2) return 1.5;
+      return 1.0;
+    }
+
+    function getRankTitle(mw, waves) {
+      if (waves >= 36 && mw >= 6500) return "Chief Barrier Architect";
+      if (waves >= 24) return "Senior Containment Specialist";
+      if (waves >= 12) return "Grid Technician";
+      return "Cadet";
+    }
+
+    function buildVerificationCode() {
+      const b = calculateBonusBreakdown();
+      const mins = Math.floor(activeSeconds / 60);
+      const checksum = ((b.waves * 19 + Math.floor(totalMw / 50) * 11 + b.totalPts * 29 + mins * 7) % 899 + 100);
+      return `U2-${String(b.waves).padStart(2, "0")}W-${totalMw}MW-${b.totalPts}P-${checksum}`;
+    }
+
+    function updatePowerHud() {
+      const b = calculateBonusBreakdown();
+      document.getElementById("totalMw").textContent = `${totalMw.toLocaleString()} MW`;
+      document.getElementById("totalWaves").textContent = `${b.waves} / 36`;
+      document.getElementById("hudBonusPts").textContent = `${b.totalPts} / 5 pts`;
+
+      const mult = getMultiplier();
+      const pill = document.getElementById("streakPill");
+      document.getElementById("streakMult").textContent = mult === 3.0 ? "3.0x OVERDRIVE" : `${mult.toFixed(1)}x`;
+      pill.classList.remove("tier-2", "tier-3");
+      if (mult >= 3.0) pill.classList.add("tier-3");
+      else if (mult >= 1.5) pill.classList.add("tier-2");
+
+      renderStageSelectOptions();
+      renderMasteryMatrix();
+    }
+
+    function renderStageSelectOptions() {
+      const sel = document.getElementById("chamberSelect");
+      sel.innerHTML = "";
+      STAGES.forEach((st, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        const cleared = stageProgress[idx];
+        opt.textContent = `${cleared >= 3 ? "✅" : `(${cleared}/3)`} ${st.title}`;
+        sel.appendChild(opt);
+      });
+      sel.value = currentStageIdx;
+    }
+
+    function renderMasteryMatrix() {
+      const grid = document.getElementById("matrixGrid");
+      grid.innerHTML = "";
+      STAGES.forEach((st, idx) => {
+        const cleared = stageProgress[idx];
+        const cell = document.createElement("div");
+        cell.className = "matrix-cell" + (cleared >= 3 ? " mastered" : "") + (idx === currentStageIdx ? " current" : "");
+        cell.title = st.title;
+        cell.onclick = () => selectStage(idx);
+        cell.innerHTML = `<span class="c-num">S${idx + 1}</span><span class="c-waves">${cleared}/3</span>`;
+        grid.appendChild(cell);
+      });
+      document.getElementById("stagesMasteredLabel").textContent = `${getMasteredStagesCount()}/12 Stages`;
+    }
+
+    function openBonusModal() {
+      const b = calculateBonusBreakdown();
+      const mins = Math.floor(activeSeconds / 60);
+      document.getElementById("certTotalPts").textContent = `${b.totalPts} / 5 PTS`;
+      document.getElementById("certRankLine").textContent = `Clearance Rank: ${getRankTitle(totalMw, b.waves)}`;
+
+      document.getElementById("tierMasteryPts").textContent = `${b.wavePts} / 3 pts`;
+      document.getElementById("tierMasteryDesc").textContent = `Cleared ${b.waves} / 36 waves across ${getMasteredStagesCount()}/12 stages`;
+      document.getElementById("tierMasteryRow").classList.toggle("unlocked", b.wavePts === 3);
+
+      document.getElementById("tierMwPts").textContent = `${b.mwPts} / 1 pt`;
+      document.getElementById("tierMwDesc").textContent = `Current output: ${totalMw.toLocaleString()} / 6,500 MW`;
+      document.getElementById("tierMwRow").classList.toggle("unlocked", b.mwPts === 1);
+
+      document.getElementById("tierVideoPts").textContent = `${b.vidPts} / 1 pt`;
+      document.getElementById("tierVideoRow").classList.toggle("unlocked", b.vidPts === 1);
+      const vBtn = document.getElementById("videoConfirmBtn");
+      vBtn.textContent = videoReviewed ? "Watched ✓" : "Mark Watched";
+      vBtn.style.borderColor = videoReviewed ? "var(--emerald)" : "var(--cyan)";
+      vBtn.style.color = videoReviewed ? "var(--emerald)" : "var(--cyan)";
+
+      document.getElementById("verifyCode").textContent = buildVerificationCode();
+      document.getElementById("certTelemetry").textContent = `Waves: ${b.waves}/36 • Output: ${totalMw.toLocaleString()} MW • Focus: ${mins}m`;
+      document.getElementById("bonusModal").classList.add("visible");
+    }
+    function closeBonusModal() { document.getElementById("bonusModal").classList.remove("visible"); }
+    function toggleVideoCheck() {
+      videoReviewed = !videoReviewed;
+      localStorage.setItem("cp_unit2_video_watched", videoReviewed ? "true" : "false");
+      updatePowerHud();
+      openBonusModal();
+    }
+
+    function awardMegawatts(baseMw, isSurge = false) {
+      const gained = Math.round(baseMw * getMultiplier());
+      totalMw += gained;
+      localStorage.setItem("cp_unit2_mw", totalMw);
+      updatePowerHud();
+
+      const arena = document.getElementById("mainArenaPanel");
+      const pop = document.createElement("div");
+      pop.className = "mw-popup" + (isSurge ? " surge" : "");
+      pop.textContent = `+${gained} MW`;
+      arena.appendChild(pop);
+      setTimeout(() => pop.remove(), 1200);
+      return gained;
+    }
+
+    function registerCleanMove() { cleanStreak++; updatePowerHud(); sfxStep(cleanStreak); awardMegawatts(75, false); }
+    function resetStreak() { cleanStreak = 0; updatePowerHud(); }
+
+    /* =========================================================================
+       5. STAGE & WAVE LIFECYCLE
+       ========================================================================= */
+    function selectStage(stageIdx) {
+      currentStageIdx = stageIdx;
+      const saved = stageProgress[stageIdx];
+      currentWaveIdx = saved < 3 ? saved : 0;
+      loadWave(currentStageIdx, currentWaveIdx);
+    }
+
+    function resetConsoleSelection() {
+      selectedOp = null;
+      document.querySelectorAll(".op-btn[data-op]").forEach(b => b.classList.remove("active"));
+      document.getElementById("valInput").value = "";
+      selectTermType("const");
+      document.getElementById("flipCheck").checked = false;
+      updatePolarityVisibility();
+    }
+
+    function updateWaveStrip() {
+      document.getElementById("stageHeading").textContent = STAGES[currentStageIdx].title.toUpperCase();
+      const pipsWrap = document.getElementById("wavePips");
+      pipsWrap.innerHTML = "";
+      const cleared = stageProgress[currentStageIdx];
+      for (let i = 0; i < 3; i++) {
+        const span = document.createElement("span");
+        span.className = "wave-pip" + (i < cleared ? " done" : "") + (i === currentWaveIdx ? " active" : "");
+        span.textContent = i < cleared ? `W${i + 1} ✓` : `WAVE ${i + 1}/3`;
+        pipsWrap.appendChild(span);
+      }
+    }
+
+    function loadWave(stageIdx, waveIdx) {
+      currentStageIdx = stageIdx;
+      currentWaveIdx = waveIdx;
+      state = STAGES[stageIdx].buildWave(waveIdx);
+      moves = 0;
+      chamberStartTime = Date.now();
+      hintUsedThisChamber = false;
+      reactorMood = "cyan";
+
+      document.getElementById("parCount").textContent = state.par;
+      document.getElementById("moveCount").textContent = "0";
+      document.getElementById("victoryBanner").classList.remove("visible");
+      document.getElementById("numberLineLock").classList.remove("visible");
+      document.getElementById("stepList").innerHTML = "";
+      resetConsoleSelection();
+      updateWaveStrip();
+      updatePowerHud();
+      configureViewsForState();
+    }
+
+    function configureViewsForState() {
+      const mCard = document.getElementById("missionCard");
+      const beamStage = document.getElementById("beamStage");
+      const choiceCon = document.getElementById("choiceConsole");
+      const opCon = document.getElementById("opConsole");
+      const orTabs = document.getElementById("orTabs");
+      const row = document.getElementById("chambersRow");
+      const podCenter = document.getElementById("podCenter");
+      const fulcrumRight = document.getElementById("fulcrumRightBox");
+      const specialBar = document.getElementById("specialCasesBar");
+
+      mCard.style.display = "none";
+      beamStage.style.display = "none";
+      choiceCon.classList.remove("visible");
+      opCon.style.display = "none";
+      orTabs.classList.remove("visible");
+      row.classList.remove("compound-mode");
+      podCenter.style.display = "none";
+      fulcrumRight.style.display = "none";
+      specialBar.style.display = "none";
+
+      if (state.mode === "translate" || state.mode === "abs_split") {
+        mCard.style.display = "block";
+        document.getElementById("missionTag").textContent = state.promptTag;
+        document.getElementById("missionMainText").textContent = state.promptText;
+        document.getElementById("missionSubFormula").textContent = state.subFormula || "";
+        choiceCon.classList.add("visible");
+        const grid = document.getElementById("choiceGrid");
+        grid.innerHTML = "";
+        state.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "choice-btn";
+          btn.textContent = opt;
+          btn.onclick = () => handleChoiceSelection(opt);
+          grid.appendChild(btn);
+        });
+        addStepLog(`WAVE ${currentWaveIdx + 1}/3 PROTOCOL`, state.subFormula || state.promptText);
+        setDrone("cyan", `Wave ${currentWaveIdx + 1}/3: Choose the matching inequality form below.`);
+        return;
+      }
+
+      beamStage.style.display = "block";
+      opCon.style.display = "block";
+
+      if (state.mode === "compound") {
+        row.classList.add("compound-mode");
+        podCenter.style.display = "flex";
+        fulcrumRight.style.display = "flex";
+        document.getElementById("execBtn").textContent = "EXECUTE ALL 3 PARTS";
+        addStepLog(`WAVE ${currentWaveIdx + 1}/3 COMPOUND`, formatFullEquation());
+        setDrone("cyan", "Isolate x in the center core. Watch out for negative division!");
+      } else if (state.mode === "or_system") {
+        orTabs.classList.add("visible");
+        updateOrTabs();
+        document.getElementById("execBtn").textContent = "EXECUTE BRANCH";
+        addStepLog(`WAVE ${currentWaveIdx + 1}/3 OR-SYSTEM`, `${formatBranch(0)}  OR  ${formatBranch(1)}`);
+        setDrone("cyan", "Solve both OR branches, then fire dual outward rays on the plasma barrier.");
+      } else {
+        specialBar.style.display = "flex";
+        document.getElementById("execBtn").textContent = "EXECUTE BOTH SIDES";
+        addStepLog(`WAVE ${currentWaveIdx + 1}/3 INEQUALITY`, formatFullEquation());
+        setDrone("cyan", "Isolate x using inverse operations—remember to invert polarity if multiplying/dividing by a negative!");
+      }
+
+      renderState();
+    }
+
+    function handleChoiceSelection(choice) {
+      moves++;
+      document.getElementById("moveCount").textContent = moves;
+      if (choice !== state.correctChoice) {
+        resetStreak();
+        sfxError();
+        setDrone("crimson", "Not quite—check the inequality direction (at least ≥, fewer than <) or sign split!");
+        return;
+      }
+
+      registerCleanMove();
+      addStepLog("VERIFIED SETUP", choice);
+      document.getElementById("choiceConsole").classList.remove("visible");
+
+      if (state.mode === "translate") {
+        openNumberLineForTarget(state.targetGraph);
+      } else if (state.mode === "abs_split") {
+        if (state.nextCompound) {
+          state = state.nextCompound;
+          configureViewsForState();
+          setDrone("cyan", "Split locked! Now solve the compound AND chain.");
+        } else if (state.nextOrSystem) {
+          state = state.nextOrSystem;
+          configureViewsForState();
+          setDrone("cyan", "Split locked! Now solve Branch A and Branch B.");
+        }
+      }
+    }
+
+    function setDrone(mood, msg) {
+      reactorMood = mood;
+      const av = document.getElementById("droneAvatar");
+      av.className = "drone-avatar" + (mood === "crimson" ? " alert" : mood === "emerald" ? " win" : "");
+      document.getElementById("droneText").textContent = msg;
+    }
+
+    function hasUncombinedTerms(side) { return !!(side && (side.extraX || side.extraC)); }
+
+    function formatSide(side) {
+      let parts = [];
+      if (side.group) {
+        const innerC = side.group.c >= 0 ? `+ ${side.group.c}` : `− ${Math.abs(side.group.c)}`;
+        parts.push(`${side.group.mult}(x ${innerC})`);
+      }
+      if (side.x !== 0) parts.push(side.x === 1 ? "x" : side.x === -1 ? "-x" : `${side.x}x`);
+      if (side.c !== 0 || (parts.length === 0 && !side.extraX && !side.extraC)) {
+        if (parts.length === 0) parts.push(`${side.c}`);
+        else parts.push(side.c > 0 ? `+ ${side.c}` : `− ${Math.abs(side.c)}`);
+      }
+      if (side.extraX) parts.push(side.extraX > 0 ? `+ ${side.extraX === 1 ? "x" : side.extraX + "x"}` : `− ${Math.abs(side.extraX) === 1 ? "x" : Math.abs(side.extraX) + "x"}`);
+      if (side.extraC) parts.push(side.extraC > 0 ? `+ ${side.extraC}` : `− ${Math.abs(side.extraC)}`);
+      return parts.join(" ");
+    }
+
+    function getActiveWorkingObject() {
+      if (state.mode === "or_system") return state.branches[state.activeBranch];
+      return state;
+    }
+
+    function formatBranch(idx) {
+      const b = state.branches[idx];
+      return `${formatSide(b.left)} ${b.rel} ${formatSide(b.right)}`;
+    }
+
+    function formatFullEquation() {
+      if (state.mode === "compound") return `${formatSide(state.left)} ${state.relLeft} ${formatSide(state.center)} ${state.relRight} ${formatSide(state.right)}`;
+      const w = getActiveWorkingObject();
+      return `${formatSide(w.left)} ${w.rel} ${formatSide(w.right)}`;
+    }
+
+    function renderBlocks(side, containerId) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      if (side.group) {
+        const b = document.createElement("div");
+        b.className = "term-block block-group";
+        b.textContent = `${side.group.mult}(x ${side.group.c >= 0 ? "+" : "−"} ${Math.abs(side.group.c)})`;
+        box.appendChild(b);
+      }
+      if (side.x !== 0) {
+        const b = document.createElement("div");
+        b.className = "term-block block-var";
+        b.textContent = side.x === 1 ? "x" : side.x === -1 ? "-x" : `${side.x}x`;
+        box.appendChild(b);
+      }
+      if (side.c !== 0 || (!side.group && side.x === 0 && !side.extraX && !side.extraC)) {
+        const b = document.createElement("div");
+        b.className = "term-block block-const";
+        b.textContent = side.c > 0 && (side.x !== 0 || side.group) ? `+${side.c}` : `${side.c}`;
+        box.appendChild(b);
+      }
+    }
+
+    function updateOrTabs() {
+      if (state.mode !== "or_system") return;
+      [0, 1].forEach(i => {
+        const btn = document.getElementById(`orTab${i}`);
+        const b = state.branches[i];
+        btn.textContent = b.solved ? `✓ x ${b.ansRel} ${b.ansVal}` : `Branch ${i === 0 ? "A" : "B"}: ${formatBranch(i)}`;
+        btn.className = "or-tab-btn" + (state.activeBranch === i ? " active" : "") + (b.solved ? " done" : "");
+      });
+    }
+
+    function switchOrBranch(idx) {
+      if (state.mode !== "or_system") return;
+      state.activeBranch = idx;
+      updateOrTabs();
+      renderState();
+    }
+
+    function renderState() {
+      document.getElementById("moveCount").textContent = moves;
+      if (state.mode === "compound") {
+        renderBlocks(state.left, "blocksLeft");
+        renderBlocks(state.center, "blocksCenter");
+        renderBlocks(state.right, "blocksRight");
+        document.getElementById("textLeft").textContent = formatSide(state.left);
+        document.getElementById("textCenter").textContent = formatSide(state.center);
+        document.getElementById("textRight").textContent = formatSide(state.right);
+        document.getElementById("relSymbol").textContent = state.relLeft;
+        document.getElementById("relSymbolRight").textContent = state.relRight;
+        document.getElementById("distBtn").style.display = "none";
+        document.getElementById("combineBtn").style.display = "none";
+      } else {
+        const w = getActiveWorkingObject();
+        renderBlocks(w.left, "blocksLeft");
+        renderBlocks(w.right, "blocksRight");
+        document.getElementById("textLeft").textContent = formatSide(w.left);
+        document.getElementById("textRight").textContent = formatSide(w.right);
+        document.getElementById("relSymbol").textContent = w.rel;
+        document.getElementById("distBtn").style.display = (w.left.group || w.right.group) ? "inline-block" : "none";
+        document.getElementById("combineBtn").style.display = (hasUncombinedTerms(w.left) || hasUncombinedTerms(w.right)) ? "inline-block" : "none";
+      }
+      updatePolarityVisibility();
+    }
+
+    function selectOp(op, btn) {
+      selectedOp = op;
+      document.querySelectorAll(".op-btn[data-op]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (op === "mul" || op === "div") selectTermType("const");
+      updatePolarityVisibility();
+      document.getElementById("valInput").focus();
+    }
+
+    function selectTermType(t) {
+      if ((selectedOp === "mul" || selectedOp === "div") && t === "var") return;
+      termType = t;
+      document.getElementById("typeConstBtn").classList.toggle("active", t === "const");
+      document.getElementById("typeVarBtn").classList.toggle("active", t === "var");
+    }
+
+    function updatePolarityVisibility() {
+      const wrap = document.getElementById("polarityWrap");
+      const isMulDiv = selectedOp === "mul" || selectedOp === "div";
+      wrap.classList.toggle("visible", isMulDiv);
+    }
+
+    function triggerBeamShake() {
+      const beam = document.getElementById("beamStage");
+      beam.classList.remove("shake");
+      void beam.offsetWidth;
+      beam.classList.add("shake");
+    }
+
+    function flipRel(r) { return { "<": ">", ">": "<", "≤": "≥", "≥": "≤", "=": "=" }[r]; }
+
+    function applyDistribute() {
+      const w = getActiveWorkingObject();
+      if (!w.left || (!w.left.group && !w.right.group)) return;
+      [w.left, w.right].forEach(side => {
+        if (side.group) {
+          side.x += side.group.mult * side.group.x;
+          side.c += side.group.mult * side.group.c;
+          side.group = null;
+        }
+      });
+      moves++;
+      registerCleanMove();
+      addStepLog("DISTRIBUTE", formatFullEquation());
+      renderState();
+      checkSolved();
+    }
+
+    function applyCombine() {
+      const w = getActiveWorkingObject();
+      if (!w.left) return;
+      [w.left, w.right].forEach(side => {
+        if (side.extraX) { side.x += side.extraX; side.extraX = 0; }
+        if (side.extraC) { side.c += side.extraC; side.extraC = 0; }
+      });
+      moves++;
+      registerCleanMove();
+      addStepLog("COMBINE LIKE TERMS", formatFullEquation());
+      renderState();
+      checkSolved();
+    }
+
+    function executeOperation() {
+      const w = getActiveWorkingObject();
+      if (state.mode !== "compound" && (w.left.group || w.right.group)) {
+        sfxError(); resetStreak(); triggerBeamShake();
+        setDrone("crimson", "Expand parentheses first using Distribute! Streak reset.");
+        return;
+      }
+      if (!selectedOp) {
+        sfxError();
+        setDrone("amber", "Select +, −, ×, or ÷ first!");
+        return;
+      }
+      const val = parseFloat(document.getElementById("valInput").value);
+      if (isNaN(val) || val === 0) {
+        sfxError();
+        setDrone("crimson", "Enter a non-zero number before executing.");
+        return;
+      }
+
+      const flipChecked = document.getElementById("flipCheck").checked;
+      if ((selectedOp === "mul" || selectedOp === "div") && val < 0 && !flipChecked) {
+        sfxError(); resetStreak(); triggerBeamShake();
+        setDrone("crimson", "POLARITY BREACH! Multiplying or dividing by a negative reverses the inequality sign(s)! Streak reset.");
+        return;
+      }
+      if ((selectedOp === "mul" || selectedOp === "div") && val > 0 && flipChecked) {
+        sfxError(); resetStreak(); triggerBeamShake();
+        setDrone("crimson", "Only invert polarity when multiplying or dividing by a NEGATIVE number! Streak reset.");
+        return;
+      }
+
+      if (state.mode === "compound") {
+        if (termType === "var") { sfxError(); setDrone("amber", "Isolate x in the center using constants!"); return; }
+        if (selectedOp === "add" || selectedOp === "sub") {
+          const d = selectedOp === "add" ? val : -val;
+          state.left.c += d; state.center.c += d; state.right.c += d;
+          addStepLog(`${selectedOp === "add" ? "+" : "−"} ${val} ALL 3 PARTS`, formatFullEquation());
+        } else if (selectedOp === "mul") {
+          state.left.c *= val; state.center.x *= val; state.center.c *= val; state.right.c *= val;
+          if (val < 0) { state.relLeft = flipRel(state.relLeft); state.relRight = flipRel(state.relRight); }
+          sfxLaser();
+          addStepLog(`× ${val} ALL 3 PARTS`, formatFullEquation());
+        } else if (selectedOp === "div") {
+          if (state.left.c % val !== 0 || state.center.x % val !== 0 || state.center.c % val !== 0 || state.right.c % val !== 0) {
+            sfxError(); triggerBeamShake();
+            setDrone("amber", `Clear the constant in the center before dividing by ${val}!`);
+            return;
+          }
+          state.left.c /= val; state.center.x /= val; state.center.c /= val; state.right.c /= val;
+          if (val < 0) { state.relLeft = flipRel(state.relLeft); state.relRight = flipRel(state.relRight); }
+          sfxLaser();
+          addStepLog(`÷ ${val} ALL 3 PARTS`, formatFullEquation());
+        }
+      } else {
+        if (selectedOp === "add" || selectedOp === "sub") {
+          const d = selectedOp === "add" ? val : -val;
+          if (termType === "const") { w.left.c += d; w.right.c += d; }
+          else { w.left.x += d; w.right.x += d; }
+          addStepLog(`${selectedOp === "add" ? "+" : "−"} ${val}${termType === "var" ? "x" : ""} BOTH SIDES`, formatFullEquation());
+        } else if (selectedOp === "mul") {
+          w.left.x *= val; w.left.c *= val; w.right.x *= val; w.right.c *= val;
+          if (val < 0) w.rel = flipRel(w.rel);
+          sfxLaser();
+          addStepLog(`× ${val} BOTH SIDES`, formatFullEquation());
+        } else if (selectedOp === "div") {
+          if (w.left.x % val !== 0 || w.left.c % val !== 0 || w.right.x % val !== 0 || w.right.c % val !== 0) {
+            sfxError(); triggerBeamShake();
+            setDrone("amber", `Isolate the variable term before dividing by ${val}!`);
+            return;
+          }
+          w.left.x /= val; w.left.c /= val; w.right.x /= val; w.right.c /= val;
+          if (val < 0) w.rel = flipRel(w.rel);
+          sfxLaser();
+          addStepLog(`÷ ${val} BOTH SIDES`, formatFullEquation());
+        }
+      }
+
+      moves++;
+      registerCleanMove();
+      document.getElementById("valInput").value = "";
+      document.getElementById("flipCheck").checked = false;
+      renderState();
+      checkSolved();
+    }
+
+    function addStepLog(label, eqStr) {
+      const list = document.getElementById("stepList");
+      const item = document.createElement("div");
+      item.className = "step-item";
+      item.innerHTML = `<span class="step-op-tag">${label}</span>${eqStr}`;
+      list.appendChild(item);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function claimSpecial(type) {
+      const w = getActiveWorkingObject();
+      if (w.left.group || w.right.group) {
+        sfxError(); setDrone("crimson", "Distribute parentheses first so you can compare both sides!");
+        return;
+      }
+      if (w.left.x !== w.right.x) {
+        sfxError(); resetStreak(); triggerBeamShake();
+        setDrone("crimson", "The variable terms have different coefficients—they do not cancel out!");
+        return;
+      }
+      const l = w.left.c, r = w.right.c, rel = w.rel;
+      const isTrue = (rel === "<" && l < r) || (rel === "≤" && l <= r) || (rel === ">" && l > r) || (rel === "≥" && l >= r);
+      if ((type === "all" && isTrue) || (type === "none" && !isTrue)) {
+        openNumberLineForTarget({ kind: type, label: type === "all" ? "All Real Numbers (ℝ)" : "No Solution (∅)" });
+      } else {
+        sfxError(); resetStreak(); triggerBeamShake();
+        setDrone("crimson", isTrue ? `${l} ${rel} ${r} is ALWAYS true (All Real Numbers)!` : `${l} ${rel} ${r} is NEVER true (No Solution)!`);
+      }
+    }
+
+    function checkSolved() {
+      if (state.mode === "compound") {
+        if (state.center.x === 1 && state.center.c === 0) {
+          let low = state.left.c, high = state.right.c, rL = state.relLeft, rR = state.relRight;
+          if (rL === ">" || rL === "≥") {
+            low = state.right.c; high = state.left.c;
+            rL = flipRel(state.relRight); rR = flipRel(state.relLeft);
+          }
+          openNumberLineForTarget({ kind: "and", low, high, rL, rR, label: `${low} ${rL} x ${rR} ${high}` });
+        }
+        return;
+      }
+
+      const w = getActiveWorkingObject();
+      const leftSolved = w.left.x === 1 && w.left.c === 0 && w.right.x === 0;
+      const rightSolved = w.right.x === 1 && w.right.c === 0 && w.left.x === 0;
+      if (!leftSolved && !rightSolved) return;
+
+      const ansVal = leftSolved ? w.right.c : w.left.c;
+      const effRel = rightSolved ? flipRel(w.rel) : w.rel;
+
+      if (state.mode === "or_system") {
+        w.solved = true;
+        w.ansRel = effRel;
+        w.ansVal = ansVal;
+        updateOrTabs();
+        if (!state.branches[0].solved || !state.branches[1].solved) {
+          const otherIdx = state.branches[0].solved ? 1 : 0;
+          switchOrBranch(otherIdx);
+          setDrone("amber", `Branch ${state.activeBranch === 1 ? "A" : "B"} isolated! Now solve Branch ${state.activeBranch === 1 ? "B" : "A"}.`);
+        } else {
+          const b0 = state.branches[0], b1 = state.branches[1];
+          const [lowB, highB] = b0.ansVal <= b1.ansVal ? [b0, b1] : [b1, b0];
+          openNumberLineForTarget({
+            kind: "or",
+            low: lowB.ansVal,
+            high: highB.ansVal,
+            rL: lowB.ansRel,
+            rR: highB.ansRel,
+            label: `x ${lowB.ansRel} ${lowB.ansVal}  OR  x ${highB.ansRel} ${highB.ansVal}`
+          });
+        }
+        return;
+      }
+
+      openNumberLineForTarget({ kind: "single", rel: effRel, val: ansVal, label: `x ${effRel} ${ansVal}` });
+    }
+
+    /* =========================================================================
+       6. DUAL-EMITTER PLASMA NUMBER LINE LOCK
+       ========================================================================= */
+    function openNumberLineForTarget(target) {
+      state.targetGraph = target;
+      document.getElementById("opConsole").style.display = "none";
+      document.getElementById("numberLineLock").classList.add("visible");
+      document.getElementById("nlPrompt").textContent = `Program Barrier For:  ${target.label}`;
+      setGraphMode("single");
+      setDrone("amber", `Final Step: Select the graph type and program ${target.label} on the number line!`);
+    }
+
+    function setGraphMode(m) {
+      nlGraphMode = m;
+      ["single", "and", "or", "all", "none"].forEach(k => {
+        const id = "gm" + k.charAt(0).toUpperCase() + k.slice(1) + "Btn";
+        document.getElementById(id).classList.toggle("active", k === m);
+      });
+      document.getElementById("nlSingleControls").style.display = m === "single" ? "flex" : "none";
+      document.getElementById("nlDualControls").style.display = (m === "and" || m === "or") ? "flex" : "none";
+      drawNumberLine();
+    }
+
+    function setCircleType(t) {
+      nlCircle = t;
+      document.getElementById("circleOpenBtn").classList.toggle("active", t === "open");
+      document.getElementById("circleClosedBtn").classList.toggle("active", t === "closed");
+      drawNumberLine();
+    }
+
+    function setRayDir(d) {
+      nlDir = d;
+      document.getElementById("dirLeftBtn").classList.toggle("active", d === "left");
+      document.getElementById("dirRightBtn").classList.toggle("active", d === "right");
+      drawNumberLine();
+    }
+
+    function setDualCircle(side, t) {
+      if (side === "left") {
+        nlLeftCircle = t;
+        document.getElementById("leftCircleOpenBtn").classList.toggle("active", t === "open");
+        document.getElementById("leftCircleClosedBtn").classList.toggle("active", t === "closed");
+      } else {
+        nlRightCircle = t;
+        document.getElementById("rightCircleOpenBtn").classList.toggle("active", t === "open");
+        document.getElementById("rightCircleClosedBtn").classList.toggle("active", t === "closed");
+      }
+      drawNumberLine();
+    }
+
+    function drawNumberLine() {
+      const svg = document.getElementById("nlSvg");
+      let ticks = "";
+      for (let i = -10; i <= 10; i += 2) {
+        const tx = 300 + i * 25;
+        ticks += `<line x1="${tx}" y1="28" x2="${tx}" y2="40" stroke="#64748b" stroke-width="1.5"/>
+                  <text x="${tx}" y="56" fill="#94a3b8" font-size="11" text-anchor="middle">${i}</text>`;
+      }
+
+      if (nlGraphMode === "none") {
+        svg.innerHTML = `<line x1="30" y1="34" x2="570" y2="34" stroke="#334155" stroke-width="3" />${ticks}
+          <text x="300" y="18" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="middle">EMPTY CONTAINMENT FIELD (∅ NO SOLUTION)</text>`;
+        return;
+      }
+
+      if (nlGraphMode === "all") {
+        svg.innerHTML = `<line x1="30" y1="34" x2="570" y2="34" stroke="#22c55e" stroke-width="6" />${ticks}
+          <polygon points="24,34 36,27 36,41" fill="#22c55e"/><polygon points="576,34 564,27 564,41" fill="#22c55e"/>
+          <text x="300" y="18" fill="#22c55e" font-size="11" font-weight="800" text-anchor="middle">FULL SPECTRUM CONTAINMENT (ℝ ALL REAL NUMBERS)</text>`;
+        return;
+      }
+
+      if (nlGraphMode === "and" || nlGraphMode === "or") {
+        const lRaw = parseInt(document.getElementById("nlLeftVal").value || "0", 10);
+        const rRaw = parseInt(document.getElementById("nlRightVal").value || "0", 10);
+        const x1 = 300 + Math.max(-10, Math.min(10, lRaw)) * 25;
+        const x2 = 300 + Math.max(-10, Math.min(10, rRaw)) * 25;
+        const fill1 = nlLeftCircle === "closed" ? "#f59e0b" : "#060d1a";
+        const fill2 = nlRightCircle === "closed" ? "#f59e0b" : "#060d1a";
+
+        const beams = nlGraphMode === "and"
+          ? `<line x1="${x1}" y1="34" x2="${x2}" y2="34" stroke="#f59e0b" stroke-width="5" />`
+          : `<line x1="30" y1="34" x2="${x1}" y2="34" stroke="#38bdf8" stroke-width="5" />
+             <line x1="${x2}" y1="34" x2="570" y2="34" stroke="#38bdf8" stroke-width="5" />`;
+
+        svg.innerHTML = `<line x1="30" y1="34" x2="570" y2="34" stroke="#334155" stroke-width="3" />${ticks}${beams}
+          <circle cx="${x1}" cy="34" r="7" fill="${fill1}" stroke="#f59e0b" stroke-width="3" />
+          <circle cx="${x2}" cy="34" r="7" fill="${fill2}" stroke="#f59e0b" stroke-width="3" />`;
+        return;
+      }
+
+      const bVal = parseInt(document.getElementById("nlBoundary").value || "0", 10);
+      const xPos = 300 + Math.max(-10, Math.min(10, bVal)) * 25;
+      const rayEnd = nlDir === "left" ? 30 : 570;
+      const fill = nlCircle === "closed" ? "#f59e0b" : "#060d1a";
+
+      svg.innerHTML = `<line x1="30" y1="34" x2="570" y2="34" stroke="#334155" stroke-width="3" />${ticks}
+        <line x1="${xPos}" y1="34" x2="${rayEnd}" y2="34" stroke="#f59e0b" stroke-width="5" />
+        <circle cx="${xPos}" cy="34" r="7" fill="${fill}" stroke="#f59e0b" stroke-width="3" />`;
+    }
+
+    function verifyNumberLine() {
+      const t = state.targetGraph;
+      if (nlGraphMode !== t.kind) {
+        sfxError(); resetStreak();
+        setDrone("crimson", "Select the matching barrier type (Single Ray, AND Bridge, OR Split Rays, All Real Numbers, or No Solution)!");
+        return;
+      }
+
+      if (t.kind === "all" || t.kind === "none") {
+        document.getElementById("numberLineLock").classList.remove("visible");
+        completeWave(t.label);
+        return;
+      }
+
+      if (t.kind === "single") {
+        const uVal = parseInt(document.getElementById("nlBoundary").value, 10);
+        const needClosed = t.rel === "≤" || t.rel === "≥";
+        const needDir = (t.rel === "<" || t.rel === "≤") ? "left" : "right";
+        if (uVal === t.val && (nlCircle === "closed") === needClosed && nlDir === needDir) {
+          document.getElementById("numberLineLock").classList.remove("visible");
+          completeWave(t.label);
+        } else {
+          sfxError(); resetStreak();
+          setDrone("crimson", "Check your boundary number, open/closed circle (<, > vs ≤, ≥), and ray direction!");
+        }
+        return;
+      }
+
+      const uL = parseInt(document.getElementById("nlLeftVal").value, 10);
+      const uR = parseInt(document.getElementById("nlRightVal").value, 10);
+      const needLClosed = t.rL === "≤" || t.rL === "≥";
+      const needRClosed = t.rR === "≤" || t.rR === "≥";
+      if (uL === t.low && uR === t.high && (nlLeftCircle === "closed") === needLClosed && (nlRightCircle === "closed") === needRClosed) {
+        document.getElementById("numberLineLock").classList.remove("visible");
+        completeWave(t.label);
+      } else {
+        sfxError(); resetStreak();
+        setDrone("crimson", "Check both boundary numbers and whether each endpoint uses an open (○) or closed (●) circle!");
+      }
+    }
+
+    function completeWave(summaryText) {
+      sfxWin();
+      ["podLeft", "podCenter", "podRight"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("stabilized");
+      });
+
+      const prevCleared = stageProgress[currentStageIdx];
+      const newCleared = Math.max(prevCleared, currentWaveIdx + 1);
+      const isStageMasteredNow = prevCleared < 3 && newCleared === 3;
+      stageProgress[currentStageIdx] = Math.min(3, newCleared);
+      localStorage.setItem("cp_unit2_waves_v1", JSON.stringify(stageProgress));
+
+      const elapsedSec = (Date.now() - chamberStartTime) / 1000;
+      const parBonus = moves <= state.par ? 250 : 125;
+      const speedSurge = (!hintUsedThisChamber && elapsedSec <= 25) ? 100 : 0;
+      const stageMasteryBonus = isStageMasteredNow ? 300 : 0;
+      const totalSurge = awardMegawatts(parBonus + speedSurge + stageMasteryBonus, true);
+
+      updateWaveStrip();
+      updatePowerHud();
+
+      document.getElementById("opConsole").style.display = "none";
+      document.getElementById("choiceConsole").classList.remove("visible");
+      document.getElementById("victoryBanner").classList.add("visible");
+
+      const nextBtn = document.getElementById("nextWaveBtn");
+      if (currentWaveIdx < 2) {
+        document.getElementById("victoryTitle").textContent = `WAVE ${currentWaveIdx + 1}/3 LOCKED: ${summaryText}`;
+        nextBtn.textContent = `LAUNCH WAVE ${currentWaveIdx + 2}/3 →`;
+      } else {
+        document.getElementById("victoryTitle").textContent = `⭐ STAGE ${currentStageIdx + 1} MASTERED (3/3): ${summaryText}`;
+        nextBtn.textContent = currentStageIdx < STAGES.length - 1 ? `NEXT STAGE (${currentStageIdx + 2}/12) →` : "OPEN BONUS CERTIFICATE 🏆";
+      }
+
+      document.getElementById("victorySub").textContent =
+        `Moves: ${moves} (Par ${state.par}) • Surge: +${totalSurge} MW` +
+        (isStageMasteredNow ? " • +300 MW Stage Mastery Bonus!" : "");
+      setDrone("emerald", `Barrier locked! Total Unit 2 certification progress: ${getTotalWavesCleared()}/36 waves.`);
+    }
+
+    function advanceWaveOrStage() {
+      if (currentWaveIdx < 2) loadWave(currentStageIdx, currentWaveIdx + 1);
+      else if (currentStageIdx < STAGES.length - 1) selectStage(currentStageIdx + 1);
+      else openBonusModal();
+    }
+
+    function showSmartHint() {
+      hintUsedThisChamber = true;
+      resetStreak();
+      if (state.mode === "compound") {
+        setDrone("amber", state.center.c !== 0
+          ? "Coach Question: Look at the center core—what inverse operation clears the constant across all 3 parts?"
+          : "Coach Question: What inverse operation turns the coefficient on x into 1? (Watch out if it's negative!)");
+        return;
+      }
+      const w = getActiveWorkingObject();
+      if (w.left.group || w.right.group) setDrone("amber", "Coach Question: Clear parentheses first using Distribute.");
+      else if (w.left.x !== 0 && w.right.x !== 0) setDrone("amber", "Coach Question: Subtract the smaller x-term from both sides so x is only on one side.");
+      else if (w.left.c !== 0) setDrone("amber", "Coach Question: Use + or − to clear the constant standing next to the x-term.");
+      else setDrone("amber", "Coach Question: Divide both sides by the coefficient on x—and check Invert Polarity if dividing by a negative!");
+    }
+
+    const firstIncomplete = stageProgress.findIndex(v => v < 3);
+    selectStage(firstIncomplete >= 0 ? firstIncomplete : 0);
+  </script>
+</body>
+</html>
