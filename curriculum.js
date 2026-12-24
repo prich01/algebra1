@@ -128,20 +128,20 @@ const CURRICULUM_DATA = [
     id: "unit3",
     shortTitle: "Unit 3: Graphing Linear Functions",
     fullTitle: "UNIT 3: GRAPHING LINEAR FUNCTIONS",
-    status: "LOCKED",
-    locked: true,
+    status: "ACTIVE PLAYBOOK",
+    locked: false,
     sim: {
-      title: "LASER TRAJECTORY: SLOPE COMMAND",
-      desc: "Tune slope (m) and y-intercept (b) emitters to thread laser beams through asteroid gates.",
-      preview: "y = -2/3x + 4",
-      par: "3 Targets",
-      url: "#"
+      title: "TELEMETRY COMMAND: GRAPH & FUNCTION LAB",
+      desc: "Scan live sensor graphs, interpret real-world slopes and intercepts, and decode function behavior across 36 EOC-style waves.",
+      preview: "f(x) = a|x − h| + k",
+      par: "36 Waves",
+      url: "games/unit3-telemetry.html"
     },
     lessons: [
       {
         id: "3.1-3.3",
         title: "3.1–3.3 - Functions",
-        status: "UPCOMING",
+        status: "ACTIVE • TODAY",
         duration: "6:50",
         videoUrl: "",
         tip: "Every input (x) can pair with ONLY ONE output (y). Use the Vertical Line Test on graphs!"
