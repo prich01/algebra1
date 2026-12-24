@@ -103,6 +103,40 @@
     }
     .stat-pill strong { color: var(--amber); font-family: var(--font-mono); }
 
+    .acc-pill.good strong { color: var(--emerald); }
+    .acc-pill.warn strong { color: var(--crimson); }
+
+    /* LOCKOUT OVERLAY (ANTI-GUESSING COOLDOWN) */
+    .lockout-banner {
+      display: none;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1.5px solid var(--crimson);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.85rem;
+      text-align: center;
+      animation: pulseAlert 1s infinite alternate;
+    }
+    .lockout-banner.visible { display: block; }
+    .lockout-timer {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--crimson);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+    .lockout-diag {
+      font-size: 0.78rem;
+      color: #fecdd3;
+      line-height: 1.35;
+    }
+    @keyframes pulseAlert {
+      from { box-shadow: 0 0 8px rgba(244, 63, 94, 0.25); }
+      to { box-shadow: 0 0 18px rgba(244, 63, 94, 0.55); }
+    }
+
+
     .streak-pill { border-color: rgba(56, 189, 248, 0.45); transition: all 0.25s ease; }
     .streak-pill.tier-2 { border-color: var(--amber); box-shadow: 0 0 12px var(--amber-glow); }
     .streak-pill.tier-3 {
@@ -368,8 +402,8 @@
     .or-tab-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(56, 189, 248, 0.15); }
     .or-tab-btn.done { border-color: var(--emerald); color: var(--emerald); }
 
-    /* CONSTRUCTIVE BUILDER CONSOLE (TRANSLATE / ISOLATE / SPLIT / SPECIAL CASES) */
-    .builder-console {
+    /* CHOICE CONSOLE (TRANSLATE / ABS SPLIT) */
+    .choice-console {
       display: none;
       background: rgba(8, 15, 29, 0.92);
       border: 1px solid var(--border-subtle);
@@ -377,47 +411,26 @@
       padding: 1rem;
       text-align: center;
     }
-    .builder-console.visible { display: block; }
-    .builder-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-top: 0.75rem;
+    .choice-console.visible { display: block; }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.7rem;
     }
-    .expr-token {
+    .choice-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--cyan);
+      color: #fff;
       font-family: var(--font-mono);
-      font-size: 1.05rem;
+      font-size: 0.92rem;
       font-weight: 800;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 0.42rem 0.7rem;
-      border-radius: 8px;
-    }
-    .rel-select {
-      background: #060d1a;
-      border: 1.5px solid var(--amber);
-      color: var(--amber);
-      font-family: var(--font-mono);
-      font-size: 1.05rem;
-      font-weight: 900;
-      padding: 0.44rem 0.55rem;
-      border-radius: 8px;
+      padding: 0.68rem 0.85rem;
+      border-radius: 9px;
       cursor: pointer;
-      text-align: center;
+      transition: all 0.15s;
     }
-    .split-branch-box {
-      background: rgba(15, 28, 52, 0.85);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 0.55rem 0.75rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-    }
+    .choice-btn:hover { background: rgba(56, 189, 248, 0.24); transform: translateY(-1px); }
 
     /* ALGEBRAIC OPERATION CONSOLE */
     .console-box {
@@ -671,6 +684,7 @@
         🏆 Test Bonus: <strong id="hudBonusPts">0 / 5 pts</strong>
       </button>
       <div class="stat-pill">Waves: <strong id="totalWaves">0 / 36</strong></div>
+      <div class="stat-pill acc-pill" id="accPill">First-Try: <strong id="firstTryRate">100%</strong></div>
       <div class="stat-pill">Output: <strong id="totalMw">0 MW</strong></div>
       <div class="stat-pill streak-pill" id="streakPill">Streak: <strong id="streakMult">1.0x</strong></div>
       <div class="stat-pill">Focus: <strong id="sessionMins">0m</strong></div>
@@ -699,9 +713,15 @@
           <div class="drone-eye"></div>
         </div>
         <div class="drone-speech">
-          <strong>UNIT-X CONTAINMENT AI</strong>
-          <span id="droneText">Isolate the variable, watch for negative polarity flips, and lock the laser barrier on the number line.</span>
+          <strong>UNIT-X CONTAINMENT AI // ANTI-GUESSING PROTOCOL ACTIVE</strong>
+          <span id="droneText">Isolate the variable, watch for negative polarity flips, and lock the barrier. Careful: wrong moves trigger a 4-second recalibration lockout and re-roll the wave!</span>
         </div>
+      </div>
+
+      <!-- ANTI-GUESSING LOCKOUT BANNER -->
+      <div class="lockout-banner" id="lockoutBanner">
+        <span class="lockout-timer" id="lockoutTimer">🔒 BARRIER RECALIBRATING: 4.0s</span>
+        <span class="lockout-diag" id="lockoutDiag">Diagnostic feedback...</span>
       </div>
 
       <!-- MISSION PROMPT CARD (TRANSLATION / ABSOLUTE VALUE / GRAPH READ) -->
@@ -748,15 +768,12 @@
         </div>
       </div>
 
-      <!-- CONSTRUCTIVE BUILDER CONSOLE (NO MULTIPLE-CHOICE GUESSING) -->
-      <div class="builder-console" id="builderConsole">
-        <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;" id="builderPromptLabel">
-          Construct the exact inequality setup:
+      <!-- MULTIPLE-CHOICE SPLIT / TRANSLATION CONSOLE -->
+      <div class="choice-console" id="choiceConsole">
+        <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;" id="choicePromptLabel">
+          Select the correct algebraic setup:
         </div>
-        <div class="builder-row" id="builderInputs"></div>
-        <div style="margin-top: 0.85rem;">
-          <button class="btn-execute" onclick="verifyBuilderSetup()">LOCK INEQUALITY SETUP</button>
-        </div>
+        <div class="choice-grid" id="choiceGrid"></div>
       </div>
 
       <!-- ALGEBRAIC OPERATION CONSOLE -->
@@ -851,7 +868,7 @@
     <aside class="panel">
       <div class="log-title">
         <span>Inequality Step Log</span>
-        <button onclick="loadWave(currentStageIdx, currentWaveIdx)" style="background:none; border:none; color:var(--cyan); font-weight:700; cursor:pointer; font-size:0.75rem;">New Variant</button>
+        <span style="color:var(--amber); font-size:0.68rem;">AUTO-REROLL ON MISS</span>
       </div>
       <div class="step-list" id="stepList"></div>
 
@@ -876,7 +893,7 @@
       <div class="cert-header">
         <h2>Unit 2 Test Bonus Certification</h2>
         <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">
-          Master all 36 Inequality Waves (Sections 2.1–2.6), reach 6,500 MW, and review the Unit 2 videos.
+          Master all 36 Inequality Waves (≥80% first-try accuracy), reach 6,500 MW, and review the Unit 2 videos.
         </p>
       </div>
 
@@ -897,8 +914,8 @@
 
         <div class="tier-row" id="tierMwRow">
           <div>
-            <strong>Tier 2: Containment Efficiency Surge</strong>
-            <div style="font-size: 0.72rem; color: var(--text-muted);" id="tierMwDesc">Generate ≥ 6,500 MW via clean streaks & sign flips</div>
+            <strong>Tier 2: Containment Precision Surge (≥ 6,500 MW &amp; ≥ 80% Accuracy)</strong>
+            <div style="font-size: 0.72rem; color: var(--text-muted);" id="tierMwDesc">Generate ≥ 6,500 MW with at least 80% first-try accuracy</div>
           </div>
           <span class="tier-pts" id="tierMwPts">0 / 1 pt</span>
         </div>
@@ -919,7 +936,7 @@
         <span style="font-size: 0.68rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;">
           Unit 2 Verification Code (Write on Test Header)
         </span>
-        <span class="verify-code" id="verifyCode">U2-00W-0000MW-0P-100</span>
+        <span class="verify-code" id="verifyCode">U2-00W-100A-0000MW-0P-100</span>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;">
@@ -1012,21 +1029,21 @@
         buildWave(w) {
           const val = randInt(-7, 7);
           const scenarios = [
-            { text: `Reactor pressure x must be AT LEAST ${val} MPa to sustain fusion.`, rel: "≥" },
-            { text: `Core temperature x must stay FEWER THAN ${val}°C to prevent meltdown.`, rel: "<" },
-            { text: `Shield load x can be NO MORE THAN ${val} gigawatts.`, rel: "≤" },
-            { text: `Coolant flow x must be GREATER THAN ${val} liters/sec.`, rel: ">" }
+            { text: `Reactor pressure x must be AT LEAST ${val} MPa to sustain fusion.`, rel: "≥", distractors: [`x > ${val}`, `x ≤ ${val}`, `x < ${val}`] },
+            { text: `Core temperature x must stay FEWER THAN ${val}°C to prevent meltdown.`, rel: "<", distractors: [`x ≤ ${val}`, `x > ${val}`, `x ≥ ${val}`] },
+            { text: `Shield load x can be NO MORE THAN ${val} gigawatts.`, rel: "≤", distractors: [`x < ${val}`, `x ≥ ${val}`, `x > ${val}`] },
+            { text: `Coolant flow x must be GREATER THAN ${val} liters/sec.`, rel: ">", distractors: [`x ≥ ${val}`, `x < ${val}`, `x ≤ ${val}`] }
           ];
           const sc = scenarios[(w + randInt(0, 3)) % scenarios.length];
           const correct = `x ${sc.rel} ${val}`;
+          const opts = [correct, ...sc.distractors].sort(() => Math.random() - 0.5);
           return {
-            mode: "translate_build",
+            mode: "translate",
             par: 1,
             promptTag: "2.1 TRANSLATE PROTOCOL",
             promptText: sc.text,
-            lhsLabel: "x",
-            expectedRel: sc.rel,
-            expectedVal: val,
+            options: opts,
+            correctChoice: correct,
             targetGraph: { kind: "single", rel: sc.rel, val, label: correct }
           };
         }
@@ -1191,30 +1208,35 @@
       },
       {
         title: "2.6 // Absolute Value: Isolate the Core First",
-        par: 3,
+        par: 2,
         buildWave(w) {
           const h = nonZero(-4, 4);
           const k = randInt(2, 6);
-          const mult = w === 2 ? -randInt(2, 4) : randInt(2, 4);
+          const mult = randInt(2, 4);
           const outside = nonZero(-6, 6);
-          const finalRel = pick(["<", "≤", ">", "≥"]);
-          const initialRel = mult < 0 ? flipRel(finalRel) : finalRel;
+          const rel = pick(["<", "≤", ">", "≥"]);
           const insideStr = h > 0 ? `|x − ${h}|` : `|x + ${Math.abs(h)}|`;
-          const fullStr = `${mult}${insideStr} ${outside > 0 ? "+ " + outside : "− " + Math.abs(outside)} ${initialRel} ${mult * k + outside}`;
+          const fullStr = `${mult}${insideStr} ${outside > 0 ? "+ " + outside : "− " + Math.abs(outside)} ${rel} ${mult * k + outside}`;
+          const correct = `${insideStr} ${rel} ${k}`;
+          const opts = [
+            correct,
+            `${insideStr} ${rel} ${k + outside}`,
+            `${insideStr} ${flipRel(rel)} ${k}`,
+            `${insideStr} ${rel} ${mult * k}`
+          ].sort(() => Math.random() - 0.5);
           const low = h - k;
           const high = h + k;
-          const isAnd = finalRel === "<" || finalRel === "≤";
-          const rL = (finalRel === "<" || finalRel === ">") ? "<" : "≤";
+          const isAnd = rel === "<" || rel === "≤";
+          const rL = (rel === "<" || rel === ">") ? "<" : "≤";
           const rR = isAnd ? rL : (rL === "<" ? ">" : "≥");
           return {
-            mode: "translate_build",
-            par: 2,
+            mode: "translate",
+            par: 1,
             promptTag: "2.6 ISOLATE ABSOLUTE VALUE",
-            promptText: "Undo the outside constant, then divide by the coefficient (watch negative polarity flips!) to isolate the absolute value:",
+            promptText: "Isolate the absolute value expression before splitting into two inequalities:",
             subFormula: fullStr,
-            lhsLabel: insideStr,
-            expectedRel: finalRel,
-            expectedVal: k,
+            options: opts,
+            correctChoice: correct,
             targetGraph: isAnd
               ? { kind: "and", low, high, rL, rR, label: `${low} ${rL} x ${rR} ${high}` }
               : { kind: "or", low, high, rL, rR, label: `x ${rL} ${low}  OR  x ${rR} ${high}` }
@@ -1231,17 +1253,22 @@
           const insideStr = h > 0 ? `|x − ${h}|` : `|x + ${Math.abs(h)}|`;
           const rawExpr = h > 0 ? `x − ${h}` : `x + ${Math.abs(h)}`;
           const promptFormula = `${insideStr} ${rel} ${k}`;
+          const correctSplit = `-${k} ${rel} ${rawExpr} ${rel} ${k}`;
+          const opts = [
+            correctSplit,
+            `${rawExpr} ${rel} -${k}  OR  ${rawExpr} ${rel} ${k}`,
+            `0 ${rel} ${rawExpr} ${rel} ${k}`,
+            `-${k} ${flipRel(rel)} ${rawExpr} ${flipRel(rel)} ${k}`
+          ].sort(() => Math.random() - 0.5);
+
           return {
-            mode: "abs_and_build",
+            mode: "abs_split",
             par: 2,
             promptTag: "2.6 LESS TH-AND SPLIT",
-            promptText: "Build the compound AND chain by entering both boundary values and inequality signs:",
+            promptText: "Rewrite the absolute value inequality as a compound AND chain:",
             subFormula: promptFormula,
-            centerExpr: rawExpr,
-            expectedLeftVal: -k,
-            expectedLeftRel: rel,
-            expectedRightRel: rel,
-            expectedRightVal: k,
+            options: opts,
+            correctChoice: correctSplit,
             nextCompound: {
               mode: "compound",
               par: 1,
@@ -1256,19 +1283,28 @@
       },
       {
         title: "2.6 // Absolute Value 'GreatOR' & Special Cases",
-        par: 3,
+        par: 2,
         buildWave(w) {
           if (w === 2) {
             const isAll = Math.random() < 0.5;
             const rel = isAll ? "≥" : "<";
             const neg = -randInt(2, 7);
             const promptFormula = `|x + ${randInt(1, 5)}| ${rel} ${neg}`;
+            const correct = isAll ? "All Real Numbers (ℝ) — Always ≥ 0" : "No Solution (∅) — Distance Cannot Be Negative";
+            const opts = [
+              correct,
+              isAll ? "No Solution (∅)" : "All Real Numbers (ℝ)",
+              `x ${rel} ${neg}`,
+              `${neg} ≤ x ≤ ${Math.abs(neg)}`
+            ].sort(() => Math.random() - 0.5);
             return {
               mode: "translate",
               par: 1,
               promptTag: "2.6 SPECIAL CASE DIAGNOSTIC",
-              promptText: "An absolute value is always ≥ 0. Jump directly to the Number Line Barrier Lock and activate the matching containment grid:",
+              promptText: "Analyze the absolute value inequality and activate the matching containment grid:",
               subFormula: promptFormula,
+              options: opts,
+              correctChoice: correct,
               targetGraph: { kind: isAll ? "all" : "none", label: isAll ? "All Real Numbers (ℝ)" : "No Solution (∅)" }
             };
           }
@@ -1280,17 +1316,22 @@
           const insideStr = h > 0 ? `|x − ${h}|` : `|x + ${Math.abs(h)}|`;
           const rawExpr = h > 0 ? `x − ${h}` : `x + ${Math.abs(h)}`;
           const promptFormula = `${insideStr} ${rel} ${k}`;
+          const correctSplit = `${rawExpr} ${oppRel} -${k}  OR  ${rawExpr} ${rel} ${k}`;
+          const opts = [
+            correctSplit,
+            `-${k} ${oppRel} ${rawExpr} ${oppRel} ${k}`,
+            `${rawExpr} ${rel} -${k}  OR  ${rawExpr} ${oppRel} ${k}`,
+            `${rawExpr} ${rel} ${k}`
+          ].sort(() => Math.random() - 0.5);
+
           return {
-            mode: "abs_or_build",
+            mode: "abs_split",
             par: 3,
             promptTag: "2.6 GREAT-OR SPLIT",
-            promptText: "Build the two outward OR branches (flip the sign for the negative bound, keep the sign for the positive bound):",
+            promptText: "Split the absolute value inequality into two outward OR branches:",
             subFormula: promptFormula,
-            exprLabel: rawExpr,
-            expectedBranches: [
-              { rel: oppRel, val: -k },
-              { rel: rel, val: k }
-            ],
+            options: opts,
+            correctChoice: correctSplit,
             nextOrSystem: {
               mode: "or_system",
               par: 2,
@@ -1312,6 +1353,64 @@
     if (!Array.isArray(stageProgress) || stageProgress.length !== 12) stageProgress = Array(12).fill(0);
     let totalMw = parseInt(localStorage.getItem("cp_unit2_mw") || "0", 10);
     let videoReviewed = localStorage.getItem("cp_unit2_video_watched") === "true";
+
+    // Anti-guessing persistent accuracy tracking
+    let totalSubmissions = parseInt(localStorage.getItem("cp_unit2_subs") || "0", 10);
+    let firstTryWins = parseInt(localStorage.getItem("cp_unit2_first_wins") || "0", 10);
+    let waveHadError = false;
+    let isLockedOut = false;
+    let lockoutInterval = null;
+
+    function getAccuracyPct() {
+      if (totalSubmissions === 0) return 100;
+      return Math.round((firstTryWins / totalSubmissions) * 100);
+    }
+
+    function recordWaveSubmission(isFirstTryWin) {
+      totalSubmissions++;
+      if (isFirstTryWin) firstTryWins++;
+      localStorage.setItem("cp_unit2_subs", totalSubmissions);
+      localStorage.setItem("cp_unit2_first_wins", firstTryWins);
+    }
+
+    function setInputsDisabled(disabled) {
+      document.querySelectorAll(
+        ".op-btn, .type-btn, .btn-dist, .btn-combine, .btn-execute, .btn-special, .choice-btn, .or-tab-btn, .val-input, #chamberSelect, #flipCheck"
+      ).forEach(el => { el.disabled = disabled; });
+    }
+
+    function triggerAntiGuessLockout(diagMessage) {
+      if (isLockedOut) return;
+      isLockedOut = true;
+      waveHadError = true;
+      recordWaveSubmission(false);
+      resetStreak();
+      setInputsDisabled(true);
+
+      const banner = document.getElementById("lockoutBanner");
+      const timerEl = document.getElementById("lockoutTimer");
+      const diagEl = document.getElementById("lockoutDiag");
+
+      diagEl.textContent = `${diagMessage} Generating a new inequality variant after recalibration...`;
+      banner.classList.add("visible");
+
+      let remaining = 4.0;
+      timerEl.textContent = `🔒 BARRIER RECALIBRATING: ${remaining.toFixed(1)}s`;
+
+      if (lockoutInterval) clearInterval(lockoutInterval);
+      lockoutInterval = setInterval(() => {
+        remaining = Math.max(0, remaining - 0.1);
+        timerEl.textContent = `🔒 BARRIER RECALIBRATING: ${remaining.toFixed(1)}s`;
+        if (remaining <= 0.01) {
+          clearInterval(lockoutInterval);
+          lockoutInterval = null;
+          isLockedOut = false;
+          banner.classList.remove("visible");
+          setInputsDisabled(false);
+          loadWave(currentStageIdx, currentWaveIdx, true);
+        }
+      }, 100);
+    }
 
     let currentStageIdx = 0;
     let currentWaveIdx = 0;
@@ -1347,10 +1446,11 @@
 
     function calculateBonusBreakdown() {
       const waves = getTotalWavesCleared();
+      const acc = getAccuracyPct();
       const wavePts = Math.floor(waves / 12);
-      const mwPts = totalMw >= 6500 ? 1 : 0;
+      const mwPts = (totalMw >= 6500 && acc >= 80) ? 1 : 0;
       const vidPts = videoReviewed ? 1 : 0;
-      return { waves, wavePts, mwPts, vidPts, totalPts: wavePts + mwPts + vidPts };
+      return { waves, acc, wavePts, mwPts, vidPts, totalPts: wavePts + mwPts + vidPts };
     }
 
     function getMultiplier() {
@@ -1370,8 +1470,8 @@
     function buildVerificationCode() {
       const b = calculateBonusBreakdown();
       const mins = Math.floor(activeSeconds / 60);
-      const checksum = ((b.waves * 19 + Math.floor(totalMw / 50) * 11 + b.totalPts * 29 + mins * 7) % 899 + 100);
-      return `U2-${String(b.waves).padStart(2, "0")}W-${totalMw}MW-${b.totalPts}P-${checksum}`;
+      const checksum = ((b.waves * 19 + b.acc * 17 + Math.floor(totalMw / 50) * 11 + b.totalPts * 29 + mins * 7) % 899 + 100);
+      return `U2-${String(b.waves).padStart(2, "0")}W-${b.acc}A-${totalMw}MW-${b.totalPts}P-${checksum}`;
     }
 
     function updatePowerHud() {
@@ -1379,6 +1479,12 @@
       document.getElementById("totalMw").textContent = `${totalMw.toLocaleString()} MW`;
       document.getElementById("totalWaves").textContent = `${b.waves} / 36`;
       document.getElementById("hudBonusPts").textContent = `${b.totalPts} / 5 pts`;
+
+      const accEl = document.getElementById("firstTryRate");
+      const accPill = document.getElementById("accPill");
+      accEl.textContent = `${b.acc}%`;
+      accPill.classList.remove("good", "warn");
+      accPill.classList.add(b.acc >= 80 ? "good" : "warn");
 
       const mult = getMultiplier();
       const pill = document.getElementById("streakPill");
@@ -1430,7 +1536,7 @@
       document.getElementById("tierMasteryRow").classList.toggle("unlocked", b.wavePts === 3);
 
       document.getElementById("tierMwPts").textContent = `${b.mwPts} / 1 pt`;
-      document.getElementById("tierMwDesc").textContent = `Current output: ${totalMw.toLocaleString()} / 6,500 MW`;
+      document.getElementById("tierMwDesc").textContent = `Output: ${totalMw.toLocaleString()} / 6,500 MW • First-Try Accuracy: ${b.acc}% (Need ≥ 80%)`;
       document.getElementById("tierMwRow").classList.toggle("unlocked", b.mwPts === 1);
 
       document.getElementById("tierVideoPts").textContent = `${b.vidPts} / 1 pt`;
@@ -1441,7 +1547,7 @@
       vBtn.style.color = videoReviewed ? "var(--emerald)" : "var(--cyan)";
 
       document.getElementById("verifyCode").textContent = buildVerificationCode();
-      document.getElementById("certTelemetry").textContent = `Waves: ${b.waves}/36 • Output: ${totalMw.toLocaleString()} MW • Focus: ${mins}m`;
+      document.getElementById("certTelemetry").textContent = `Waves: ${b.waves}/36 • Accuracy: ${b.acc}% • Output: ${totalMw.toLocaleString()} MW • Focus: ${mins}m`;
       document.getElementById("bonusModal").classList.add("visible");
     }
     function closeBonusModal() { document.getElementById("bonusModal").classList.remove("visible"); }
@@ -1474,6 +1580,7 @@
        5. STAGE & WAVE LIFECYCLE
        ========================================================================= */
     function selectStage(stageIdx) {
+      if (isLockedOut) return;
       currentStageIdx = stageIdx;
       const saved = stageProgress[stageIdx];
       currentWaveIdx = saved < 3 ? saved : 0;
@@ -1502,19 +1609,21 @@
       }
     }
 
-    function loadWave(stageIdx, waveIdx) {
+    function loadWave(stageIdx, waveIdx, isReroll = false) {
       currentStageIdx = stageIdx;
       currentWaveIdx = waveIdx;
       state = STAGES[stageIdx].buildWave(waveIdx);
       moves = 0;
       chamberStartTime = Date.now();
       hintUsedThisChamber = false;
+      waveHadError = false;
       reactorMood = "cyan";
 
       document.getElementById("parCount").textContent = state.par;
       document.getElementById("moveCount").textContent = "0";
       document.getElementById("victoryBanner").classList.remove("visible");
       document.getElementById("numberLineLock").classList.remove("visible");
+      document.getElementById("lockoutBanner").classList.remove("visible");
       document.getElementById("stepList").innerHTML = "";
       resetConsoleSelection();
       updateWaveStrip();
@@ -1525,7 +1634,7 @@
     function configureViewsForState() {
       const mCard = document.getElementById("missionCard");
       const beamStage = document.getElementById("beamStage");
-      const builderCon = document.getElementById("builderConsole");
+      const choiceCon = document.getElementById("choiceConsole");
       const opCon = document.getElementById("opConsole");
       const orTabs = document.getElementById("orTabs");
       const row = document.getElementById("chambersRow");
@@ -1535,7 +1644,7 @@
 
       mCard.style.display = "none";
       beamStage.style.display = "none";
-      builderCon.classList.remove("visible");
+      choiceCon.classList.remove("visible");
       opCon.style.display = "none";
       orTabs.classList.remove("visible");
       row.classList.remove("compound-mode");
@@ -1543,61 +1652,23 @@
       fulcrumRight.style.display = "none";
       specialBar.style.display = "none";
 
-      const relOptsHtml = `<option value="<">&lt;</option><option value="≤">≤</option><option value=">">&gt;</option><option value="≥">≥</option>`;
-
-      if (state.mode === "translate") {
+      if (state.mode === "translate" || state.mode === "abs_split") {
         mCard.style.display = "block";
         document.getElementById("missionTag").textContent = state.promptTag;
         document.getElementById("missionMainText").textContent = state.promptText;
         document.getElementById("missionSubFormula").textContent = state.subFormula || "";
-        addStepLog(`WAVE ${currentWaveIdx + 1}/3 DIAGNOSTIC`, state.subFormula || state.promptText);
-        openNumberLineForTarget(state.targetGraph);
-        return;
-      }
-
-      if (state.mode === "translate_build" || state.mode === "abs_and_build" || state.mode === "abs_or_build") {
-        mCard.style.display = "block";
-        document.getElementById("missionTag").textContent = state.promptTag;
-        document.getElementById("missionMainText").textContent = state.promptText;
-        document.getElementById("missionSubFormula").textContent = state.subFormula || "";
-        builderCon.classList.add("visible");
-        const inputsWrap = document.getElementById("builderInputs");
-
-        if (state.mode === "translate_build") {
-          document.getElementById("builderPromptLabel").textContent = "Choose the inequality sign and type the exact boundary number:";
-          inputsWrap.innerHTML = `
-            <span class="expr-token">${state.lhsLabel}</span>
-            <select id="bldRel1" class="rel-select">${relOptsHtml}</select>
-            <input type="number" id="bldVal1" class="val-input" placeholder="?" step="1" />
-          `;
-        } else if (state.mode === "abs_and_build") {
-          document.getElementById("builderPromptLabel").textContent = "Construct the compound AND inequality chain:";
-          inputsWrap.innerHTML = `
-            <input type="number" id="bldVal1" class="val-input" placeholder="?" step="1" />
-            <select id="bldRel1" class="rel-select">${relOptsHtml}</select>
-            <span class="expr-token">${state.centerExpr}</span>
-            <select id="bldRel2" class="rel-select">${relOptsHtml}</select>
-            <input type="number" id="bldVal2" class="val-input" placeholder="?" step="1" />
-          `;
-        } else if (state.mode === "abs_or_build") {
-          document.getElementById("builderPromptLabel").textContent = "Construct both outward OR branches:";
-          inputsWrap.innerHTML = `
-            <div class="split-branch-box">
-              <span class="expr-token">${state.exprLabel}</span>
-              <select id="bldRel1" class="rel-select">${relOptsHtml}</select>
-              <input type="number" id="bldVal1" class="val-input" placeholder="?" step="1" />
-            </div>
-            <span style="font-weight:900; color:var(--amber); padding:0 0.35rem;">OR</span>
-            <div class="split-branch-box">
-              <span class="expr-token">${state.exprLabel}</span>
-              <select id="bldRel2" class="rel-select">${relOptsHtml}</select>
-              <input type="number" id="bldVal2" class="val-input" placeholder="?" step="1" />
-            </div>
-          `;
-        }
-
+        choiceCon.classList.add("visible");
+        const grid = document.getElementById("choiceGrid");
+        grid.innerHTML = "";
+        state.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "choice-btn";
+          btn.textContent = opt;
+          btn.onclick = () => handleChoiceSelection(opt);
+          grid.appendChild(btn);
+        });
         addStepLog(`WAVE ${currentWaveIdx + 1}/3 PROTOCOL`, state.subFormula || state.promptText);
-        setDrone("cyan", `Wave ${currentWaveIdx + 1}/3: Enter the exact inequality sign(s) and value(s) below.`);
+        setDrone("cyan", `Wave ${currentWaveIdx + 1}/3: Choose the matching inequality form below.`);
         return;
       }
 
@@ -1627,74 +1698,35 @@
       renderState();
     }
 
-    function verifyBuilderSetup() {
+    function handleChoiceSelection(choice) {
+      if (isLockedOut) return;
       moves++;
       document.getElementById("moveCount").textContent = moves;
+      if (choice !== state.correctChoice) {
+        sfxError();
+        triggerBeamShake();
+        const msg = "Not quite—check the inequality direction (at least ≥, fewer than <) or sign split!";
+        setDrone("crimson", msg);
+        triggerAntiGuessLockout(msg);
+        return;
+      }
 
-      if (state.mode === "translate_build") {
-        const rel = document.getElementById("bldRel1").value;
-        const val = parseFloat(document.getElementById("bldVal1").value);
-        if (isNaN(val) || rel !== state.expectedRel || val !== state.expectedVal) {
-          resetStreak();
-          sfxError();
-          setDrone("crimson", "Check your inequality sign (<, ≤, >, ≥) and boundary number!");
-          return;
-        }
-        const verifiedStr = `${state.lhsLabel} ${rel} ${val}`;
-        registerCleanMove();
-        addStepLog("VERIFIED SETUP", verifiedStr);
-        document.getElementById("builderConsole").classList.remove("visible");
+      registerCleanMove();
+      addStepLog("VERIFIED SETUP", choice);
+      document.getElementById("choiceConsole").classList.remove("visible");
+
+      if (state.mode === "translate") {
         openNumberLineForTarget(state.targetGraph);
-        return;
-      }
-
-      if (state.mode === "abs_and_build") {
-        const v1 = parseFloat(document.getElementById("bldVal1").value);
-        const r1 = document.getElementById("bldRel1").value;
-        const r2 = document.getElementById("bldRel2").value;
-        const v2 = parseFloat(document.getElementById("bldVal2").value);
-        if (isNaN(v1) || isNaN(v2) || v1 !== state.expectedLeftVal || r1 !== state.expectedLeftRel || r2 !== state.expectedRightRel || v2 !== state.expectedRightVal) {
-          resetStreak();
-          sfxError();
-          setDrone("crimson", "Not quite—for |expr| < k, sandwich the expression between −k and +k using the same < or ≤ sign!");
-          return;
+      } else if (state.mode === "abs_split") {
+        if (state.nextCompound) {
+          state = state.nextCompound;
+          configureViewsForState();
+          setDrone("cyan", "Split locked! Now solve the compound AND chain.");
+        } else if (state.nextOrSystem) {
+          state = state.nextOrSystem;
+          configureViewsForState();
+          setDrone("cyan", "Split locked! Now solve Branch A and Branch B.");
         }
-        const verifiedStr = `${v1} ${r1} ${state.centerExpr} ${r2} ${v2}`;
-        registerCleanMove();
-        addStepLog("VERIFIED AND SPLIT", verifiedStr);
-        document.getElementById("builderConsole").classList.remove("visible");
-        state = state.nextCompound;
-        configureViewsForState();
-        setDrone("cyan", "AND chain locked! Now isolate x in the center core.");
-        return;
-      }
-
-      if (state.mode === "abs_or_build") {
-        const r1 = document.getElementById("bldRel1").value;
-        const v1 = parseFloat(document.getElementById("bldVal1").value);
-        const r2 = document.getElementById("bldRel2").value;
-        const v2 = parseFloat(document.getElementById("bldVal2").value);
-        if (isNaN(v1) || isNaN(v2)) {
-          sfxError();
-          setDrone("amber", "Enter boundary values for both OR branches!");
-          return;
-        }
-        const [expA, expB] = state.expectedBranches;
-        const directMatch = (r1 === expA.rel && v1 === expA.val && r2 === expB.rel && v2 === expB.val);
-        const swappedMatch = (r1 === expB.rel && v1 === expB.val && r2 === expA.rel && v2 === expA.val);
-        if (!directMatch && !swappedMatch) {
-          resetStreak();
-          sfxError();
-          setDrone("crimson", "Check both branches: one flips the sign for the negative bound (−k), and one keeps the sign for the positive bound (+k)!");
-          return;
-        }
-        const verifiedStr = `${state.exprLabel} ${r1} ${v1}  OR  ${state.exprLabel} ${r2} ${v2}`;
-        registerCleanMove();
-        addStepLog("VERIFIED OR SPLIT", verifiedStr);
-        document.getElementById("builderConsole").classList.remove("visible");
-        state = state.nextOrSystem;
-        configureViewsForState();
-        setDrone("cyan", "OR split locked! Now solve Branch A and Branch B.");
       }
     }
 
@@ -1868,10 +1900,13 @@
     }
 
     function executeOperation() {
+      if (isLockedOut) return;
       const w = getActiveWorkingObject();
       if (state.mode !== "compound" && (w.left.group || w.right.group)) {
-        sfxError(); resetStreak(); triggerBeamShake();
-        setDrone("crimson", "Expand parentheses first using Distribute! Streak reset.");
+        sfxError(); triggerBeamShake();
+        const msg = "Expand parentheses first using Distribute before operating on both sides!";
+        setDrone("crimson", msg);
+        triggerAntiGuessLockout(msg);
         return;
       }
       if (!selectedOp) {
@@ -1888,13 +1923,17 @@
 
       const flipChecked = document.getElementById("flipCheck").checked;
       if ((selectedOp === "mul" || selectedOp === "div") && val < 0 && !flipChecked) {
-        sfxError(); resetStreak(); triggerBeamShake();
-        setDrone("crimson", "POLARITY BREACH! Multiplying or dividing by a negative reverses the inequality sign(s)! Streak reset.");
+        sfxError(); triggerBeamShake();
+        const msg = "POLARITY BREACH! Multiplying or dividing an inequality by a negative reverses the sign(s)!";
+        setDrone("crimson", msg);
+        triggerAntiGuessLockout(msg);
         return;
       }
       if ((selectedOp === "mul" || selectedOp === "div") && val > 0 && flipChecked) {
-        sfxError(); resetStreak(); triggerBeamShake();
-        setDrone("crimson", "Only invert polarity when multiplying or dividing by a NEGATIVE number! Streak reset.");
+        sfxError(); triggerBeamShake();
+        const msg = "Only invert polarity when multiplying or dividing by a NEGATIVE number!";
+        setDrone("crimson", msg);
+        triggerAntiGuessLockout(msg);
         return;
       }
 
@@ -1962,14 +2001,17 @@
     }
 
     function claimSpecial(type) {
+      if (isLockedOut) return;
       const w = getActiveWorkingObject();
       if (w.left.group || w.right.group) {
         sfxError(); setDrone("crimson", "Distribute parentheses first so you can compare both sides!");
         return;
       }
       if (w.left.x !== w.right.x) {
-        sfxError(); resetStreak(); triggerBeamShake();
-        setDrone("crimson", "The variable terms have different coefficients—they do not cancel out!");
+        sfxError(); triggerBeamShake();
+        const msg = "The variable terms have different coefficients—they do not cancel out!";
+        setDrone("crimson", msg);
+        triggerAntiGuessLockout(msg);
         return;
       }
       const l = w.left.c, r = w.right.c, rel = w.rel;
@@ -1977,8 +2019,10 @@
       if ((type === "all" && isTrue) || (type === "none" && !isTrue)) {
         openNumberLineForTarget({ kind: type, label: type === "all" ? "All Real Numbers (ℝ)" : "No Solution (∅)" });
       } else {
-        sfxError(); resetStreak(); triggerBeamShake();
-        setDrone("crimson", isTrue ? `${l} ${rel} ${r} is ALWAYS true (All Real Numbers)!` : `${l} ${rel} ${r} is NEVER true (No Solution)!`);
+        sfxError(); triggerBeamShake();
+        const msg = isTrue ? `${l} ${rel} ${r} is ALWAYS true (All Real Numbers)!` : `${l} ${rel} ${r} is NEVER true (No Solution)!`;
+        setDrone("crimson", msg);
+        triggerAntiGuessLockout(msg);
       }
     }
 
@@ -2132,10 +2176,13 @@
     }
 
     function verifyNumberLine() {
+      if (isLockedOut) return;
       const t = state.targetGraph;
       if (nlGraphMode !== t.kind) {
-        sfxError(); resetStreak();
-        setDrone("crimson", "Select the matching barrier type (Single Ray, AND Bridge, OR Split Rays, All Real Numbers, or No Solution)!");
+        sfxError();
+        const msg = "Select the matching barrier type (Single Ray, AND Bridge, OR Split Rays, All Real Numbers, or No Solution)!";
+        setDrone("crimson", msg);
+        triggerAntiGuessLockout(msg);
         return;
       }
 
@@ -2153,8 +2200,10 @@
           document.getElementById("numberLineLock").classList.remove("visible");
           completeWave(t.label);
         } else {
-          sfxError(); resetStreak();
-          setDrone("crimson", "Check your boundary number, open/closed circle (<, > vs ≤, ≥), and ray direction!");
+          sfxError();
+          const msg = "Check your boundary number, open/closed circle (<, > vs ≤, ≥), and ray direction!";
+          setDrone("crimson", msg);
+          triggerAntiGuessLockout(msg);
         }
         return;
       }
@@ -2167,13 +2216,18 @@
         document.getElementById("numberLineLock").classList.remove("visible");
         completeWave(t.label);
       } else {
-        sfxError(); resetStreak();
-        setDrone("crimson", "Check both boundary numbers and whether each endpoint uses an open (○) or closed (●) circle!");
+        sfxError();
+          const msg = "Check both boundary numbers and whether each endpoint uses an open (○) or closed (●) circle!";
+          setDrone("crimson", msg);
+          triggerAntiGuessLockout(msg);
       }
     }
 
     function completeWave(summaryText) {
       sfxWin();
+      if (!waveHadError) {
+        recordWaveSubmission(true);
+      }
       ["podLeft", "podCenter", "podRight"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add("stabilized");
@@ -2195,7 +2249,7 @@
       updatePowerHud();
 
       document.getElementById("opConsole").style.display = "none";
-      document.getElementById("builderConsole").classList.remove("visible");
+      document.getElementById("choiceConsole").classList.remove("visible");
       document.getElementById("victoryBanner").classList.add("visible");
 
       const nextBtn = document.getElementById("nextWaveBtn");
@@ -2221,6 +2275,7 @@
 
     function showSmartHint() {
       hintUsedThisChamber = true;
+      waveHadError = true;
       resetStreak();
       if (state.mode === "compound") {
         setDrone("amber", state.center.c !== 0
