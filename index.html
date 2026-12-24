@@ -782,6 +782,210 @@
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 1.15rem;
     }
+
+    /* COACH PRICHARD AI TUTOR WIDGET */
+    #coach-ai-launcher {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-cyan);
+      background: linear-gradient(135deg, var(--bg-panel) 0%, var(--bg-card) 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 18px var(--cyan-glow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    #coach-ai-launcher:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), 0 0 24px rgba(56, 189, 248, 0.45);
+    }
+
+    #coach-ai-drawer {
+      position: fixed;
+      bottom: 80px;
+      right: 22px;
+      width: 390px;
+      max-width: calc(100vw - 32px);
+      height: 520px;
+      max-height: calc(100vh - 110px);
+      z-index: 85;
+      display: none;
+      flex-direction: column;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-cyan);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.72);
+      font-family: var(--font-sans);
+      color: var(--text-main);
+    }
+
+    #coach-ai-drawer.open {
+      display: flex;
+    }
+
+    .coach-ai-header {
+      padding: 13px 16px;
+      background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-deep) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .coach-ai-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .coach-ai-subtitle {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 2px 0 0 0;
+    }
+
+    .coach-ai-header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .coach-ai-icon-btn {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .coach-ai-icon-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    #coach-ai-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-deep);
+    }
+
+    .coach-msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 13px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .coach-msg.assistant {
+      align-self: flex-start;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .coach-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .coach-quick-prompts {
+      padding: 8px 12px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .coach-chip {
+      white-space: nowrap;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .coach-chip:hover {
+      background: rgba(56, 189, 248, 0.25);
+      color: #fff;
+    }
+
+    .coach-ai-input-row {
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      gap: 8px;
+    }
+
+    #coach-ai-input {
+      flex: 1;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 9px 12px;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    #coach-ai-input:focus {
+      border-color: var(--cyan);
+    }
+
+    #coach-ai-send {
+      background: linear-gradient(135deg, var(--cyan), #0284c7);
+      color: #04101f;
+      border: none;
+      border-radius: 9px;
+      padding: 0 15px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    #coach-ai-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -1010,6 +1214,44 @@
     </div>
   </aside>
 
+  <!-- COACH PRICHARD AI TUTOR DRAWER -->
+  <button id="coach-ai-launcher" type="button" aria-label="Open Coach Prichard AI Tutor">
+    <span>🤖</span>
+    <span>Ask Coach AI</span>
+  </button>
+
+  <div id="coach-ai-drawer" role="dialog" aria-label="Coach Prichard Algebra 1 AI Tutor">
+    <div class="coach-ai-header">
+      <div>
+        <p class="coach-ai-title">Coach Prichard's AI Tutor</p>
+        <p class="coach-ai-subtitle" id="coach-ai-lesson-badge">Algebra 1 Playbook • Step-by-Step Help</p>
+      </div>
+      <div class="coach-ai-header-actions">
+        <button type="button" class="coach-ai-icon-btn" id="coach-ai-clear" title="Clear chat">Reset</button>
+        <button type="button" class="coach-ai-icon-btn" id="coach-ai-close" title="Close">✕</button>
+      </div>
+    </div>
+
+    <div id="coach-ai-messages"></div>
+
+    <div class="coach-quick-prompts">
+      <button type="button" class="coach-chip" data-prompt="Help me solve a problem step by step.">Help with a problem</button>
+      <button type="button" class="coach-chip" data-prompt="Explain the key rule for this lesson.">Key rule for this lesson</button>
+      <button type="button" class="coach-chip" data-prompt="Quiz me with a TNReady practice problem!">TNReady practice problem</button>
+    </div>
+
+    <form class="coach-ai-input-row" id="coach-ai-form">
+      <input
+        type="text"
+        id="coach-ai-input"
+        placeholder="Type your equation or question..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" id="coach-ai-send">Send</button>
+    </form>
+  </div>
+
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="curriculum.js"></script>
 
@@ -1027,6 +1269,10 @@
       const backdrop = document.getElementById("desmosBackdrop");
       const btn = document.getElementById("desmosToggleBtn");
       const willOpen = typeof forceState === "boolean" ? forceState : !drawer.classList.contains("open");
+
+      if (willOpen) {
+        document.getElementById("coach-ai-drawer")?.classList.remove("open");
+      }
 
       drawer.classList.toggle("open", willOpen);
       backdrop.classList.toggle("open", willOpen);
@@ -1054,7 +1300,10 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") toggleDesmosDrawer(false);
+      if (e.key === "Escape") {
+        toggleDesmosDrawer(false);
+        document.getElementById("coach-ai-drawer")?.classList.remove("open");
+      }
     });
 
     function onYouTubeIframeAPIReady() {
@@ -1201,6 +1450,11 @@
       document.getElementById("centerPanelHeader").textContent = isReview
         ? "Unit Exam Review & Study Guide"
         : "Game Film & Guided Notes";
+
+      const badgeEl = document.getElementById("coach-ai-lesson-badge");
+      if (badgeEl) {
+        badgeEl.textContent = `${unit.shortTitle}: ${item.title}`;
+      }
 
       const notesBtn = document.getElementById("notesPdfBtn");
       const keyBtn = document.getElementById("keyPdfBtn");
@@ -1368,6 +1622,138 @@
     nextGymTarget();
     renderArcade();
     renderAdminTable();
+
+    /* ================= COACH PRICHARD AI TUTOR LOGIC ================= */
+    (function () {
+      const TUTOR_ENDPOINT = "https://duktocvytrerlbvbzbtv.supabase.co/functions/v1/algebra-tutor";
+      const SUPABASE_ANON_KEY = "sb_publishable_hrqs8TL16FZkYUHZaJebrA_8qsOZcNO";
+
+      const launcher = document.getElementById("coach-ai-launcher");
+      const drawer = document.getElementById("coach-ai-drawer");
+      const closeBtn = document.getElementById("coach-ai-close");
+      const clearBtn = document.getElementById("coach-ai-clear");
+      const messagesEl = document.getElementById("coach-ai-messages");
+      const form = document.getElementById("coach-ai-form");
+      const input = document.getElementById("coach-ai-input");
+      const sendBtn = document.getElementById("coach-ai-send");
+      const badgeEl = document.getElementById("coach-ai-lesson-badge");
+
+      let chatHistory = [
+        {
+          role: "assistant",
+          text: "Hey! I'm Coach Prichard's Algebra 1 Tutor. Paste a problem you're stuck on—or tell me what you've tried so far—and we'll work through it one step at a time!"
+        }
+      ];
+
+      function detectCurrentLesson() {
+        const unit = CURRICULUM_DATA?.[currentUnitIndex];
+        const lessonTitle = document.getElementById("selectedLessonTitle")?.textContent?.trim() || "General Algebra 1";
+        return unit ? `${unit.fullTitle} — ${lessonTitle}` : lessonTitle;
+      }
+
+      function renderMessages() {
+        messagesEl.innerHTML = "";
+        chatHistory.forEach((msg) => {
+          const div = document.createElement("div");
+          div.className = `coach-msg ${msg.role}`;
+          div.textContent = msg.text;
+          messagesEl.appendChild(div);
+        });
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      async function sendMessage(userText) {
+        const trimmed = userText.trim();
+        if (!trimmed) return;
+
+        const lessonContext = detectCurrentLesson();
+        const shortLabel = document.getElementById("selectedLessonTitle")?.textContent?.trim() || "Algebra 1";
+        badgeEl.textContent = `Context: ${shortLabel}`;
+
+        chatHistory.push({ role: "user", text: trimmed });
+        renderMessages();
+
+        input.value = "";
+        input.disabled = true;
+        sendBtn.disabled = true;
+
+        const typingDiv = document.createElement("div");
+        typingDiv.className = "coach-msg assistant";
+        typingDiv.textContent = "Thinking...";
+        messagesEl.appendChild(typingDiv);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+
+        try {
+          const response = await fetch(TUTOR_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+              "apikey": SUPABASE_ANON_KEY
+            },
+            body: JSON.stringify({
+              messages: chatHistory.slice(-10),
+              lessonContext
+            })
+          });
+
+          const data = await response.json();
+          chatHistory.push({
+            role: "assistant",
+            text: data.reply || "Coach's tutor hit a snag—try sending that again!"
+          });
+        } catch (err) {
+          chatHistory.push({
+            role: "assistant",
+            text: "Couldn't reach the tutor right now. Check your connection and try again!"
+          });
+        } finally {
+          input.disabled = false;
+          sendBtn.disabled = false;
+          renderMessages();
+          input.focus();
+        }
+      }
+
+      launcher.addEventListener("click", () => {
+        const willOpen = !drawer.classList.contains("open");
+        if (willOpen) {
+          toggleDesmosDrawer(false);
+        }
+        drawer.classList.toggle("open", willOpen);
+        if (willOpen) {
+          const shortLabel = document.getElementById("selectedLessonTitle")?.textContent?.trim() || "Algebra 1";
+          badgeEl.textContent = `Context: ${shortLabel}`;
+          renderMessages();
+          input.focus();
+        }
+      });
+
+      closeBtn.addEventListener("click", () => drawer.classList.remove("open"));
+
+      clearBtn.addEventListener("click", () => {
+        chatHistory = [
+          {
+            role: "assistant",
+            text: "Fresh start! What Algebra 1 problem or topic are we tackling next?"
+          }
+        ];
+        renderMessages();
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        sendMessage(input.value);
+      });
+
+      document.querySelectorAll(".coach-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          sendMessage(chip.getAttribute("data-prompt"));
+        });
+      });
+
+      renderMessages();
+    })();
   </script>
 </body>
 </html>
