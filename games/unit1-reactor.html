@@ -207,9 +207,9 @@
       display: block;
     }
 
-    /* BALANCE BEAM & DUAL CHAMBERS */
+    /* BALANCE BEAM & CHAMBERS */
     .beam-stage {
-      padding: 1rem 0.5rem 1.25rem;
+      padding: 0.85rem 0.5rem 1.15rem;
       transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
@@ -227,21 +227,25 @@
 
     .chambers-row {
       display: grid;
-      grid-template-columns: 1fr 76px 1fr;
+      grid-template-columns: 1fr 64px 1fr;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
 
-    @media (max-width: 680px) {
-      .chambers-row { grid-template-columns: 1fr; }
+    .chambers-row.compound-mode {
+      grid-template-columns: 1fr 52px 1.25fr 52px 1fr;
+    }
+
+    @media (max-width: 760px) {
+      .chambers-row, .chambers-row.compound-mode { grid-template-columns: 1fr; }
     }
 
     .chamber-pod {
       background: rgba(9, 17, 32, 0.9);
       border: 1.5px solid var(--border-subtle);
       border-radius: 12px;
-      padding: 1rem;
-      min-height: 138px;
+      padding: 0.9rem;
+      min-height: 132px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -250,29 +254,29 @@
     }
 
     .chamber-label {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       color: var(--text-muted);
       text-transform: uppercase;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.45rem;
     }
 
     .blocks-tray {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.4rem;
       align-items: center;
       justify-content: center;
-      min-height: 54px;
+      min-height: 50px;
     }
 
     .term-block {
-      padding: 0.42rem 0.75rem;
+      padding: 0.38rem 0.68rem;
       border-radius: 8px;
       font-family: var(--font-mono);
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       animation: popIn 0.25s ease;
     }
 
@@ -304,9 +308,9 @@
     .equation-text {
       text-align: center;
       font-family: var(--font-mono);
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 800;
-      margin-top: 0.65rem;
+      margin-top: 0.6rem;
       color: #fff;
     }
 
@@ -318,18 +322,18 @@
     }
 
     .rel-badge {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
       background: linear-gradient(135deg, #1e293b, #0f172a);
       border: 2px solid var(--cyan);
       display: grid;
       place-items: center;
       font-family: var(--font-mono);
-      font-size: 1.65rem;
+      font-size: 1.45rem;
       font-weight: 900;
       color: #fff;
-      box-shadow: 0 0 20px var(--cyan-glow);
+      box-shadow: 0 0 18px var(--cyan-glow);
     }
 
     .laser-slice {
@@ -343,6 +347,60 @@
     @keyframes sliceSweep {
       from { transform: translateX(-100%); }
       to { transform: translateX(100%); }
+    }
+
+    /* LITERAL EQUATIONS TARGET BANNER */
+    .literal-target-bar {
+      display: none;
+      background: rgba(232, 121, 249, 0.14);
+      border: 1.5px solid var(--magenta);
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      margin-bottom: 0.85rem;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #f5d0fe;
+    }
+
+    .literal-target-bar.visible { display: block; }
+
+    .literal-console {
+      display: none;
+      background: rgba(8, 15, 29, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .literal-console.visible { display: block; }
+
+    .literal-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 0.7rem;
+    }
+
+    .lit-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--cyan);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 0.6rem 1.05rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .lit-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+      color: #fff;
+      transform: translateY(-1px);
     }
 
     /* OPERATION CONSOLE */
@@ -386,7 +444,7 @@
     }
 
     .val-input {
-      width: 90px;
+      width: 96px;
       background: #060d1a;
       border: 1.5px solid var(--cyan);
       color: #fff;
@@ -396,6 +454,11 @@
       padding: 0.52rem 0.65rem;
       border-radius: 8px;
       text-align: center;
+    }
+
+    .val-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.65;
     }
 
     .polarity-toggle {
@@ -432,6 +495,17 @@
       background: rgba(232, 121, 249, 0.18);
       border: 1.5px solid var(--magenta);
       color: var(--magenta);
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-combine {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1.5px solid var(--cyan);
+      color: var(--cyan);
       padding: 0.55rem 0.9rem;
       border-radius: 8px;
       font-weight: 800;
@@ -564,7 +638,7 @@
       <a href="../index.html" class="btn-back">← Playbook</a>
       <div class="game-title">
         <h1>Equilibrium: Reactor Core</h1>
-        <span>Unit 1 // Equations & Inequalities Simulation</span>
+        <span>Unit 1 // Equations, Inequalities & Formulas Simulation</span>
       </div>
     </div>
 
@@ -586,15 +660,20 @@
         </div>
         <div class="drone-speech">
           <strong>UNIT-X REACTOR AI</strong>
-          <span id="droneText">Isolate x by applying inverse operations equally to both reactor chambers.</span>
+          <span id="droneText">Analyze the chambers and select an inverse operation to isolate the variable.</span>
         </div>
       </div>
 
-      <!-- DUAL-CHAMBER BALANCE STAGE -->
+      <!-- LITERAL EQUATION TARGET BANNER -->
+      <div class="literal-target-bar" id="literalTargetBar">
+        🎯 MISSION OBJECTIVE: Solve for <span id="literalTargetVar" style="color: var(--cyan); font-family: var(--font-mono); font-size: 1.05rem;">w</span>
+      </div>
+
+      <!-- DUAL / TRIPLE-CHAMBER BALANCE STAGE -->
       <div class="beam-stage" id="beamStage">
-        <div class="chambers-row">
+        <div class="chambers-row" id="chambersRow">
           <div class="chamber-pod" id="podLeft">
-            <div class="chamber-label">Chamber A (Left Side)</div>
+            <div class="chamber-label" id="labelLeft">Chamber A (Left)</div>
             <div class="blocks-tray" id="blocksLeft"></div>
             <div class="equation-text" id="textLeft">3x − 7</div>
           </div>
@@ -603,26 +682,37 @@
             <div class="rel-badge" id="relSymbol">=</div>
           </div>
 
+          <div class="chamber-pod" id="podCenter" style="display:none;">
+            <div class="chamber-label">Core Chamber (Center)</div>
+            <div class="blocks-tray" id="blocksCenter"></div>
+            <div class="equation-text" id="textCenter">2x + 3</div>
+          </div>
+
+          <div class="fulcrum-box" id="fulcrumRightBox" style="display:none;">
+            <div class="rel-badge" id="relSymbolRight">≤</div>
+          </div>
+
           <div class="chamber-pod" id="podRight">
-            <div class="chamber-label">Chamber B (Right Side)</div>
+            <div class="chamber-label" id="labelRight">Chamber B (Right)</div>
             <div class="blocks-tray" id="blocksRight"></div>
             <div class="equation-text" id="textRight">14</div>
           </div>
         </div>
       </div>
 
-      <!-- OPERATION CONSOLE -->
+      <!-- STANDARD & COMPOUND OPERATION CONSOLE -->
       <div class="console-box" id="opConsole">
         <div class="console-row" style="margin-bottom: 0.7rem;">
-          <button class="op-btn active" data-op="add" onclick="selectOp('add', this)">+ Add</button>
+          <button class="op-btn" data-op="add" onclick="selectOp('add', this)">+ Add</button>
           <button class="op-btn" data-op="sub" onclick="selectOp('sub', this)">− Subtract</button>
           <button class="op-btn" data-op="mul" onclick="selectOp('mul', this)">× Multiply</button>
           <button class="op-btn" data-op="div" onclick="selectOp('div', this)">÷ Divide</button>
-          <button class="btn-dist" id="distBtn" onclick="applyDistribute()">⚡ Distribute a(x + b)</button>
+          <button class="btn-dist" id="distBtn" onclick="applyDistribute()">⚡ Distribute</button>
+          <button class="btn-combine" id="combineBtn" onclick="applyCombine()">🧬 Combine Like Terms</button>
         </div>
 
         <div class="console-row">
-          <input type="number" id="valInput" class="val-input" value="7" step="1" />
+          <input type="number" id="valInput" class="val-input" placeholder="?" step="1" />
 
           <button class="type-btn active" id="typeConstBtn" onclick="selectTermType('const')">Constant (#)</button>
           <button class="type-btn" id="typeVarBtn" onclick="selectTermType('var')">Variable (x)</button>
@@ -632,9 +722,17 @@
             Invert Polarity (Flip Sign)
           </label>
 
-          <button class="btn-execute" onclick="executeOperation()">EXECUTE BOTH SIDES</button>
-          <button class="btn-hint" onclick="showSmartHint()">💡 Hint</button>
+          <button class="btn-execute" id="execBtn" onclick="executeOperation()">EXECUTE ALL CHAMBERS</button>
+          <button class="btn-hint" onclick="showSmartHint()">💡 Coach Question (-1⭐)</button>
         </div>
+      </div>
+
+      <!-- LITERAL EQUATION SYMBOL CONSOLE -->
+      <div class="literal-console" id="literalConsole">
+        <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+          Select the algebraic inverse operation to apply to both sides:
+        </div>
+        <div class="literal-tiles" id="literalTiles"></div>
       </div>
 
       <!-- INEQUALITY NUMBER LINE LOCK -->
@@ -644,15 +742,32 @@
           Set the boundary value, circle type, and ray direction to stabilize the field.
         </p>
 
-        <div class="nl-controls">
+        <!-- Single Inequality Controls -->
+        <div class="nl-controls" id="nlSingleControls">
           <label style="font-size: 0.8rem; font-weight: 700;">
             Boundary:
-            <input type="number" id="nlBoundary" class="val-input" style="width: 72px; padding: 0.35rem;" value="0" oninput="drawNumberLine()" />
+            <input type="number" id="nlBoundary" class="val-input" style="width: 72px; padding: 0.35rem;" placeholder="?" oninput="drawNumberLine()" />
           </label>
           <button class="op-btn active" id="circleOpenBtn" onclick="setCircleType('open')">Open Circle (○)</button>
           <button class="op-btn" id="circleClosedBtn" onclick="setCircleType('closed')">Closed Circle (●)</button>
           <button class="op-btn active" id="dirLeftBtn" onclick="setRayDir('left')">Shade Left (←)</button>
           <button class="op-btn" id="dirRightBtn" onclick="setRayDir('right')">Shade Right (→)</button>
+        </div>
+
+        <!-- Compound Inequality Controls -->
+        <div class="nl-controls" id="nlCompoundControls" style="display:none;">
+          <label style="font-size: 0.78rem; font-weight: 700;">
+            Left:
+            <input type="number" id="nlLeftVal" class="val-input" style="width: 64px; padding: 0.35rem;" placeholder="?" oninput="drawNumberLine()" />
+          </label>
+          <button class="op-btn active" id="leftCircleOpenBtn" onclick="setCompoundCircle('left', 'open')">Left ○</button>
+          <button class="op-btn" id="leftCircleClosedBtn" onclick="setCompoundCircle('left', 'closed')">Left ●</button>
+          <label style="font-size: 0.78rem; font-weight: 700;">
+            Right:
+            <input type="number" id="nlRightVal" class="val-input" style="width: 64px; padding: 0.35rem;" placeholder="?" oninput="drawNumberLine()" />
+          </label>
+          <button class="op-btn active" id="rightCircleOpenBtn" onclick="setCompoundCircle('right', 'open')">Right ○</button>
+          <button class="op-btn" id="rightCircleClosedBtn" onclick="setCompoundCircle('right', 'closed')">Right ●</button>
         </div>
 
         <div class="nl-svg-wrap">
@@ -680,7 +795,7 @@
       </div>
       <div class="step-list" id="stepList"></div>
 
-      <div class="special-cases-bar">
+      <div class="special-cases-bar" id="specialCasesBar">
         <button class="btn-special" onclick="claimSpecial('none')">No Solution (∅)</button>
         <button class="btn-special" onclick="claimSpecial('infinite')">Infinite Solutions (∞)</button>
       </div>
@@ -689,7 +804,7 @@
 
   <script>
     /* =========================================================================
-       1. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL MP3s)
+       1. WEB AUDIO SYNTHESIZER
        ========================================================================= */
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
@@ -717,7 +832,7 @@
        ========================================================================= */
     const canvas = document.getElementById("reactor-canvas");
     const ctx = canvas.getContext("2d");
-    let reactorMood = "cyan"; // cyan | amber | emerald | crimson
+    let reactorMood = "cyan";
     let angle = 0;
 
     function resizeCanvas() {
@@ -765,32 +880,158 @@
     renderReactorBg();
 
     /* =========================================================================
-       3. CURRICULUM LEVELS (10 CHAMBERS + ENDLESS GENERATOR)
+       3. UNIT 1 CURRICULUM LEVELS (12 CHAMBERS + ENDLESS GENERATOR)
        ========================================================================= */
     const LEVELS = [
-      { name: "Chamber 1: Two-Step Basics", par: 2, rel: "=", left: { x: 3, c: -7, group: null }, right: { x: 0, c: 14, group: null } },
-      { name: "Chamber 2: Negative Coefficient", par: 2, rel: "=", left: { x: -4, c: 9, group: null }, right: { x: 0, c: 25, group: null } },
-      { name: "Chamber 3: Constant on Left", par: 2, rel: "=", left: { x: 5, c: 12, group: null }, right: { x: 0, c: -8, group: null } },
-      { name: "Chamber 4: Variables Both Sides", par: 3, rel: "=", left: { x: 5, c: -4, group: null }, right: { x: 2, c: 11, group: null } },
-      { name: "Chamber 5: Negative Variables", par: 3, rel: "=", left: { x: 3, c: 10, group: null }, right: { x: 7, c: -6, group: null } },
-      { name: "Chamber 6: Distributive Property", par: 3, rel: "=", left: { x: 0, c: 0, group: { mult: 2, x: 1, c: 4 } }, right: { x: 0, c: 18, group: null } },
-      { name: "Chamber 7: Distribute + Both Sides", par: 4, rel: "=", left: { x: 0, c: 0, group: { mult: 3, x: 1, c: -2 } }, right: { x: 1, c: 8, group: null } },
-      { name: "Chamber 8: Two-Step Inequality", par: 2, rel: "<", left: { x: 2, c: 5, group: null }, right: { x: 0, c: 13, group: null } },
-      { name: "Chamber 9: Polarity Flip Inequality", par: 2, rel: "≥", left: { x: -3, c: 4, group: null }, right: { x: 0, c: 19, group: null } },
-      { name: "Chamber 10: Special Case Challenge", par: 2, rel: "=", left: { x: 0, c: 0, group: { mult: 2, x: 1, c: 3 } }, right: { x: 2, c: 9, group: null } },
-      { name: "∞ Endless Procedural Core", par: 3, endless: true }
+      {
+        name: "Chamber 1: Two-Step Stabilization",
+        mode: "standard",
+        par: 2,
+        rel: "=",
+        left: { x: 3, c: -7, group: null },
+        right: { x: 0, c: 14, group: null }
+      },
+      {
+        name: "Chamber 2: Negative Coefficient",
+        mode: "standard",
+        par: 2,
+        rel: "=",
+        left: { x: -4, c: 9, group: null },
+        right: { x: 0, c: 25, group: null }
+      },
+      {
+        name: "Chamber 3: Combine Like Terms",
+        mode: "standard",
+        par: 3,
+        rel: "=",
+        left: { x: 4, c: 5, extraX: -2, extraC: 0, group: null },
+        right: { x: 0, c: 17, group: null }
+      },
+      {
+        name: "Chamber 4: Variables Both Sides",
+        mode: "standard",
+        par: 3,
+        rel: "=",
+        left: { x: 5, c: -4, group: null },
+        right: { x: 2, c: 11, group: null }
+      },
+      {
+        name: "Chamber 5: Distribute & Combine",
+        mode: "standard",
+        par: 4,
+        rel: "=",
+        left: { x: 0, c: 0, extraX: 2, extraC: 0, group: { mult: 3, x: 1, c: -2 } },
+        right: { x: 0, c: 19, group: null }
+      },
+      {
+        name: "Chamber 6: Distribute Both Sides",
+        mode: "standard",
+        par: 4,
+        rel: "=",
+        left: { x: 0, c: 0, group: { mult: 4, x: 1, c: -3 } },
+        right: { x: 2, c: 6, group: null }
+      },
+      {
+        name: "Chamber 7: Special Case Diagnostics A",
+        mode: "standard",
+        par: 2,
+        randomSpecial: true
+      },
+      {
+        name: "Chamber 8: Two-Step Inequality",
+        mode: "standard",
+        par: 2,
+        rel: "<",
+        left: { x: 2, c: 5, group: null },
+        right: { x: 0, c: 13, group: null }
+      },
+      {
+        name: "Chamber 9: Polarity Flip Inequality",
+        mode: "standard",
+        par: 2,
+        rel: "≥",
+        left: { x: -3, c: 4, group: null },
+        right: { x: 0, c: 19, group: null }
+      },
+      {
+        name: "Chamber 10: Compound Inequality (AND)",
+        mode: "compound",
+        par: 2,
+        relLeft: "<",
+        relRight: "≤",
+        left: { c: -5 },
+        center: { x: 2, c: 3 },
+        right: { c: 11 }
+      },
+      {
+        name: "Chamber 11: Literal Formula — Slope-Intercept",
+        mode: "literal",
+        par: 2,
+        targetVar: "x",
+        steps: [
+          {
+            left: "y",
+            right: "mx + b",
+            options: ["− b", "+ b", "÷ m", "× m"],
+            correct: "− b",
+            logTag: "− b BOTH SIDES"
+          },
+          {
+            left: "y − b",
+            right: "mx",
+            options: ["÷ m", "× m", "− x", "÷ x"],
+            correct: "÷ m",
+            logTag: "÷ m BOTH SIDES"
+          }
+        ],
+        finalEq: "x = (y − b) / m"
+      },
+      {
+        name: "Chamber 12: Literal Formula — Perimeter",
+        mode: "literal",
+        par: 2,
+        targetVar: "w",
+        steps: [
+          {
+            left: "P",
+            right: "2l + 2w",
+            options: ["− 2l", "+ 2l", "÷ 2", "− 2w"],
+            correct: "− 2l",
+            logTag: "− 2l BOTH SIDES"
+          },
+          {
+            left: "P − 2l",
+            right: "2w",
+            options: ["÷ 2", "× 2", "− 2", "÷ w"],
+            correct: "÷ 2",
+            logTag: "÷ 2 BOTH SIDES"
+          }
+        ],
+        finalEq: "w = (P − 2l) / 2"
+      },
+      {
+        name: "∞ Endless Procedural Core",
+        mode: "standard",
+        par: 3,
+        endless: true
+      }
     ];
 
     let currentIdx = 0;
     let state = null;
-    let selectedOp = "add";
+    let selectedOp = null; // Starts unselected so nothing is given away
     let termType = "const";
     let moves = 0;
+    let hintUsedThisChamber = false;
     let totalStars = parseInt(localStorage.getItem("cp_reactor_stars") || "0", 10);
+
+    // Number line state
     let nlCircle = "open";
     let nlDir = "left";
+    let nlLeftCircle = "open";
+    let nlRightCircle = "open";
 
-    // Active engagement timer synced with main Playbook site
+    // Active engagement timer synced with main Playbook HUD
     let lastActivity = Date.now();
     let activeSeconds = 0;
     ["click", "keydown"].forEach(ev => window.addEventListener(ev, () => { lastActivity = Date.now(); }));
@@ -817,36 +1058,130 @@
       document.getElementById("totalStars").textContent = `${totalStars} ⭐`;
     }
 
+    function buildRandomSpecialChamber(name) {
+      const isInfinite = Math.random() < 0.5;
+      const mult = Math.floor(Math.random() * 3) + 2;
+      const innerC = (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? 1 : -1);
+      const rightC = isInfinite ? mult * innerC : mult * innerC + (Math.floor(Math.random() * 5) + 2);
+      return {
+        name,
+        mode: "standard",
+        par: 2,
+        rel: "=",
+        left: { x: 0, c: 0, group: { mult, x: 1, c: innerC } },
+        right: { x: 0, c: rightC, group: null }
+      };
+    }
+
     function generateEndlessLevel() {
+      const roll = Math.random();
+      if (roll < 0.18) {
+        return buildRandomSpecialChamber("∞ Endless Procedural Core");
+      }
+      if (roll < 0.36) {
+        const xAns = Math.floor(Math.random() * 7) - 3;
+        const a = Math.floor(Math.random() * 3) + 2;
+        const b = Math.floor(Math.random() * 9) - 4;
+        const span = Math.floor(Math.random() * 4) + 2;
+        const leftVal = a * (xAns - span) + b;
+        const rightVal = a * (xAns + span) + b;
+        return {
+          name: "∞ Endless Procedural Core",
+          mode: "compound",
+          par: 2,
+          relLeft: Math.random() < 0.5 ? "<" : "≤",
+          relRight: Math.random() < 0.5 ? "<" : "≤",
+          left: { c: leftVal },
+          center: { x: a, c: b },
+          right: { c: rightVal }
+        };
+      }
       const xAns = Math.floor(Math.random() * 11) - 5;
       const a = (Math.floor(Math.random() * 5) + 2) * (Math.random() < 0.35 ? -1 : 1);
       const b = Math.floor(Math.random() * 15) - 7;
       const c = a * xAns + b;
       const rels = ["=", "=", "<", ">", "≤", "≥"];
       const rel = rels[Math.floor(Math.random() * rels.length)];
-      return { name: "∞ Endless Procedural Core", par: 2, rel, left: { x: a, c: b, group: null }, right: { x: 0, c, group: null } };
+      return {
+        name: "∞ Endless Procedural Core",
+        mode: "standard",
+        par: 2,
+        rel,
+        left: { x: a, c: b, group: null },
+        right: { x: 0, c, group: null }
+      };
+    }
+
+    function resetConsoleSelection() {
+      selectedOp = null;
+      document.querySelectorAll(".op-btn[data-op]").forEach(b => b.classList.remove("active"));
+      const valInput = document.getElementById("valInput");
+      valInput.value = "";
+      selectTermType("const");
+      document.getElementById("flipCheck").checked = false;
+      updatePolarityVisibility();
     }
 
     function loadLevel(idx) {
       currentIdx = idx;
       document.getElementById("chamberSelect").value = idx;
-      const template = LEVELS[idx].endless ? generateEndlessLevel() : LEVELS[idx];
-      state = JSON.parse(JSON.stringify(template));
+      const raw = LEVELS[idx];
+      let template;
+      if (raw.endless) template = generateEndlessLevel();
+      else if (raw.randomSpecial) template = buildRandomSpecialChamber(raw.name);
+      else template = JSON.parse(JSON.stringify(raw));
+
+      state = template;
+      state.literalStepIdx = 0;
       moves = 0;
+      hintUsedThisChamber = false;
       reactorMood = "cyan";
 
       document.getElementById("parCount").textContent = state.par;
       document.getElementById("moveCount").textContent = "0";
       document.getElementById("victoryBanner").classList.remove("visible");
       document.getElementById("numberLineLock").classList.remove("visible");
-      document.getElementById("opConsole").style.display = "block";
-      document.getElementById("flipCheck").checked = false;
+      resetConsoleSelection();
 
       const stepList = document.getElementById("stepList");
       stepList.innerHTML = "";
-      addStepLog("INITIAL STATE", formatFullEquation());
 
-      setDrone("cyan", "Apply inverse operations to both sides to isolate x.");
+      const row = document.getElementById("chambersRow");
+      const podCenter = document.getElementById("podCenter");
+      const fulcrumRight = document.getElementById("fulcrumRightBox");
+      const litBar = document.getElementById("literalTargetBar");
+      const litConsole = document.getElementById("literalConsole");
+      const opConsole = document.getElementById("opConsole");
+      const specialBar = document.getElementById("specialCasesBar");
+
+      row.classList.toggle("compound-mode", state.mode === "compound");
+      podCenter.style.display = state.mode === "compound" ? "flex" : "none";
+      fulcrumRight.style.display = state.mode === "compound" ? "flex" : "none";
+      litBar.classList.toggle("visible", state.mode === "literal");
+      litConsole.classList.toggle("visible", state.mode === "literal");
+      opConsole.style.display = state.mode === "literal" ? "none" : "block";
+      specialBar.style.display = state.mode === "standard" ? "flex" : "none";
+
+      if (state.mode === "literal") {
+        document.getElementById("literalTargetVar").textContent = state.targetVar;
+        document.getElementById("labelLeft").textContent = "Formula Left";
+        document.getElementById("labelRight").textContent = "Formula Right";
+        addStepLog("INITIAL FORMULA", `${state.steps[0].left} = ${state.steps[0].right}`);
+        setDrone("cyan", `Rearrange the formula to isolate ${state.targetVar} on one side.`);
+      } else if (state.mode === "compound") {
+        document.getElementById("labelLeft").textContent = "Lower Bound";
+        document.getElementById("labelRight").textContent = "Upper Bound";
+        document.getElementById("execBtn").textContent = "EXECUTE ALL 3 CHAMBERS";
+        addStepLog("INITIAL COMPOUND", formatFullEquation());
+        setDrone("cyan", "Isolate x in the center chamber by applying operations across all three chambers.");
+      } else {
+        document.getElementById("labelLeft").textContent = "Chamber A (Left)";
+        document.getElementById("labelRight").textContent = "Chamber B (Right)";
+        document.getElementById("execBtn").textContent = "EXECUTE BOTH SIDES";
+        addStepLog("INITIAL STATE", formatFullEquation());
+        setDrone("cyan", "Inspect the chambers and choose your first algebraic move.");
+      }
+
       renderState();
     }
 
@@ -855,6 +1190,10 @@
       const av = document.getElementById("droneAvatar");
       av.className = "drone-avatar" + (mood === "crimson" ? " alert" : mood === "emerald" ? " win" : "");
       document.getElementById("droneText").textContent = msg;
+    }
+
+    function hasUncombinedTerms(side) {
+      return !!(side && (side.extraX || side.extraC));
     }
 
     function formatSide(side) {
@@ -869,14 +1208,24 @@
         else if (side.x === -1) parts.push("-x");
         else parts.push(`${side.x}x`);
       }
-      if (side.c !== 0 || parts.length === 0) {
+      if (side.c !== 0 || (parts.length === 0 && !side.extraX && !side.extraC)) {
         if (parts.length === 0) parts.push(`${side.c}`);
         else parts.push(side.c > 0 ? `+ ${side.c}` : `− ${Math.abs(side.c)}`);
+      }
+      if (side.extraX) {
+        const absX = Math.abs(side.extraX) === 1 ? "x" : `${Math.abs(side.extraX)}x`;
+        parts.push(side.extraX > 0 ? `+ ${absX}` : `− ${absX}`);
+      }
+      if (side.extraC) {
+        parts.push(side.extraC > 0 ? `+ ${side.extraC}` : `− ${Math.abs(side.extraC)}`);
       }
       return parts.join(" ");
     }
 
     function formatFullEquation() {
+      if (state.mode === "compound") {
+        return `${formatSide(state.left)}  ${state.relLeft}  ${formatSide(state.center)}  ${state.relRight}  ${formatSide(state.right)}`;
+      }
       return `${formatSide(state.left)}  ${state.rel}  ${formatSide(state.right)}`;
     }
 
@@ -896,22 +1245,102 @@
         b.textContent = side.x === 1 ? "x" : side.x === -1 ? "-x" : `${side.x}x`;
         box.appendChild(b);
       }
-      if (side.c !== 0 || (!side.group && side.x === 0)) {
+      if (side.c !== 0 || (!side.group && side.x === 0 && !side.extraX && !side.extraC)) {
         const b = document.createElement("div");
         b.className = "term-block block-const";
         b.textContent = side.c > 0 && (side.x !== 0 || side.group) ? `+${side.c}` : `${side.c}`;
         box.appendChild(b);
       }
+      if (side.extraX) {
+        const b = document.createElement("div");
+        b.className = "term-block block-var";
+        const lbl = Math.abs(side.extraX) === 1 ? "x" : `${Math.abs(side.extraX)}x`;
+        b.textContent = side.extraX > 0 ? `+${lbl}` : `−${lbl}`;
+        box.appendChild(b);
+      }
+      if (side.extraC) {
+        const b = document.createElement("div");
+        b.className = "term-block block-const";
+        b.textContent = side.extraC > 0 ? `+${side.extraC}` : `−${Math.abs(side.extraC)}`;
+        box.appendChild(b);
+      }
+    }
+
+    function renderLiteralState() {
+      const step = state.steps[state.literalStepIdx];
+      const leftBox = document.getElementById("blocksLeft");
+      const rightBox = document.getElementById("blocksRight");
+      leftBox.innerHTML = `<div class="term-block block-var">${step ? step.left : state.finalEq.split("=")[0].trim()}</div>`;
+      rightBox.innerHTML = `<div class="term-block block-const">${step ? step.right : state.finalEq.split("=")[1].trim()}</div>`;
+      document.getElementById("textLeft").textContent = step ? step.left : state.finalEq.split("=")[0].trim();
+      document.getElementById("textRight").textContent = step ? step.right : state.finalEq.split("=")[1].trim();
+      document.getElementById("relSymbol").textContent = "=";
+      document.getElementById("moveCount").textContent = moves;
+
+      const tiles = document.getElementById("literalTiles");
+      tiles.innerHTML = "";
+      if (step) {
+        step.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "lit-btn";
+          btn.textContent = opt;
+          btn.onclick = () => handleLiteralMove(opt);
+          tiles.appendChild(btn);
+        });
+      }
+    }
+
+    function handleLiteralMove(choice) {
+      const step = state.steps[state.literalStepIdx];
+      if (!step) return;
+      if (choice === step.correct) {
+        moves++;
+        sfxLaser();
+        triggerLaserSlice();
+        state.literalStepIdx++;
+        const nextStep = state.steps[state.literalStepIdx];
+        const eqStr = nextStep ? `${nextStep.left} = ${nextStep.right}` : state.finalEq;
+        addStepLog(step.logTag, eqStr);
+        if (!nextStep) {
+          renderLiteralState();
+          completeLevel(state.finalEq);
+        } else {
+          setDrone("cyan", `Clean step! Now finish isolating ${state.targetVar}.`);
+          renderLiteralState();
+        }
+      } else {
+        moves++;
+        document.getElementById("moveCount").textContent = moves;
+        sfxError();
+        triggerBeamShake();
+        setDrone("crimson", `Applying "${choice}" won't undo the operation attached to ${state.targetVar}. Look at what's farthest from ${state.targetVar}!`);
+      }
     }
 
     function renderState() {
+      if (state.mode === "literal") {
+        renderLiteralState();
+        return;
+      }
       renderBlocks(state.left, "blocksLeft");
       renderBlocks(state.right, "blocksRight");
       document.getElementById("textLeft").textContent = formatSide(state.left);
       document.getElementById("textRight").textContent = formatSide(state.right);
-      document.getElementById("relSymbol").textContent = state.rel;
       document.getElementById("moveCount").textContent = moves;
-      document.getElementById("distBtn").style.display = (state.left.group || state.right.group) ? "inline-block" : "none";
+
+      if (state.mode === "compound") {
+        renderBlocks(state.center, "blocksCenter");
+        document.getElementById("textCenter").textContent = formatSide(state.center);
+        document.getElementById("relSymbol").textContent = state.relLeft;
+        document.getElementById("relSymbolRight").textContent = state.relRight;
+        document.getElementById("distBtn").style.display = "none";
+        document.getElementById("combineBtn").style.display = "none";
+      } else {
+        document.getElementById("relSymbol").textContent = state.rel;
+        document.getElementById("distBtn").style.display = (state.left.group || state.right.group) ? "inline-block" : "none";
+        const needsCombine = hasUncombinedTerms(state.left) || hasUncombinedTerms(state.right);
+        document.getElementById("combineBtn").style.display = needsCombine ? "inline-block" : "none";
+      }
       updatePolarityVisibility();
     }
 
@@ -921,6 +1350,7 @@
       btn.classList.add("active");
       if (op === "mul" || op === "div") selectTermType("const");
       updatePolarityVisibility();
+      document.getElementById("valInput").focus();
     }
 
     function selectTermType(t) {
@@ -932,7 +1362,7 @@
 
     function updatePolarityVisibility() {
       const wrap = document.getElementById("polarityWrap");
-      const isIneq = state && state.rel !== "=";
+      const isIneq = state && (state.mode === "compound" || state.rel !== "=");
       const isMulDiv = selectedOp === "mul" || selectedOp === "div";
       wrap.classList.toggle("visible", isIneq && isMulDiv);
     }
@@ -945,8 +1375,9 @@
     }
 
     function triggerLaserSlice() {
-      ["podLeft", "podRight"].forEach(id => {
+      ["podLeft", "podCenter", "podRight"].forEach(id => {
         const pod = document.getElementById(id);
+        if (!pod || pod.style.display === "none") return;
         const s = document.createElement("div");
         s.className = "laser-slice";
         pod.appendChild(s);
@@ -966,7 +1397,30 @@
       moves++;
       sfxStep();
       addStepLog("DISTRIBUTE", formatFullEquation());
-      setDrone("cyan", "Parentheses expanded! Now combine constants or gather x terms on one side.");
+      setDrone("cyan", "Parentheses expanded! Check if any like terms need combining next.");
+      renderState();
+      checkSolved();
+    }
+
+    function applyCombine() {
+      let combined = false;
+      [state.left, state.right].forEach(side => {
+        if (side.extraX) {
+          side.x += side.extraX;
+          side.extraX = 0;
+          combined = true;
+        }
+        if (side.extraC) {
+          side.c += side.extraC;
+          side.extraC = 0;
+          combined = true;
+        }
+      });
+      if (!combined) return;
+      moves++;
+      sfxStep();
+      addStepLog("COMBINE LIKE TERMS", formatFullEquation());
+      setDrone("cyan", "Like terms combined! Now isolate the variable.");
       renderState();
       checkSolved();
     }
@@ -976,78 +1430,137 @@
     }
 
     function executeOperation() {
-      if (state.left.group || state.right.group) {
+      if (state.mode === "standard" && (state.left.group || state.right.group)) {
         sfxError();
         triggerBeamShake();
-        setDrone("crimson", "Expand the parentheses first using Distribute a(x + b)!");
+        setDrone("crimson", "Expand the parentheses first using Distribute!");
+        return;
+      }
+
+      if (state.mode === "standard" && (hasUncombinedTerms(state.left) || hasUncombinedTerms(state.right))) {
+        sfxError();
+        triggerBeamShake();
+        setDrone("crimson", "Simplify each side first using Combine Like Terms!");
+        return;
+      }
+
+      if (!selectedOp) {
+        sfxError();
+        setDrone("amber", "Choose an operation (+, −, ×, or ÷) before executing!");
         return;
       }
 
       const val = parseFloat(document.getElementById("valInput").value);
       if (isNaN(val) || val === 0) {
         sfxError();
-        setDrone("crimson", "Enter a non-zero number before executing.");
+        setDrone("crimson", "Type a non-zero number into the box before executing.");
         return;
       }
 
-      const isIneq = state.rel !== "=";
+      const isIneq = state.mode === "compound" || state.rel !== "=";
       const flipChecked = document.getElementById("flipCheck").checked;
 
-      // Check Polarity Breach on negative mul/div of inequalities
       if (isIneq && (selectedOp === "mul" || selectedOp === "div") && val < 0 && !flipChecked) {
         sfxError();
         triggerBeamShake();
-        setDrone("crimson", "POLARITY BREACH! Dividing or multiplying an inequality by a negative number reverses the inequality sign. Check 'Invert Polarity'!");
+        setDrone("crimson", "POLARITY BREACH! Multiplying or dividing an inequality by a negative reverses the inequality sign(s). Check 'Invert Polarity'!");
         return;
       }
 
       if (isIneq && (selectedOp === "mul" || selectedOp === "div") && val > 0 && flipChecked) {
         sfxError();
         triggerBeamShake();
-        setDrone("crimson", "Careful! Only flip the inequality sign when multiplying or dividing by a NEGATIVE number.");
+        setDrone("crimson", "Hold on—only flip the inequality sign when multiplying or dividing by a NEGATIVE number.");
         return;
       }
 
-      if (selectedOp === "add" || selectedOp === "sub") {
-        const delta = selectedOp === "add" ? val : -val;
-        if (termType === "const") {
-          state.left.c += delta;
-          state.right.c += delta;
-        } else {
-          state.left.x += delta;
-          state.right.x += delta;
-        }
-        sfxStep();
-        addStepLog(`${selectedOp === "add" ? "+" : "−"} ${val}${termType === "var" ? "x" : ""} BOTH SIDES`, formatFullEquation());
-      } else if (selectedOp === "mul") {
-        state.left.x *= val;
-        state.left.c *= val;
-        state.right.x *= val;
-        state.right.c *= val;
-        if (val < 0 && isIneq) state.rel = flipRel(state.rel);
-        sfxLaser();
-        triggerLaserSlice();
-        addStepLog(`× ${val} BOTH SIDES`, formatFullEquation());
-      } else if (selectedOp === "div") {
-        if (state.left.x % val !== 0 || state.left.c % val !== 0 || state.right.x % val !== 0 || state.right.c % val !== 0) {
+      if (state.mode === "compound") {
+        if (termType === "var") {
           sfxError();
-          triggerBeamShake();
-          setDrone("amber", `Dividing by ${val} creates messy fractions here—isolate the variable term first!`);
+          setDrone("amber", "In a compound inequality, x is already in the center—use constants to isolate it!");
           return;
         }
-        state.left.x /= val;
-        state.left.c /= val;
-        state.right.x /= val;
-        state.right.c /= val;
-        if (val < 0 && isIneq) state.rel = flipRel(state.rel);
-        sfxLaser();
-        triggerLaserSlice();
-        addStepLog(`÷ ${val} BOTH SIDES`, formatFullEquation());
+        if (selectedOp === "add" || selectedOp === "sub") {
+          const delta = selectedOp === "add" ? val : -val;
+          state.left.c += delta;
+          state.center.c += delta;
+          state.right.c += delta;
+          sfxStep();
+          addStepLog(`${selectedOp === "add" ? "+" : "−"} ${val} ALL 3 PARTS`, formatFullEquation());
+        } else if (selectedOp === "mul") {
+          state.left.c *= val;
+          state.center.x *= val;
+          state.center.c *= val;
+          state.right.c *= val;
+          if (val < 0) {
+            state.relLeft = flipRel(state.relLeft);
+            state.relRight = flipRel(state.relRight);
+          }
+          sfxLaser();
+          triggerLaserSlice();
+          addStepLog(`× ${val} ALL 3 PARTS`, formatFullEquation());
+        } else if (selectedOp === "div") {
+          if (state.left.c % val !== 0 || state.center.x % val !== 0 || state.center.c % val !== 0 || state.right.c % val !== 0) {
+            sfxError();
+            triggerBeamShake();
+            setDrone("amber", `Dividing by ${val} leaves fractions here—clear the constant in the center first!`);
+            return;
+          }
+          state.left.c /= val;
+          state.center.x /= val;
+          state.center.c /= val;
+          state.right.c /= val;
+          if (val < 0) {
+            state.relLeft = flipRel(state.relLeft);
+            state.relRight = flipRel(state.relRight);
+          }
+          sfxLaser();
+          triggerLaserSlice();
+          addStepLog(`÷ ${val} ALL 3 PARTS`, formatFullEquation());
+        }
+      } else {
+        if (selectedOp === "add" || selectedOp === "sub") {
+          const delta = selectedOp === "add" ? val : -val;
+          if (termType === "const") {
+            state.left.c += delta;
+            state.right.c += delta;
+          } else {
+            state.left.x += delta;
+            state.right.x += delta;
+          }
+          sfxStep();
+          addStepLog(`${selectedOp === "add" ? "+" : "−"} ${val}${termType === "var" ? "x" : ""} BOTH SIDES`, formatFullEquation());
+        } else if (selectedOp === "mul") {
+          state.left.x *= val;
+          state.left.c *= val;
+          state.right.x *= val;
+          state.right.c *= val;
+          if (val < 0 && isIneq) state.rel = flipRel(state.rel);
+          sfxLaser();
+          triggerLaserSlice();
+          addStepLog(`× ${val} BOTH SIDES`, formatFullEquation());
+        } else if (selectedOp === "div") {
+          if (state.left.x % val !== 0 || state.left.c % val !== 0 || state.right.x % val !== 0 || state.right.c % val !== 0) {
+            sfxError();
+            triggerBeamShake();
+            setDrone("amber", `Dividing by ${val} creates messy fractions here—isolate the variable term first!`);
+            return;
+          }
+          state.left.x /= val;
+          state.left.c /= val;
+          state.right.x /= val;
+          state.right.c /= val;
+          if (val < 0 && isIneq) state.rel = flipRel(state.rel);
+          sfxLaser();
+          triggerLaserSlice();
+          addStepLog(`÷ ${val} BOTH SIDES`, formatFullEquation());
+        }
       }
 
       moves++;
+      document.getElementById("valInput").value = "";
       document.getElementById("flipCheck").checked = false;
-      setDrone("cyan", "Clean operation! Keep simplifying until x is completely isolated.");
+      setDrone("cyan", "Balanced move! Check the chambers to see if x is isolated yet.");
       renderState();
       checkSolved();
     }
@@ -1062,15 +1575,15 @@
     }
 
     function claimSpecial(type) {
-      if (state.left.group || state.right.group) {
+      if (state.left.group || state.right.group || hasUncombinedTerms(state.left) || hasUncombinedTerms(state.right)) {
         sfxError();
-        setDrone("crimson", "Distribute parentheses first to see if the variables cancel out!");
+        setDrone("crimson", "Simplify both sides completely before diagnosing a special case!");
         return;
       }
       if (state.left.x !== state.right.x) {
         sfxError();
         triggerBeamShake();
-        setDrone("crimson", "Variables don't cancel out—this problem has a unique solution!");
+        setDrone("crimson", "The variable terms have different coefficients—they won't cancel out!");
         return;
       }
       const isIdentity = state.left.c === state.right.c;
@@ -1079,11 +1592,35 @@
       } else {
         sfxError();
         triggerBeamShake();
-        setDrone("crimson", isIdentity ? "Both sides are identical (true statement)—that means Infinitely Many Solutions!" : "The constants contradict each other (false statement)—that means No Solution!");
+        setDrone("crimson", isIdentity ? "Look at the constants—both sides are identical (always true)!" : "Look at the constants—the two sides are unequal (never true)!");
       }
     }
 
     function checkSolved() {
+      if (state.mode === "compound") {
+        if (state.center.x === 1 && state.center.c === 0) {
+          let lowVal = state.left.c;
+          let highVal = state.right.c;
+          let rL = state.relLeft;
+          let rR = state.relRight;
+          if (rL === ">" || rL === "≥") {
+            lowVal = state.right.c;
+            highVal = state.left.c;
+            rL = flipRel(state.relRight);
+            rR = flipRel(state.relLeft);
+          }
+          document.getElementById("opConsole").style.display = "none";
+          document.getElementById("numberLineLock").classList.add("visible");
+          document.getElementById("nlSingleControls").style.display = "none";
+          document.getElementById("nlCompoundControls").style.display = "flex";
+          document.getElementById("nlPrompt").textContent = `Plot the compound interval:  ${lowVal} ${rL} x ${rR} ${highVal}`;
+          state.solvedCompound = { lowVal, highVal, rL, rR };
+          setDrone("amber", `Plot  ${lowVal} ${rL} x ${rR} ${highVal}  on the containment number line!`);
+          drawNumberLine();
+        }
+        return;
+      }
+
       const leftSolved = state.left.x === 1 && state.left.c === 0 && state.right.x === 0;
       const rightSolved = state.right.x === 1 && state.right.c === 0 && state.left.x === 0;
       if (!leftSolved && !rightSolved) return;
@@ -1095,9 +1632,10 @@
       if (state.rel === "=") {
         completeLevel(`x = ${ansVal}`);
       } else {
-        // Trigger Number Line Lock for Inequalities
         document.getElementById("opConsole").style.display = "none";
         document.getElementById("numberLineLock").classList.add("visible");
+        document.getElementById("nlSingleControls").style.display = "flex";
+        document.getElementById("nlCompoundControls").style.display = "none";
         document.getElementById("nlPrompt").textContent = `Plot the solution ray for:  x ${effectiveRel} ${ansVal}`;
         state.solvedInequality = { rel: effectiveRel, val: ansVal };
         setDrone("amber", `Almost done! Plot  x ${effectiveRel} ${ansVal}  on the containment number line below.`);
@@ -1119,12 +1657,21 @@
       drawNumberLine();
     }
 
+    function setCompoundCircle(side, t) {
+      if (side === "left") {
+        nlLeftCircle = t;
+        document.getElementById("leftCircleOpenBtn").classList.toggle("active", t === "open");
+        document.getElementById("leftCircleClosedBtn").classList.toggle("active", t === "closed");
+      } else {
+        nlRightCircle = t;
+        document.getElementById("rightCircleOpenBtn").classList.toggle("active", t === "open");
+        document.getElementById("rightCircleClosedBtn").classList.toggle("active", t === "closed");
+      }
+      drawNumberLine();
+    }
+
     function drawNumberLine() {
       const svg = document.getElementById("nlSvg");
-      const bVal = parseInt(document.getElementById("nlBoundary").value || "0", 10);
-      const clamped = Math.max(-10, Math.min(10, bVal));
-      const xPos = 300 + clamped * 25;
-
       let ticks = "";
       for (let i = -10; i <= 10; i += 2) {
         const tx = 300 + i * 25;
@@ -1132,6 +1679,29 @@
                   <text x="${tx}" y="53" fill="#94a3b8" font-size="11" text-anchor="middle">${i}</text>`;
       }
 
+      if (state.mode === "compound") {
+        const lRaw = parseInt(document.getElementById("nlLeftVal").value || "0", 10);
+        const rRaw = parseInt(document.getElementById("nlRightVal").value || "0", 10);
+        const lClamp = Math.max(-10, Math.min(10, lRaw));
+        const rClamp = Math.max(-10, Math.min(10, rRaw));
+        const x1 = 300 + lClamp * 25;
+        const x2 = 300 + rClamp * 25;
+        const fill1 = nlLeftCircle === "closed" ? "#f59e0b" : "#060d1a";
+        const fill2 = nlRightCircle === "closed" ? "#f59e0b" : "#060d1a";
+
+        svg.innerHTML = `
+          <line x1="30" y1="32" x2="570" y2="32" stroke="#334155" stroke-width="3" />
+          ${ticks}
+          <line x1="${x1}" y1="32" x2="${x2}" y2="32" stroke="#f59e0b" stroke-width="5" />
+          <circle cx="${x1}" cy="32" r="7" fill="${fill1}" stroke="#f59e0b" stroke-width="3" />
+          <circle cx="${x2}" cy="32" r="7" fill="${fill2}" stroke="#f59e0b" stroke-width="3" />
+        `;
+        return;
+      }
+
+      const bVal = parseInt(document.getElementById("nlBoundary").value || "0", 10);
+      const clamped = Math.max(-10, Math.min(10, bVal));
+      const xPos = 300 + clamped * 25;
       const rayEnd = nlDir === "left" ? 30 : 570;
       const circleFill = nlCircle === "closed" ? "#f59e0b" : "#060d1a";
 
@@ -1144,6 +1714,22 @@
     }
 
     function verifyNumberLine() {
+      if (state.mode === "compound") {
+        const t = state.solvedCompound;
+        const uL = parseInt(document.getElementById("nlLeftVal").value, 10);
+        const uR = parseInt(document.getElementById("nlRightVal").value, 10);
+        const needLClosed = t.rL === "≤";
+        const needRClosed = t.rR === "≤";
+        if (uL === t.lowVal && uR === t.highVal && (nlLeftCircle === "closed") === needLClosed && (nlRightCircle === "closed") === needRClosed) {
+          document.getElementById("numberLineLock").classList.remove("visible");
+          completeLevel(`${t.lowVal} ${t.rL} x ${t.rR} ${t.highVal}`);
+        } else {
+          sfxError();
+          setDrone("crimson", "Check both boundary numbers and whether each endpoint uses an open (<) or closed (≤) circle!");
+        }
+        return;
+      }
+
       const target = state.solvedInequality;
       const userB = parseInt(document.getElementById("nlBoundary").value, 10);
       const needClosed = target.rel === "≤" || target.rel === "≥";
@@ -1160,12 +1746,14 @@
 
     function completeLevel(summaryText) {
       sfxWin();
-      const earned = moves <= state.par ? 3 : moves === state.par + 1 ? 2 : 1;
+      let earned = moves <= state.par ? 3 : moves === state.par + 1 ? 2 : 1;
+      if (hintUsedThisChamber && earned > 1) earned -= 1;
       totalStars += earned;
       localStorage.setItem("cp_reactor_stars", totalStars);
       document.getElementById("totalStars").textContent = `${totalStars} ⭐`;
 
       document.getElementById("opConsole").style.display = "none";
+      document.getElementById("literalConsole").classList.remove("visible");
       document.getElementById("victoryBanner").classList.add("visible");
       document.getElementById("victoryTitle").textContent = `CHAMBER STABILIZED: ${summaryText}`;
       document.getElementById("victorySub").textContent = `Completed in ${moves} moves (Par: ${state.par}) • +${earned} Stars Earned!`;
@@ -1178,17 +1766,28 @@
     }
 
     function showSmartHint() {
+      hintUsedThisChamber = true;
+      if (state.mode === "compound") {
+        if (state.center.c !== 0) {
+          setDrone("amber", "Coach Question: Look at the center chamber. What constant is being added or subtracted next to x, and what inverse operation undoes it?");
+        } else {
+          setDrone("amber", "Coach Question: x is multiplied by a coefficient in the center—what inverse operation isolates 1x across all 3 chambers?");
+        }
+        return;
+      }
+
       if (state.left.group || state.right.group) {
-        setDrone("amber", "Hint: Click 'Distribute a(x + b)' first to clear the parentheses.");
+        setDrone("amber", "Coach Question: What should we always clear first when parentheses appear in a Playbook equation?");
+      } else if (hasUncombinedTerms(state.left) || hasUncombinedTerms(state.right)) {
+        setDrone("amber", "Coach Question: Notice there are separate variable or constant blocks on the same side—can you merge them first?");
       } else if (state.left.x !== 0 && state.right.x !== 0) {
-        const smaller = Math.abs(state.left.x) <= Math.abs(state.right.x) ? state.left.x : state.right.x;
-        setDrone("amber", `Hint: Move the variable term by ${smaller > 0 ? "subtracting" : "adding"} ${Math.abs(smaller)}x on both sides.`);
+        setDrone("amber", "Coach Question: There are x-terms on BOTH sides. How can we eliminate the smaller x-term so variables are only on one side?");
       } else if (state.left.x !== 0 && state.left.c !== 0) {
-        setDrone("amber", `Hint: Undo the constant on the left by ${state.left.c > 0 ? "subtracting" : "adding"} ${Math.abs(state.left.c)}.`);
+        setDrone("amber", "Coach Question: Look at the side with x. Which constant is standing next to the x-term, and what inverse operation cancels it to 0?");
       } else if (state.left.x !== 1 && state.left.x !== 0) {
-        setDrone("amber", `Hint: Divide both sides by ${state.left.x}${state.rel !== "=" && state.left.x < 0 ? " (and check Invert Polarity!)" : ""}.`);
+        setDrone("amber", "Coach Question: Only the coefficient is left attached to x—what operation turns that coefficient into 1?");
       } else {
-        setDrone("amber", "Hint: Check if the variable terms cancel out for a Special Case!");
+        setDrone("amber", "Coach Question: Look closely at both sides—did the variable terms cancel out completely?");
       }
     }
 
