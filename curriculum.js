@@ -1,10 +1,10 @@
 /* =========================================================================
    COACH PRICHARD'S FULL-YEAR ALGEBRA 1 CURRICULUM (UNITS 1–10)
-   - Lesson Guided Notes:  notes/<id>-notes.pdf
-   - Lesson Practice Keys: keys/<id>-key.pdf
-   - Unit Review Notes:    notes/<unitId>-review.pdf   (e.g., notes/unit1-review.pdf)
-   - Unit Review Keys:     keys/<unitId>-review-key.pdf (e.g., keys/unit1-review-key.pdf)
-   - Paste YouTube embed URLs (https://www.youtube.com/embed/VIDEO_ID) into videoUrl
+- Lesson Guided Notes:  notes/<id>-notes.pdf
+- Lesson Practice Keys: keys/<id>-key.pdf
+- Unit Review Notes:    notes/<unitId>-review.pdf   (e.g., notes/unit1-review.pdf)
+- Unit Review Keys:     keys/<unitId>-review-key.pdf (e.g., keys/unit1-review-key.pdf)
+- Paste YouTube embed URLs (https://www.youtube.com/embed/VIDEO_ID) into videoUrl
    ========================================================================= */
 
 const CURRICULUM_DATA = [
@@ -74,20 +74,20 @@ const CURRICULUM_DATA = [
     id: "unit2",
     shortTitle: "Unit 2: Linear Inequalities",
     fullTitle: "UNIT 2: SOLVING LINEAR INEQUALITIES",
-    status: "UPCOMING UNIT",
+    status: "ACTIVE PLAYBOOK",
     locked: false,
     sim: {
-      title: "REACTOR CORE: CONTAINMENT MODE",
-      desc: "Solve multi-step and compound inequalities and plot open/closed solution rays on the number line.",
-      preview: "-3x + 4 ≥ 19",
-      par: "2 Moves",
-      url: "games/unit1-reactor.html"
+      title: "PLASMA BARRIER: INEQUALITY LAB",
+      desc: "Master 36 linear, compound, and absolute value inequality waves and lock dual-emitter barriers on the number line.",
+      preview: "|2x − 1| < 5",
+      par: "36 Waves",
+      url: "games/unit2-barrier.html"
     },
     lessons: [
       {
         id: "2.1-2.3",
         title: "2.1–2.3 - Solving, Writing, and Graphing Simple Inequalities",
-        status: "UPCOMING",
+        status: "ACTIVE • TODAY",
         duration: "6:30",
         videoUrl: "",
         tip: "Open circle (○) for < or >; closed circle (●) for ≤ or ≥. Flip the sign whenever you multiply or divide by a negative!"
