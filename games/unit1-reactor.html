@@ -49,10 +49,10 @@
     header.hud {
       position: relative;
       z-index: 10;
-      background: rgba(8, 15, 29, 0.9);
+      background: rgba(8, 15, 29, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-subtle);
-      padding: 0.7rem 1.4rem;
+      padding: 0.65rem 1.4rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -95,20 +95,50 @@
     .hud-stats {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
       flex-wrap: wrap;
     }
 
     .stat-pill {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      padding: 0.38rem 0.75rem;
+      padding: 0.36rem 0.72rem;
       border-radius: 8px;
       font-size: 0.78rem;
       font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
     }
 
-    .stat-pill strong { color: var(--amber); }
+    .stat-pill strong { color: var(--amber); font-family: var(--font-mono); }
+
+    .streak-pill {
+      border-color: rgba(56, 189, 248, 0.45);
+      transition: all 0.25s ease;
+    }
+    .streak-pill.tier-2 {
+      border-color: var(--amber);
+      box-shadow: 0 0 12px var(--amber-glow);
+    }
+    .streak-pill.tier-3 {
+      border-color: var(--magenta);
+      box-shadow: 0 0 16px rgba(232, 121, 249, 0.45);
+      background: rgba(232, 121, 249, 0.14);
+    }
+    .streak-pill.tier-3 strong { color: var(--magenta); }
+
+    .rank-badge {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 0.36rem 0.72rem;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
 
     select.chamber-select {
       background: var(--bg-card);
@@ -147,6 +177,51 @@
       border-radius: 14px;
       padding: 1.15rem;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    /* CORE STABILITY METER */
+    .stability-bar-wrap {
+      margin-bottom: 0.9rem;
+      background: rgba(9, 17, 32, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.55rem 0.85rem;
+    }
+
+    .stability-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+
+    .stability-status {
+      font-family: var(--font-mono);
+      color: var(--amber);
+    }
+    .stability-status.critical { color: var(--crimson); }
+    .stability-status.locked { color: var(--emerald); }
+
+    .stability-track {
+      width: 100%;
+      height: 8px;
+      background: #060d1a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .stability-fill {
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, var(--crimson), var(--amber));
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
     }
 
     /* DRONE MASCOT BAR */
@@ -158,7 +233,7 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 11px;
       padding: 0.7rem 1rem;
-      margin-bottom: 1rem;
+      margin-bottom: 0.9rem;
     }
 
     .drone-avatar {
@@ -207,10 +282,39 @@
       display: block;
     }
 
+    /* FLOATING MW POPUPS */
+    .mw-popup {
+      position: absolute;
+      left: 50%;
+      top: 38%;
+      transform: translate(-50%, 0);
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: var(--amber);
+      text-shadow: 0 0 14px rgba(245, 158, 11, 0.85);
+      pointer-events: none;
+      z-index: 30;
+      animation: floatUpMw 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .mw-popup.surge {
+      font-size: 1.35rem;
+      color: var(--emerald);
+      text-shadow: 0 0 18px rgba(34, 197, 94, 0.9);
+    }
+
+    @keyframes floatUpMw {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(1); }
+    }
+
     /* BALANCE BEAM & CHAMBERS */
     .beam-stage {
-      padding: 0.85rem 0.5rem 1.15rem;
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      padding: 1.05rem 0.65rem 1.35rem;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center center;
     }
 
     .beam-stage.shake {
@@ -241,7 +345,7 @@
     }
 
     .chamber-pod {
-      background: rgba(9, 17, 32, 0.9);
+      background: rgba(9, 17, 32, 0.92);
       border: 1.5px solid var(--border-subtle);
       border-radius: 12px;
       padding: 0.9rem;
@@ -251,6 +355,35 @@
       justify-content: space-between;
       position: relative;
       overflow: hidden;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .chamber-pod.unstable-warn {
+      border-color: rgba(245, 158, 11, 0.65);
+      box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.12), 0 0 14px rgba(245, 158, 11, 0.15);
+      animation: pulseAmberPod 2.2s infinite ease-in-out;
+    }
+
+    .chamber-pod.unstable-crit {
+      border-color: rgba(244, 63, 94, 0.75);
+      box-shadow: inset 0 0 22px rgba(244, 63, 94, 0.18), 0 0 16px rgba(244, 63, 94, 0.22);
+      animation: pulseCrimPod 1.4s infinite ease-in-out;
+    }
+
+    .chamber-pod.stabilized {
+      border-color: var(--emerald);
+      box-shadow: inset 0 0 20px rgba(34, 197, 94, 0.16), 0 0 16px rgba(34, 197, 94, 0.25);
+      animation: none;
+    }
+
+    @keyframes pulseAmberPod {
+      0%, 100% { box-shadow: inset 0 0 14px rgba(245, 158, 11, 0.1), 0 0 10px rgba(245, 158, 11, 0.12); }
+      50% { box-shadow: inset 0 0 24px rgba(245, 158, 11, 0.22), 0 0 18px rgba(245, 158, 11, 0.28); }
+    }
+
+    @keyframes pulseCrimPod {
+      0%, 100% { box-shadow: inset 0 0 16px rgba(244, 63, 94, 0.14), 0 0 12px rgba(244, 63, 94, 0.18); }
+      50% { box-shadow: inset 0 0 28px rgba(244, 63, 94, 0.28), 0 0 22px rgba(244, 63, 94, 0.35); }
     }
 
     .chamber-label {
@@ -260,6 +393,14 @@
       color: var(--text-muted);
       text-transform: uppercase;
       margin-bottom: 0.45rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pod-tag {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--amber);
     }
 
     .blocks-tray {
@@ -644,14 +785,27 @@
 
     <div class="hud-stats">
       <select id="chamberSelect" class="chamber-select" onchange="loadLevel(parseInt(this.value, 10))"></select>
+      <div class="rank-badge" id="rankBadge">Rank: Cadet</div>
+      <div class="stat-pill">Output: <strong id="totalMw">0 MW</strong></div>
+      <div class="stat-pill streak-pill" id="streakPill">Streak: <strong id="streakMult">1.0x</strong></div>
       <div class="stat-pill">Moves: <strong id="moveCount">0</strong> / <span id="parCount">2</span></div>
-      <div class="stat-pill">Active Bonus Time: <strong id="sessionMins">0m</strong></div>
-      <div class="stat-pill">Stars: <strong id="totalStars">0 ⭐</strong></div>
+      <div class="stat-pill">Focus Time: <strong id="sessionMins">0m</strong></div>
     </div>
   </header>
 
   <main class="arena">
-    <section class="panel">
+    <section class="panel" id="mainArenaPanel">
+      <!-- CORE STABILITY METER -->
+      <div class="stability-bar-wrap">
+        <div class="stability-header">
+          <span>Containment Field Equilibrium</span>
+          <span class="stability-status" id="stabilityStatus">40% UNSTABLE</span>
+        </div>
+        <div class="stability-track">
+          <div class="stability-fill" id="stabilityFill"></div>
+        </div>
+      </div>
+
       <!-- COMPANION DRONE -->
       <div class="drone-bar">
         <div class="drone-avatar" id="droneAvatar">
@@ -660,7 +814,7 @@
         </div>
         <div class="drone-speech">
           <strong>UNIT-X REACTOR AI</strong>
-          <span id="droneText">Analyze the chambers and select an inverse operation to isolate the variable.</span>
+          <span id="droneText">Analyze the chambers and select an inverse operation to level the beam.</span>
         </div>
       </div>
 
@@ -673,7 +827,10 @@
       <div class="beam-stage" id="beamStage">
         <div class="chambers-row" id="chambersRow">
           <div class="chamber-pod" id="podLeft">
-            <div class="chamber-label" id="labelLeft">Chamber A (Left)</div>
+            <div class="chamber-label">
+              <span id="labelLeft">Chamber A (Left)</span>
+              <span class="pod-tag" id="tagLeft">UNBALANCED</span>
+            </div>
             <div class="blocks-tray" id="blocksLeft"></div>
             <div class="equation-text" id="textLeft">3x − 7</div>
           </div>
@@ -683,7 +840,10 @@
           </div>
 
           <div class="chamber-pod" id="podCenter" style="display:none;">
-            <div class="chamber-label">Core Chamber (Center)</div>
+            <div class="chamber-label">
+              <span>Core Chamber (Center)</span>
+              <span class="pod-tag" id="tagCenter">UNISOLATED</span>
+            </div>
             <div class="blocks-tray" id="blocksCenter"></div>
             <div class="equation-text" id="textCenter">2x + 3</div>
           </div>
@@ -693,7 +853,10 @@
           </div>
 
           <div class="chamber-pod" id="podRight">
-            <div class="chamber-label" id="labelRight">Chamber B (Right)</div>
+            <div class="chamber-label">
+              <span id="labelRight">Chamber B (Right)</span>
+              <span class="pod-tag" id="tagRight">UNBALANCED</span>
+            </div>
             <div class="blocks-tray" id="blocksRight"></div>
             <div class="equation-text" id="textRight">14</div>
           </div>
@@ -722,8 +885,8 @@
             Invert Polarity (Flip Sign)
           </label>
 
-          <button class="btn-execute" id="execBtn" onclick="executeOperation()">EXECUTE ALL CHAMBERS</button>
-          <button class="btn-hint" onclick="showSmartHint()">💡 Coach Question (-1⭐)</button>
+          <button class="btn-execute" id="execBtn" onclick="executeOperation()">EXECUTE BOTH SIDES</button>
+          <button class="btn-hint" onclick="showSmartHint()">💡 Coach Question</button>
         </div>
       </div>
 
@@ -781,7 +944,7 @@
       <div class="victory-banner" id="victoryBanner">
         <h3 style="color: var(--emerald); font-size: 1.1rem;" id="victoryTitle">CHAMBER STABILIZED!</h3>
         <p style="font-size: 0.85rem; color: var(--text-main); margin: 0.35rem 0 0.8rem;" id="victorySub">
-          Solved in 2 moves (Par: 2). +3 Stars awarded!
+          Solved in 2 moves (Par: 2). +450 MW generated!
         </p>
         <button class="btn-execute" onclick="nextLevel()">NEXT CHAMBER →</button>
       </div>
@@ -804,7 +967,7 @@
 
   <script>
     /* =========================================================================
-       1. WEB AUDIO SYNTHESIZER
+       1. WEB AUDIO SYNTHESIZER (PITCH SCALES WITH STREAK)
        ========================================================================= */
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
@@ -822,18 +985,30 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    function sfxStep() { playTone(520, "triangle", 0.15, 0.14); setTimeout(() => playTone(680, "sine", 0.16, 0.1), 60); }
+    function sfxStep(streakBoost = 0) {
+      const pitchShift = Math.min(streakBoost * 35, 210);
+      playTone(520 + pitchShift, "triangle", 0.15, 0.14);
+      setTimeout(() => playTone(680 + pitchShift, "sine", 0.16, 0.1), 60);
+    }
     function sfxLaser() { playTone(880, "sawtooth", 0.22, 0.09); setTimeout(() => playTone(320, "sawtooth", 0.22, 0.09), 70); }
     function sfxError() { playTone(160, "sawtooth", 0.32, 0.16); }
     function sfxWin() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, "triangle", 0.25, 0.14), i * 85)); }
 
     /* =========================================================================
-       2. ANIMATED HTML5 CANVAS PLASMA REACTOR
+       2. ANIMATED HTML5 CANVAS PLASMA REACTOR (WITH INSTABILITY PARTICLES)
        ========================================================================= */
     const canvas = document.getElementById("reactor-canvas");
     const ctx = canvas.getContext("2d");
     let reactorMood = "cyan";
     let angle = 0;
+    let instabilityLevel = 0.6;
+
+    const sparks = Array.from({ length: 36 }, () => ({
+      r: 90 + Math.random() * 210,
+      theta: Math.random() * Math.PI * 2,
+      speed: (Math.random() * 0.02 + 0.008) * (Math.random() < 0.5 ? 1 : -1),
+      size: Math.random() * 2.5 + 1
+    }));
 
     function resizeCanvas() {
       canvas.width = window.innerWidth;
@@ -851,28 +1026,42 @@
         cyan: "56, 189, 248",
         amber: "245, 158, 11",
         emerald: "34, 197, 94",
-        crimson: "244, 63, 94"
+        crimson: "244, 63, 94",
+        magenta: "232, 121, 249"
       };
       const rgb = palette[reactorMood] || palette.cyan;
 
-      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 340);
-      grad.addColorStop(0, `rgba(${rgb}, 0.22)`);
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 350);
+      grad.addColorStop(0, `rgba(${rgb}, ${0.18 + instabilityLevel * 0.12})`);
       grad.addColorStop(1, "rgba(5, 10, 20, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      angle += 0.006;
+      const spinBoost = 1 + instabilityLevel * 1.4;
+      angle += 0.005 * spinBoost;
+
       [140, 210, 280].forEach((r, idx) => {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(angle * (idx % 2 === 0 ? 1 : -1.3));
-        ctx.strokeStyle = `rgba(${rgb}, 0.16)`;
+        ctx.strokeStyle = `rgba(${rgb}, ${0.15 + instabilityLevel * 0.1})`;
         ctx.lineWidth = 2;
         ctx.setLineDash([28, 18]);
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
+      });
+
+      sparks.forEach(sp => {
+        sp.theta += sp.speed * spinBoost;
+        const jitter = instabilityLevel > 0.45 ? (Math.random() - 0.5) * 6 * instabilityLevel : 0;
+        const px = cx + Math.cos(sp.theta) * (sp.r + jitter);
+        const py = cy + Math.sin(sp.theta) * (sp.r + jitter);
+        ctx.fillStyle = `rgba(${rgb}, ${0.35 + instabilityLevel * 0.45})`;
+        ctx.beginPath();
+        ctx.arc(px, py, sp.size, 0, Math.PI * 2);
+        ctx.fill();
       });
 
       requestAnimationFrame(renderReactorBg);
@@ -1019,19 +1208,20 @@
 
     let currentIdx = 0;
     let state = null;
-    let selectedOp = null; // Starts unselected so nothing is given away
+    let selectedOp = null;
     let termType = "const";
     let moves = 0;
+    let chamberStartTime = Date.now();
     let hintUsedThisChamber = false;
-    let totalStars = parseInt(localStorage.getItem("cp_reactor_stars") || "0", 10);
 
-    // Number line state
+    let totalMw = parseInt(localStorage.getItem("cp_reactor_mw") || "0", 10);
+    let cleanStreak = 0;
+
     let nlCircle = "open";
     let nlDir = "left";
     let nlLeftCircle = "open";
     let nlRightCircle = "open";
 
-    // Active engagement timer synced with main Playbook HUD
     let lastActivity = Date.now();
     let activeSeconds = 0;
     ["click", "keydown"].forEach(ev => window.addEventListener(ev, () => { lastActivity = Date.now(); }));
@@ -1047,6 +1237,59 @@
       }
     }, 1000);
 
+    function getMultiplier() {
+      if (cleanStreak >= 6) return 3.0;
+      if (cleanStreak >= 4) return 2.0;
+      if (cleanStreak >= 2) return 1.5;
+      return 1.0;
+    }
+
+    function getRankTitle(mw) {
+      if (mw >= 10000) return "Chief Engineer";
+      if (mw >= 5500) return "Containment Lead";
+      if (mw >= 2500) return "Reactor Specialist";
+      if (mw >= 800) return "Field Technician";
+      return "Cadet";
+    }
+
+    function updatePowerHud() {
+      document.getElementById("totalMw").textContent = `${totalMw.toLocaleString()} MW`;
+      document.getElementById("rankBadge").textContent = `Rank: ${getRankTitle(totalMw)}`;
+      const mult = getMultiplier();
+      const pill = document.getElementById("streakPill");
+      document.getElementById("streakMult").textContent = mult === 3.0 ? "3.0x OVERDRIVE" : `${mult.toFixed(1)}x`;
+      pill.classList.remove("tier-2", "tier-3");
+      if (mult >= 3.0) pill.classList.add("tier-3");
+      else if (mult >= 1.5) pill.classList.add("tier-2");
+    }
+
+    function awardMegawatts(baseMw, isSurge = false) {
+      const gained = Math.round(baseMw * getMultiplier());
+      totalMw += gained;
+      localStorage.setItem("cp_reactor_mw", totalMw);
+      updatePowerHud();
+
+      const arena = document.getElementById("mainArenaPanel");
+      const pop = document.createElement("div");
+      pop.className = "mw-popup" + (isSurge ? " surge" : "");
+      pop.textContent = `+${gained} MW`;
+      arena.appendChild(pop);
+      setTimeout(() => pop.remove(), 1200);
+      return gained;
+    }
+
+    function registerCleanMove() {
+      cleanStreak++;
+      updatePowerHud();
+      sfxStep(cleanStreak);
+      awardMegawatts(100, false);
+    }
+
+    function resetStreak() {
+      cleanStreak = 0;
+      updatePowerHud();
+    }
+
     function initSelect() {
       const sel = document.getElementById("chamberSelect");
       LEVELS.forEach((lvl, idx) => {
@@ -1055,7 +1298,7 @@
         opt.textContent = lvl.name;
         sel.appendChild(opt);
       });
-      document.getElementById("totalStars").textContent = `${totalStars} ⭐`;
+      updatePowerHud();
     }
 
     function buildRandomSpecialChamber(name) {
@@ -1134,6 +1377,7 @@
       state = template;
       state.literalStepIdx = 0;
       moves = 0;
+      chamberStartTime = Date.now();
       hintUsedThisChamber = false;
       reactorMood = "cyan";
 
@@ -1179,7 +1423,7 @@
         document.getElementById("labelRight").textContent = "Chamber B (Right)";
         document.getElementById("execBtn").textContent = "EXECUTE BOTH SIDES";
         addStepLog("INITIAL STATE", formatFullEquation());
-        setDrone("cyan", "Inspect the chambers and choose your first algebraic move.");
+        setDrone("cyan", "Notice the beam tilt—clear extra terms to bring the core into flat equilibrium.");
       }
 
       renderState();
@@ -1194,6 +1438,123 @@
 
     function hasUncombinedTerms(side) {
       return !!(side && (side.extraX || side.extraC));
+    }
+
+    /* =========================================================================
+       4. INSTABILITY VISUALIZER (BEAM TILT + STABILITY BAR + POD GLOW)
+       ========================================================================= */
+    function computeSideComplexity(side) {
+      if (!side) return 0;
+      let w = 0;
+      if (side.group) w += 3;
+      if (side.extraX) w += 2;
+      if (side.extraC) w += 2;
+      if (side.x !== 0) w += (Math.abs(side.x) === 1 ? 1 : 2);
+      if (side.c !== 0) w += 1.5;
+      return w;
+    }
+
+    function updateStabilityVisuals(isComplete = false) {
+      const beam = document.getElementById("beamStage");
+      const podL = document.getElementById("podLeft");
+      const podC = document.getElementById("podCenter");
+      const podR = document.getElementById("podRight");
+      const tagL = document.getElementById("tagLeft");
+      const tagC = document.getElementById("tagCenter");
+      const tagR = document.getElementById("tagRight");
+      const fill = document.getElementById("stabilityFill");
+      const status = document.getElementById("stabilityStatus");
+
+      [podL, podC, podR].forEach(p => {
+        if (p) p.classList.remove("unstable-warn", "unstable-crit", "stabilized");
+      });
+
+      if (isComplete) {
+        beam.style.transform = "rotate(0deg)";
+        instabilityLevel = 0.08;
+        fill.style.width = "100%";
+        fill.style.background = "linear-gradient(90deg, #22c55e, #38bdf8)";
+        status.textContent = "100% EQUILIBRIUM LOCKED";
+        status.className = "stability-status locked";
+        [podL, podC, podR].forEach(p => { if (p) p.classList.add("stabilized"); });
+        if (tagL) tagL.textContent = "LOCKED";
+        if (tagC) tagC.textContent = "LOCKED";
+        if (tagR) tagR.textContent = "LOCKED";
+        return;
+      }
+
+      if (state.mode === "literal") {
+        const totalSteps = state.steps.length;
+        const pct = Math.round(35 + (state.literalStepIdx / totalSteps) * 55);
+        beam.style.transform = `rotate(${(totalSteps - state.literalStepIdx) * 1.4}deg)`;
+        instabilityLevel = 1 - pct / 100;
+        fill.style.width = `${pct}%`;
+        fill.style.background = "linear-gradient(90deg, var(--magenta), var(--cyan))";
+        status.textContent = `${pct}% ALIGNING FORMULA`;
+        status.className = "stability-status";
+        podR.classList.add("unstable-warn");
+        tagL.textContent = "TARGET";
+        tagR.textContent = "CLUTTERED";
+        return;
+      }
+
+      if (state.mode === "compound") {
+        const cWeight = computeSideComplexity(state.center);
+        const pct = Math.max(25, Math.min(92, Math.round(100 - cWeight * 16)));
+        beam.style.transform = "rotate(0deg)";
+        instabilityLevel = 1 - pct / 100;
+        fill.style.width = `${pct}%`;
+        fill.style.background = pct < 50
+          ? "linear-gradient(90deg, var(--crimson), var(--amber))"
+          : "linear-gradient(90deg, var(--amber), var(--cyan))";
+        status.textContent = `${pct}% ${pct < 50 ? "VOLATILE" : "STABILIZING"}`;
+        status.className = "stability-status" + (pct < 50 ? " critical" : "");
+        podC.classList.add(pct < 50 ? "unstable-crit" : "unstable-warn");
+        tagL.textContent = "BOUND A";
+        tagC.textContent = pct < 50 ? "SURGING" : "ISOLATING";
+        tagR.textContent = "BOUND B";
+        return;
+      }
+
+      const wL = computeSideComplexity(state.left);
+      const wR = computeSideComplexity(state.right);
+      const diff = wL - wR;
+      const tiltDeg = Math.max(-4.2, Math.min(4.2, -diff * 0.85));
+      beam.style.transform = `rotate(${tiltDeg.toFixed(2)}deg)`;
+
+      const totalComplexity = wL + wR;
+      const pct = Math.max(20, Math.min(94, Math.round(100 - (totalComplexity - 2) * 11)));
+      instabilityLevel = 1 - pct / 100;
+
+      fill.style.width = `${pct}%`;
+      fill.style.background = pct < 48
+        ? "linear-gradient(90deg, var(--crimson), var(--amber))"
+        : "linear-gradient(90deg, var(--amber), var(--cyan))";
+      status.textContent = `${pct}% ${pct < 48 ? "UNSTABLE" : "STABILIZING"}`;
+      status.className = "stability-status" + (pct < 48 ? " critical" : "");
+
+      const leftVolatile = !!(state.left.group || hasUncombinedTerms(state.left));
+      const rightVolatile = !!(state.right.group || hasUncombinedTerms(state.right));
+
+      if (leftVolatile) {
+        podL.classList.add("unstable-crit");
+        tagL.textContent = "OVERLOADED";
+      } else if (wL > 1.5) {
+        podL.classList.add("unstable-warn");
+        tagL.textContent = "HEAVY";
+      } else {
+        tagL.textContent = "BALANCED";
+      }
+
+      if (rightVolatile) {
+        podR.classList.add("unstable-crit");
+        tagR.textContent = "OVERLOADED";
+      } else if (wR > 1.5) {
+        podR.classList.add("unstable-warn");
+        tagR.textContent = "HEAVY";
+      } else {
+        tagR.textContent = "BALANCED";
+      }
     }
 
     function formatSide(side) {
@@ -1288,6 +1649,7 @@
           tiles.appendChild(btn);
         });
       }
+      updateStabilityVisuals(!step);
     }
 
     function handleLiteralMove(choice) {
@@ -1295,7 +1657,7 @@
       if (!step) return;
       if (choice === step.correct) {
         moves++;
-        sfxLaser();
+        registerCleanMove();
         triggerLaserSlice();
         state.literalStepIdx++;
         const nextStep = state.steps[state.literalStepIdx];
@@ -1310,10 +1672,11 @@
         }
       } else {
         moves++;
+        resetStreak();
         document.getElementById("moveCount").textContent = moves;
         sfxError();
         triggerBeamShake();
-        setDrone("crimson", `Applying "${choice}" won't undo the operation attached to ${state.targetVar}. Look at what's farthest from ${state.targetVar}!`);
+        setDrone("crimson", `Applying "${choice}" won't undo the operation attached to ${state.targetVar}. Streak reset to 1.0x!`);
       }
     }
 
@@ -1342,6 +1705,7 @@
         document.getElementById("combineBtn").style.display = needsCombine ? "inline-block" : "none";
       }
       updatePolarityVisibility();
+      updateStabilityVisuals(false);
     }
 
     function selectOp(op, btn) {
@@ -1395,7 +1759,7 @@
         }
       });
       moves++;
-      sfxStep();
+      registerCleanMove();
       addStepLog("DISTRIBUTE", formatFullEquation());
       setDrone("cyan", "Parentheses expanded! Check if any like terms need combining next.");
       renderState();
@@ -1418,9 +1782,9 @@
       });
       if (!combined) return;
       moves++;
-      sfxStep();
+      registerCleanMove();
       addStepLog("COMBINE LIKE TERMS", formatFullEquation());
-      setDrone("cyan", "Like terms combined! Now isolate the variable.");
+      setDrone("cyan", "Like terms merged! The reactor field is stabilizing.");
       renderState();
       checkSolved();
     }
@@ -1432,15 +1796,17 @@
     function executeOperation() {
       if (state.mode === "standard" && (state.left.group || state.right.group)) {
         sfxError();
+        resetStreak();
         triggerBeamShake();
-        setDrone("crimson", "Expand the parentheses first using Distribute!");
+        setDrone("crimson", "Expand the parentheses first using Distribute! Streak reset.");
         return;
       }
 
       if (state.mode === "standard" && (hasUncombinedTerms(state.left) || hasUncombinedTerms(state.right))) {
         sfxError();
+        resetStreak();
         triggerBeamShake();
-        setDrone("crimson", "Simplify each side first using Combine Like Terms!");
+        setDrone("crimson", "Simplify each side first using Combine Like Terms! Streak reset.");
         return;
       }
 
@@ -1462,15 +1828,17 @@
 
       if (isIneq && (selectedOp === "mul" || selectedOp === "div") && val < 0 && !flipChecked) {
         sfxError();
+        resetStreak();
         triggerBeamShake();
-        setDrone("crimson", "POLARITY BREACH! Multiplying or dividing an inequality by a negative reverses the inequality sign(s). Check 'Invert Polarity'!");
+        setDrone("crimson", "POLARITY BREACH! Multiplying or dividing an inequality by a negative reverses the sign(s). Streak reset to 1.0x!");
         return;
       }
 
       if (isIneq && (selectedOp === "mul" || selectedOp === "div") && val > 0 && flipChecked) {
         sfxError();
+        resetStreak();
         triggerBeamShake();
-        setDrone("crimson", "Hold on—only flip the inequality sign when multiplying or dividing by a NEGATIVE number.");
+        setDrone("crimson", "Hold on—only flip the sign when multiplying or dividing by a NEGATIVE number. Streak reset.");
         return;
       }
 
@@ -1485,7 +1853,6 @@
           state.left.c += delta;
           state.center.c += delta;
           state.right.c += delta;
-          sfxStep();
           addStepLog(`${selectedOp === "add" ? "+" : "−"} ${val} ALL 3 PARTS`, formatFullEquation());
         } else if (selectedOp === "mul") {
           state.left.c *= val;
@@ -1528,7 +1895,6 @@
             state.left.x += delta;
             state.right.x += delta;
           }
-          sfxStep();
           addStepLog(`${selectedOp === "add" ? "+" : "−"} ${val}${termType === "var" ? "x" : ""} BOTH SIDES`, formatFullEquation());
         } else if (selectedOp === "mul") {
           state.left.x *= val;
@@ -1558,9 +1924,10 @@
       }
 
       moves++;
+      registerCleanMove();
       document.getElementById("valInput").value = "";
       document.getElementById("flipCheck").checked = false;
-      setDrone("cyan", "Balanced move! Check the chambers to see if x is isolated yet.");
+      setDrone("cyan", "Balanced move! Watch the beam level out as terms cancel.");
       renderState();
       checkSolved();
     }
@@ -1582,8 +1949,9 @@
       }
       if (state.left.x !== state.right.x) {
         sfxError();
+        resetStreak();
         triggerBeamShake();
-        setDrone("crimson", "The variable terms have different coefficients—they won't cancel out!");
+        setDrone("crimson", "The variable terms have different coefficients—they won't cancel out! Streak reset.");
         return;
       }
       const isIdentity = state.left.c === state.right.c;
@@ -1591,6 +1959,7 @@
         completeLevel(isIdentity ? "INFINITELY MANY SOLUTIONS (Identity Verified!)" : "NO SOLUTION (Contradiction Verified!)");
       } else {
         sfxError();
+        resetStreak();
         triggerBeamShake();
         setDrone("crimson", isIdentity ? "Look at the constants—both sides are identical (always true)!" : "Look at the constants—the two sides are unequal (never true)!");
       }
@@ -1725,6 +2094,7 @@
           completeLevel(`${t.lowVal} ${t.rL} x ${t.rR} ${t.highVal}`);
         } else {
           sfxError();
+          resetStreak();
           setDrone("crimson", "Check both boundary numbers and whether each endpoint uses an open (<) or closed (≤) circle!");
         }
         return;
@@ -1740,24 +2110,28 @@
         completeLevel(`x ${target.rel} ${target.val}`);
       } else {
         sfxError();
+        resetStreak();
         setDrone("crimson", "Check your boundary number, open/closed circle (<, > vs ≤, ≥), and shading direction!");
       }
     }
 
     function completeLevel(summaryText) {
       sfxWin();
-      let earned = moves <= state.par ? 3 : moves === state.par + 1 ? 2 : 1;
-      if (hintUsedThisChamber && earned > 1) earned -= 1;
-      totalStars += earned;
-      localStorage.setItem("cp_reactor_stars", totalStars);
-      document.getElementById("totalStars").textContent = `${totalStars} ⭐`;
+      updateStabilityVisuals(true);
+
+      const elapsedSec = (Date.now() - chamberStartTime) / 1000;
+      const parBonus = moves <= state.par ? 300 : 150;
+      const speedSurge = (!hintUsedThisChamber && elapsedSec <= 25) ? 150 : 0;
+      const totalSurge = awardMegawatts(parBonus + speedSurge, true);
 
       document.getElementById("opConsole").style.display = "none";
       document.getElementById("literalConsole").classList.remove("visible");
       document.getElementById("victoryBanner").classList.add("visible");
-      document.getElementById("victoryTitle").textContent = `CHAMBER STABILIZED: ${summaryText}`;
-      document.getElementById("victorySub").textContent = `Completed in ${moves} moves (Par: ${state.par}) • +${earned} Stars Earned!`;
-      setDrone("emerald", `Outstanding engineering! ${summaryText} verified.`);
+      document.getElementById("victoryTitle").textContent = `EQUILIBRIUM LOCKED: ${summaryText}`;
+      document.getElementById("victorySub").textContent =
+        `Moves: ${moves} (Par ${state.par}) • Core Surge: +${totalSurge} MW` +
+        (speedSurge > 0 ? " (Includes Quick-Stabilize Bonus!)" : "");
+      setDrone("emerald", `Reactor stabilized at 100%! ${summaryText} verified.`);
     }
 
     function nextLevel() {
@@ -1767,6 +2141,7 @@
 
     function showSmartHint() {
       hintUsedThisChamber = true;
+      resetStreak();
       if (state.mode === "compound") {
         if (state.center.c !== 0) {
           setDrone("amber", "Coach Question: Look at the center chamber. What constant is being added or subtracted next to x, and what inverse operation undoes it?");
