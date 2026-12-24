@@ -818,7 +818,7 @@
       right: 22px;
       width: 390px;
       max-width: calc(100vw - 32px);
-      height: 520px;
+      height: 540px;
       max-height: calc(100vh - 110px);
       z-index: 105;
       display: none;
@@ -928,6 +928,15 @@
       border-bottom-right-radius: 4px;
     }
 
+    .coach-msg-img {
+      display: block;
+      max-width: 100%;
+      max-height: 160px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
     .coach-quick-prompts {
       padding: 8px 12px;
       background: var(--bg-panel);
@@ -955,20 +964,71 @@
       color: #fff;
     }
 
+    #coach-ai-img-preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: rgba(56, 189, 248, 0.12);
+      border-top: 1px solid var(--border-cyan);
+      gap: 10px;
+    }
+
+    #coach-ai-img-preview-bar.has-image {
+      display: flex;
+    }
+
+    .coach-preview-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    #coach-ai-img-thumb {
+      width: 38px;
+      height: 38px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--cyan);
+    }
+
     .coach-ai-input-row {
       padding: 10px 12px;
       background: var(--bg-card);
       border-top: 1px solid var(--border-subtle);
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 7px;
+    }
+
+    #coach-ai-photo-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--cyan);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s;
+    }
+
+    #coach-ai-photo-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      color: #fff;
     }
 
     #coach-ai-input {
       flex: 1;
+      min-width: 0;
       background: var(--bg-deep);
       border: 1px solid var(--border-subtle);
       border-radius: 9px;
-      padding: 9px 12px;
+      padding: 9px 11px;
       color: var(--text-main);
       font-family: var(--font-sans);
       font-size: 0.84rem;
@@ -984,7 +1044,7 @@
       color: #04101f;
       border: none;
       border-radius: 9px;
-      padding: 0 15px;
+      padding: 9px 14px;
       font-weight: 800;
       font-size: 0.82rem;
       cursor: pointer;
@@ -1248,13 +1308,22 @@
       <button type="button" class="coach-chip" data-prompt="Quiz me with a TNReady practice problem!">TNReady practice problem</button>
     </div>
 
+    <div id="coach-ai-img-preview-bar">
+      <div class="coach-preview-left">
+        <img id="coach-ai-img-thumb" src="" alt="Attached math work" />
+        <span>Photo attached • Ready to send</span>
+      </div>
+      <button type="button" class="coach-ai-icon-btn" id="coach-ai-remove-img" title="Remove photo">✕ Remove</button>
+    </div>
+
     <form class="coach-ai-input-row" id="coach-ai-form">
+      <input type="file" id="coach-ai-file" accept="image/*" hidden />
+      <button type="button" id="coach-ai-photo-btn" title="Upload photo or screenshot (or Ctrl+V paste)">📷</button>
       <input
         type="text"
         id="coach-ai-input"
-        placeholder="Type your equation or question..."
+        placeholder="Type problem or attach photo..."
         autocomplete="off"
-        required
       />
       <button type="submit" id="coach-ai-send">Send</button>
     </form>
@@ -1646,10 +1715,18 @@
       const sendBtn = document.getElementById("coach-ai-send");
       const badgeEl = document.getElementById("coach-ai-lesson-badge");
 
+      const photoBtn = document.getElementById("coach-ai-photo-btn");
+      const fileInput = document.getElementById("coach-ai-file");
+      const previewBar = document.getElementById("coach-ai-img-preview-bar");
+      const previewThumb = document.getElementById("coach-ai-img-thumb");
+      const removeImgBtn = document.getElementById("coach-ai-remove-img");
+
+      let pendingImage = null; // { base64, mimeType, dataUrl }
+
       let chatHistory = [
         {
           role: "assistant",
-          text: "Hey! I'm Coach Prichard's Algebra 1 Tutor. Paste a problem you're stuck on—or tell me what you've tried so far—and we'll work through it one step at a time!"
+          text: "Hey! I'm Coach Prichard's Algebra 1 Tutor. Type a problem, upload a photo of your work, or paste a screenshot (Ctrl+V)—and we'll tackle it one step at a time!"
         }
       ];
 
@@ -1659,12 +1736,85 @@
         return unit ? `${unit.fullTitle} — ${lessonTitle}` : lessonTitle;
       }
 
+      function clearPendingImage() {
+        pendingImage = null;
+        fileInput.value = "";
+        previewThumb.src = "";
+        previewBar.classList.remove("has-image");
+      }
+
+      function compressAndAttachImage(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 850;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+            const base64 = dataUrl.split(",")[1];
+            pendingImage = { base64, mimeType: "image/jpeg", dataUrl };
+
+            previewThumb.src = dataUrl;
+            previewBar.classList.add("has-image");
+            input.focus();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      photoBtn.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files?.[0]) compressAndAttachImage(e.target.files[0]);
+      });
+      removeImgBtn.addEventListener("click", clearPendingImage);
+
+      // Allow Ctrl+V / Cmd+V screenshot paste inside the tutor input
+      input.addEventListener("paste", (e) => {
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type.startsWith("image/")) {
+            const file = item.getAsFile();
+            if (file) {
+              e.preventDefault();
+              compressAndAttachImage(file);
+              break;
+            }
+          }
+        }
+      });
+
       function renderMessages() {
         messagesEl.innerHTML = "";
         chatHistory.forEach((msg) => {
           const div = document.createElement("div");
           div.className = `coach-msg ${msg.role}`;
-          div.textContent = msg.text;
+          if (msg.imageUrl) {
+            const img = document.createElement("img");
+            img.src = msg.imageUrl;
+            img.className = "coach-msg-img";
+            img.alt = "Uploaded math work";
+            div.appendChild(img);
+          }
+          const span = document.createElement("span");
+          span.textContent = msg.text;
+          div.appendChild(span);
           messagesEl.appendChild(div);
         });
         messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -1672,26 +1822,41 @@
 
       async function sendMessage(userText) {
         const trimmed = userText.trim();
-        if (!trimmed) return;
+        if (!trimmed && !pendingImage) return;
+
+        const messageText = trimmed || "Can you check my work or help me get started on this problem?";
+        const attached = pendingImage;
+        clearPendingImage();
 
         const lessonContext = detectCurrentLesson();
         const shortLabel = document.getElementById("selectedLessonTitle")?.textContent?.trim() || "Algebra 1";
         badgeEl.textContent = `Context: ${shortLabel}`;
 
-        chatHistory.push({ role: "user", text: trimmed });
+        chatHistory.push({
+          role: "user",
+          text: messageText,
+          imageUrl: attached?.dataUrl || null
+        });
         renderMessages();
 
         input.value = "";
         input.disabled = true;
         sendBtn.disabled = true;
+        photoBtn.disabled = true;
 
         const typingDiv = document.createElement("div");
         typingDiv.className = "coach-msg assistant";
-        typingDiv.textContent = "Thinking...";
+        typingDiv.textContent = attached ? "Looking over your photo..." : "Thinking...";
         messagesEl.appendChild(typingDiv);
         messagesEl.scrollTop = messagesEl.scrollHeight;
 
         try {
+          // Strip local dataUrls from history payload so only the active turn carries image bytes
+          const apiMessages = chatHistory.slice(-10).map((m) => ({
+            role: m.role,
+            text: m.text
+          }));
+
           const response = await fetch(TUTOR_ENDPOINT, {
             method: "POST",
             headers: {
@@ -1700,8 +1865,10 @@
               "apikey": SUPABASE_ANON_KEY
             },
             body: JSON.stringify({
-              messages: chatHistory.slice(-10),
-              lessonContext
+              messages: apiMessages,
+              lessonContext,
+              imageBase64: attached?.base64 || null,
+              imageMimeType: attached?.mimeType || null
             })
           });
 
@@ -1718,6 +1885,7 @@
         } finally {
           input.disabled = false;
           sendBtn.disabled = false;
+          photoBtn.disabled = false;
           renderMessages();
           input.focus();
         }
@@ -1737,10 +1905,11 @@
       closeBtn.addEventListener("click", () => drawer.classList.remove("open"));
 
       clearBtn.addEventListener("click", () => {
+        clearPendingImage();
         chatHistory = [
           {
             role: "assistant",
-            text: "Fresh start! What Algebra 1 problem or topic are we tackling next?"
+            text: "Fresh start! Type an Algebra 1 problem or upload a photo of your work."
           }
         ];
         renderMessages();
