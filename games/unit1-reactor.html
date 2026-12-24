@@ -52,18 +52,18 @@
       background: rgba(8, 15, 29, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-subtle);
-      padding: 0.65rem 1.4rem;
+      padding: 0.65rem 1.2rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
 
     .hud-left {
       display: flex;
       align-items: center;
-      gap: 0.9rem;
+      gap: 0.85rem;
     }
 
     .btn-back {
@@ -71,7 +71,7 @@
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
       text-decoration: none;
-      padding: 0.42rem 0.8rem;
+      padding: 0.42rem 0.75rem;
       border-radius: 7px;
       font-size: 0.8rem;
       font-weight: 700;
@@ -80,7 +80,7 @@
     .btn-back:hover { border-color: var(--cyan); color: var(--cyan); }
 
     .game-title h1 {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 900;
       letter-spacing: 0.06em;
       color: var(--cyan);
@@ -88,27 +88,27 @@
     }
 
     .game-title span {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
     }
 
     .hud-stats {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.55rem;
       flex-wrap: wrap;
     }
 
     .stat-pill {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      padding: 0.36rem 0.72rem;
+      padding: 0.34rem 0.65rem;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.32rem;
     }
 
     .stat-pill strong { color: var(--amber); font-family: var(--font-mono); }
@@ -128,27 +128,33 @@
     }
     .streak-pill.tier-3 strong { color: var(--magenta); }
 
-    .rank-badge {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.95));
-      border: 1px solid var(--cyan);
-      color: var(--cyan);
-      padding: 0.36rem 0.72rem;
+    .btn-bonus-hud {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(56, 189, 248, 0.2));
+      border: 1.5px solid var(--emerald);
+      color: #dcfce7;
+      padding: 0.36rem 0.75rem;
       border-radius: 8px;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
+      transition: transform 0.15s;
     }
+    .btn-bonus-hud:hover { transform: translateY(-1px); }
 
     select.chamber-select {
       background: var(--bg-card);
       color: #fff;
       border: 1px solid var(--cyan);
-      padding: 0.4rem 0.7rem;
+      padding: 0.38rem 0.65rem;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      max-width: 245px;
     }
 
     /* MAIN ARENA */
@@ -158,10 +164,10 @@
       max-width: 1320px;
       width: 100%;
       margin: 0 auto;
-      padding: 1.25rem;
+      padding: 1.15rem;
       display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 1.25rem;
+      grid-template-columns: 1fr 315px;
+      gap: 1.15rem;
       flex: 1;
       align-items: start;
     }
@@ -180,24 +186,75 @@
       position: relative;
     }
 
+    /* STAGE WAVE PROGRESS STRIP */
+    .wave-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: rgba(8, 15, 29, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.5rem 0.85rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .wave-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    .wave-pips {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .wave-pip {
+      padding: 0.24rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      background: #0a1326;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      transition: all 0.25s;
+    }
+
+    .wave-pip.active {
+      border-color: var(--amber);
+      color: var(--amber);
+      box-shadow: 0 0 10px var(--amber-glow);
+    }
+
+    .wave-pip.done {
+      border-color: var(--emerald);
+      background: rgba(34, 197, 94, 0.18);
+      color: var(--emerald);
+    }
+
     /* CORE STABILITY METER */
     .stability-bar-wrap {
-      margin-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
       background: rgba(9, 17, 32, 0.85);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
-      padding: 0.55rem 0.85rem;
+      padding: 0.5rem 0.85rem;
     }
 
     .stability-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.32rem;
     }
 
     .stability-status {
@@ -209,7 +266,7 @@
 
     .stability-track {
       width: 100%;
-      height: 8px;
+      height: 7px;
       background: #060d1a;
       border-radius: 999px;
       overflow: hidden;
@@ -228,17 +285,17 @@
     .drone-bar {
       display: flex;
       align-items: center;
-      gap: 0.9rem;
+      gap: 0.85rem;
       background: rgba(15, 28, 52, 0.85);
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 11px;
-      padding: 0.7rem 1rem;
-      margin-bottom: 0.9rem;
+      padding: 0.65rem 0.95rem;
+      margin-bottom: 0.85rem;
     }
 
     .drone-avatar {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: radial-gradient(circle at 35% 35%, #1e3a8a, #091224);
       border: 2px solid var(--cyan);
@@ -271,13 +328,13 @@
     }
 
     .drone-speech {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       line-height: 1.4;
     }
 
     .drone-speech strong {
       color: var(--cyan);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       letter-spacing: 0.06em;
       display: block;
     }
@@ -312,7 +369,7 @@
 
     /* BALANCE BEAM & CHAMBERS */
     .beam-stage {
-      padding: 1.05rem 0.65rem 1.35rem;
+      padding: 1rem 0.65rem 1.3rem;
       transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
       transform-origin: center center;
     }
@@ -349,7 +406,7 @@
       border: 1.5px solid var(--border-subtle);
       border-radius: 12px;
       padding: 0.9rem;
-      min-height: 132px;
+      min-height: 130px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -696,14 +753,14 @@
       margin-bottom: 0.75rem;
     }
 
-    /* RIGHT SIDEBAR: ALGEBRAIC STEP LOG */
+    /* RIGHT SIDEBAR: ALGEBRAIC STEP LOG + STAGE MATRIX */
     .log-title {
       font-size: 0.78rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-muted);
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
       display: flex;
       justify-content: space-between;
     }
@@ -711,8 +768,8 @@
     .step-list {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
-      max-height: 360px;
+      gap: 0.45rem;
+      max-height: 260px;
       overflow-y: auto;
     }
 
@@ -720,23 +777,23 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
-      padding: 0.55rem 0.75rem;
+      padding: 0.5rem 0.7rem;
       font-family: var(--font-mono);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
 
     .step-op-tag {
       font-family: var(--font-sans);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       color: var(--cyan);
       display: block;
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.15rem;
     }
 
     .special-cases-bar {
-      margin-top: 0.85rem;
-      padding-top: 0.85rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
       border-top: 1px solid var(--border-subtle);
       display: flex;
       gap: 0.5rem;
@@ -756,7 +813,52 @@
 
     .btn-special:hover { border-color: var(--amber); color: var(--amber); }
 
-    /* VICTORY MODAL */
+    /* 12-STAGE MASTERY GRID */
+    .mastery-matrix-wrap {
+      margin-top: 0.9rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+
+    .matrix-cell {
+      background: #0a1326;
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 0.38rem 0.25rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .matrix-cell:hover { border-color: var(--cyan); }
+    .matrix-cell.current { border-color: var(--amber); box-shadow: 0 0 8px var(--amber-glow); }
+    .matrix-cell.mastered {
+      border-color: var(--emerald);
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .matrix-cell .c-num {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .matrix-cell .c-waves {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--text-muted);
+    }
+    .matrix-cell.mastered .c-waves { color: var(--emerald); font-weight: 800; }
+
+    /* VICTORY BANNER */
     .victory-banner {
       display: none;
       margin-top: 1rem;
@@ -768,6 +870,114 @@
     }
 
     .victory-banner.visible { display: block; }
+
+    /* TEST BONUS CERTIFICATE MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.84);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.visible { display: flex; }
+
+    .cert-modal {
+      background: linear-gradient(160deg, #0d1a33, #070e1d);
+      border: 2px solid var(--cyan);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 32px var(--cyan-glow);
+      position: relative;
+    }
+
+    .cert-header {
+      text-align: center;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .cert-header h2 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .cert-score-hero {
+      text-align: center;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1.5px solid var(--emerald);
+      border-radius: 12px;
+      padding: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .cert-score-hero .pts {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--emerald);
+      display: block;
+    }
+
+    .tier-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .tier-row {
+      background: rgba(15, 28, 52, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .tier-row.unlocked {
+      border-color: var(--emerald);
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .tier-pts {
+      font-family: var(--font-mono);
+      font-weight: 900;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+    .tier-row.unlocked .tier-pts { color: var(--emerald); }
+
+    .verify-box {
+      background: #050a14;
+      border: 1px dashed var(--cyan);
+      border-radius: 9px;
+      padding: 0.75rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .verify-code {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--amber);
+      letter-spacing: 0.08em;
+      margin-top: 0.25rem;
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -779,22 +989,37 @@
       <a href="../index.html" class="btn-back">← Playbook</a>
       <div class="game-title">
         <h1>Equilibrium: Reactor Core</h1>
-        <span>Unit 1 // Equations, Inequalities & Formulas Simulation</span>
+        <span>Unit 1 // 36-Wave Mastery Certification Lab</span>
       </div>
     </div>
 
     <div class="hud-stats">
-      <select id="chamberSelect" class="chamber-select" onchange="loadLevel(parseInt(this.value, 10))"></select>
-      <div class="rank-badge" id="rankBadge">Rank: Cadet</div>
+      <select id="chamberSelect" class="chamber-select" onchange="selectStage(parseInt(this.value, 10))"></select>
+      <button class="btn-bonus-hud" onclick="openBonusModal()">
+        🏆 Test Bonus: <strong id="hudBonusPts">0 / 5 pts</strong>
+      </button>
+      <div class="stat-pill">Waves: <strong id="totalWaves">0 / 36</strong></div>
       <div class="stat-pill">Output: <strong id="totalMw">0 MW</strong></div>
       <div class="stat-pill streak-pill" id="streakPill">Streak: <strong id="streakMult">1.0x</strong></div>
-      <div class="stat-pill">Moves: <strong id="moveCount">0</strong> / <span id="parCount">2</span></div>
-      <div class="stat-pill">Focus Time: <strong id="sessionMins">0m</strong></div>
+      <div class="stat-pill">Focus: <strong id="sessionMins">0m</strong></div>
     </div>
   </header>
 
   <main class="arena">
     <section class="panel" id="mainArenaPanel">
+      <!-- STAGE WAVE STRIP -->
+      <div class="wave-strip">
+        <div class="wave-title" id="stageHeading">STAGE 1 // TWO-STEP STABILIZATION</div>
+        <div class="wave-pips" id="wavePips">
+          <span class="wave-pip active">WAVE 1/3</span>
+          <span class="wave-pip">WAVE 2/3</span>
+          <span class="wave-pip">WAVE 3/3</span>
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">
+          Moves: <strong id="moveCount" style="color:var(--amber); font-family:var(--font-mono);">0</strong> / <span id="parCount">2</span>
+        </div>
+      </div>
+
       <!-- CORE STABILITY METER -->
       <div class="stability-bar-wrap">
         <div class="stability-header">
@@ -905,7 +1130,6 @@
           Set the boundary value, circle type, and ray direction to stabilize the field.
         </p>
 
-        <!-- Single Inequality Controls -->
         <div class="nl-controls" id="nlSingleControls">
           <label style="font-size: 0.8rem; font-weight: 700;">
             Boundary:
@@ -917,7 +1141,6 @@
           <button class="op-btn" id="dirRightBtn" onclick="setRayDir('right')">Shade Right (→)</button>
         </div>
 
-        <!-- Compound Inequality Controls -->
         <div class="nl-controls" id="nlCompoundControls" style="display:none;">
           <label style="font-size: 0.78rem; font-weight: 700;">
             Left:
@@ -942,19 +1165,22 @@
 
       <!-- VICTORY BANNER -->
       <div class="victory-banner" id="victoryBanner">
-        <h3 style="color: var(--emerald); font-size: 1.1rem;" id="victoryTitle">CHAMBER STABILIZED!</h3>
-        <p style="font-size: 0.85rem; color: var(--text-main); margin: 0.35rem 0 0.8rem;" id="victorySub">
+        <h3 style="color: var(--emerald); font-size: 1.08rem;" id="victoryTitle">WAVE STABILIZED!</h3>
+        <p style="font-size: 0.84rem; color: var(--text-main); margin: 0.35rem 0 0.8rem;" id="victorySub">
           Solved in 2 moves (Par: 2). +450 MW generated!
         </p>
-        <button class="btn-execute" onclick="nextLevel()">NEXT CHAMBER →</button>
+        <div style="display:flex; justify-content:center; gap:0.65rem; flex-wrap:wrap;">
+          <button class="btn-execute" id="nextWaveBtn" onclick="advanceWaveOrStage()">NEXT WAVE →</button>
+          <button class="btn-bonus-hud" onclick="openBonusModal()">🏆 VIEW BONUS STATUS</button>
+        </div>
       </div>
     </section>
 
-    <!-- RIGHT PANEL: ALGEBRAIC STEP LOG -->
+    <!-- RIGHT PANEL: ALGEBRAIC STEP LOG & 12-STAGE MATRIX -->
     <aside class="panel">
       <div class="log-title">
         <span>Algebraic Step Log</span>
-        <button onclick="loadLevel(currentIdx)" style="background:none; border:none; color:var(--cyan); font-weight:700; cursor:pointer; font-size:0.75rem;">Reset</button>
+        <button onclick="loadWave(currentStageIdx, currentWaveIdx)" style="background:none; border:none; color:var(--cyan); font-weight:700; cursor:pointer; font-size:0.75rem;">New Variant</button>
       </div>
       <div class="step-list" id="stepList"></div>
 
@@ -962,8 +1188,75 @@
         <button class="btn-special" onclick="claimSpecial('none')">No Solution (∅)</button>
         <button class="btn-special" onclick="claimSpecial('infinite')">Infinite Solutions (∞)</button>
       </div>
+
+      <div class="mastery-matrix-wrap">
+        <div class="log-title" style="margin-bottom:0.25rem;">
+          <span>12-Stage Certification Grid</span>
+          <span id="stagesMasteredLabel" style="color:var(--emerald);">0/12 Stages</span>
+        </div>
+        <div class="matrix-grid" id="matrixGrid"></div>
+      </div>
     </aside>
   </main>
+
+  <!-- 5-POINT TEST BONUS CERTIFICATE MODAL -->
+  <div class="modal-backdrop" id="bonusModal" onclick="if(event.target===this) closeBonusModal()">
+    <div class="cert-modal">
+      <div class="cert-header">
+        <h2>Unit 1 Test Bonus Certification</h2>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">
+          Complete all 36 Reactor Waves (3 per stage), reach 6,500 MW, and review the Unit 1 Playbook videos.
+        </p>
+      </div>
+
+      <div class="cert-score-hero">
+        <span style="font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; color: var(--text-muted); text-transform: uppercase;">Current Test Bonus Unlocked</span>
+        <span class="pts" id="certTotalPts">0 / 5 PTS</span>
+        <span style="font-size: 0.78rem; color: var(--cyan); font-weight: 700;" id="certRankLine">Clearance Rank: Cadet</span>
+      </div>
+
+      <div class="tier-list">
+        <div class="tier-row" id="tierMasteryRow">
+          <div>
+            <strong>Tier 1: 36-Wave Core Mastery</strong>
+            <div style="font-size: 0.72rem; color: var(--text-muted);" id="tierMasteryDesc">Clear 3 waves in all 12 stages (1 pt per 12 waves)</div>
+          </div>
+          <span class="tier-pts" id="tierMasteryPts">0 / 3 pts</span>
+        </div>
+
+        <div class="tier-row" id="tierMwRow">
+          <div>
+            <strong>Tier 2: Reactor Efficiency Surge</strong>
+            <div style="font-size: 0.72rem; color: var(--text-muted);" id="tierMwDesc">Generate ≥ 6,500 MW using clean streaks & par solves</div>
+          </div>
+          <span class="tier-pts" id="tierMwPts">0 / 1 pt</span>
+        </div>
+
+        <div class="tier-row" id="tierVideoRow">
+          <div>
+            <strong>Tier 3: Concept Video Review</strong>
+            <div style="font-size: 0.72rem; color: var(--text-muted);" id="tierVideoDesc">Watch Unit 1 review videos in the Playbook</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.4rem;">
+            <button id="videoConfirmBtn" onclick="toggleVideoCheck()" style="background:var(--bg-card); border:1px solid var(--cyan); color:var(--cyan); border-radius:6px; padding:0.25rem 0.5rem; font-size:0.7rem; font-weight:800; cursor:pointer;">Mark Watched</button>
+            <span class="tier-pts" id="tierVideoPts">0 / 1 pt</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="verify-box">
+        <span style="font-size: 0.68rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;">
+          Test-Day Verification Code (Write on Test Header)
+        </span>
+        <span class="verify-code" id="verifyCode">U1-00W-0000MW-00</span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem;">
+        <span style="font-size: 0.72rem; color: var(--text-muted);" id="certTelemetry">Waves: 0/36 • Output: 0 MW • Focus: 0m</span>
+        <button class="btn-execute" style="padding: 0.5rem 1.1rem;" onclick="closeBonusModal()">CLOSE</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     /* =========================================================================
@@ -995,7 +1288,7 @@
     function sfxWin() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, "triangle", 0.25, 0.14), i * 85)); }
 
     /* =========================================================================
-       2. ANIMATED HTML5 CANVAS PLASMA REACTOR (WITH INSTABILITY PARTICLES)
+       2. ANIMATED HTML5 CANVAS PLASMA REACTOR
        ========================================================================= */
     const canvas = document.getElementById("reactor-canvas");
     const ctx = canvas.getContext("2d");
@@ -1069,152 +1362,247 @@
     renderReactorBg();
 
     /* =========================================================================
-       3. UNIT 1 CURRICULUM LEVELS (12 CHAMBERS + ENDLESS GENERATOR)
+       3. PROCEDURAL 12-STAGE × 3-WAVE (36 PROBLEMS) CURRICULUM GENERATOR
        ========================================================================= */
-    const LEVELS = [
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const nonZero = (min, max) => {
+      let v = 0;
+      while (v === 0) v = randInt(min, max);
+      return v;
+    };
+
+    const LITERAL_BANK = [
       {
-        name: "Chamber 1: Two-Step Stabilization",
-        mode: "standard",
-        par: 2,
-        rel: "=",
-        left: { x: 3, c: -7, group: null },
-        right: { x: 0, c: 14, group: null }
-      },
-      {
-        name: "Chamber 2: Negative Coefficient",
-        mode: "standard",
-        par: 2,
-        rel: "=",
-        left: { x: -4, c: 9, group: null },
-        right: { x: 0, c: 25, group: null }
-      },
-      {
-        name: "Chamber 3: Combine Like Terms",
-        mode: "standard",
-        par: 3,
-        rel: "=",
-        left: { x: 4, c: 5, extraX: -2, extraC: 0, group: null },
-        right: { x: 0, c: 17, group: null }
-      },
-      {
-        name: "Chamber 4: Variables Both Sides",
-        mode: "standard",
-        par: 3,
-        rel: "=",
-        left: { x: 5, c: -4, group: null },
-        right: { x: 2, c: 11, group: null }
-      },
-      {
-        name: "Chamber 5: Distribute & Combine",
-        mode: "standard",
-        par: 4,
-        rel: "=",
-        left: { x: 0, c: 0, extraX: 2, extraC: 0, group: { mult: 3, x: 1, c: -2 } },
-        right: { x: 0, c: 19, group: null }
-      },
-      {
-        name: "Chamber 6: Distribute Both Sides",
-        mode: "standard",
-        par: 4,
-        rel: "=",
-        left: { x: 0, c: 0, group: { mult: 4, x: 1, c: -3 } },
-        right: { x: 2, c: 6, group: null }
-      },
-      {
-        name: "Chamber 7: Special Case Diagnostics A",
-        mode: "standard",
-        par: 2,
-        randomSpecial: true
-      },
-      {
-        name: "Chamber 8: Two-Step Inequality",
-        mode: "standard",
-        par: 2,
-        rel: "<",
-        left: { x: 2, c: 5, group: null },
-        right: { x: 0, c: 13, group: null }
-      },
-      {
-        name: "Chamber 9: Polarity Flip Inequality",
-        mode: "standard",
-        par: 2,
-        rel: "≥",
-        left: { x: -3, c: 4, group: null },
-        right: { x: 0, c: 19, group: null }
-      },
-      {
-        name: "Chamber 10: Compound Inequality (AND)",
-        mode: "compound",
-        par: 2,
-        relLeft: "<",
-        relRight: "≤",
-        left: { c: -5 },
-        center: { x: 2, c: 3 },
-        right: { c: 11 }
-      },
-      {
-        name: "Chamber 11: Literal Formula — Slope-Intercept",
-        mode: "literal",
-        par: 2,
         targetVar: "x",
         steps: [
-          {
-            left: "y",
-            right: "mx + b",
-            options: ["− b", "+ b", "÷ m", "× m"],
-            correct: "− b",
-            logTag: "− b BOTH SIDES"
-          },
-          {
-            left: "y − b",
-            right: "mx",
-            options: ["÷ m", "× m", "− x", "÷ x"],
-            correct: "÷ m",
-            logTag: "÷ m BOTH SIDES"
-          }
+          { left: "y", right: "mx + b", options: ["− b", "+ b", "÷ m", "× m"], correct: "− b", logTag: "− b BOTH SIDES" },
+          { left: "y − b", right: "mx", options: ["÷ m", "× m", "− x", "÷ x"], correct: "÷ m", logTag: "÷ m BOTH SIDES" }
         ],
         finalEq: "x = (y − b) / m"
       },
       {
-        name: "Chamber 12: Literal Formula — Perimeter",
-        mode: "literal",
-        par: 2,
+        targetVar: "h",
+        steps: [
+          { left: "A", right: "½bh", options: ["× 2", "÷ 2", "− b", "+ b"], correct: "× 2", logTag: "× 2 BOTH SIDES" },
+          { left: "2A", right: "bh", options: ["÷ b", "× b", "− b", "÷ h"], correct: "÷ b", logTag: "÷ b BOTH SIDES" }
+        ],
+        finalEq: "h = 2A / b"
+      },
+      {
+        targetVar: "r",
+        steps: [
+          { left: "I", right: "Prt", options: ["÷ Pt", "× Pt", "− P", "− t"], correct: "÷ Pt", logTag: "÷ Pt BOTH SIDES" }
+        ],
+        finalEq: "r = I / (Pt)"
+      },
+      {
         targetVar: "w",
         steps: [
-          {
-            left: "P",
-            right: "2l + 2w",
-            options: ["− 2l", "+ 2l", "÷ 2", "− 2w"],
-            correct: "− 2l",
-            logTag: "− 2l BOTH SIDES"
-          },
-          {
-            left: "P − 2l",
-            right: "2w",
-            options: ["÷ 2", "× 2", "− 2", "÷ w"],
-            correct: "÷ 2",
-            logTag: "÷ 2 BOTH SIDES"
-          }
+          { left: "P", right: "2l + 2w", options: ["− 2l", "+ 2l", "÷ 2", "− 2w"], correct: "− 2l", logTag: "− 2l BOTH SIDES" },
+          { left: "P − 2l", right: "2w", options: ["÷ 2", "× 2", "− 2", "÷ w"], correct: "÷ 2", logTag: "÷ 2 BOTH SIDES" }
         ],
         finalEq: "w = (P − 2l) / 2"
       },
       {
-        name: "∞ Endless Procedural Core",
-        mode: "standard",
-        par: 3,
-        endless: true
+        targetVar: "y",
+        steps: [
+          { left: "Ax + By", right: "C", options: ["− Ax", "+ Ax", "÷ B", "− C"], correct: "− Ax", logTag: "− Ax BOTH SIDES" },
+          { left: "By", right: "C − Ax", options: ["÷ B", "× B", "− B", "÷ y"], correct: "÷ B", logTag: "÷ B BOTH SIDES" }
+        ],
+        finalEq: "y = (C − Ax) / B"
+      },
+      {
+        targetVar: "C",
+        steps: [
+          { left: "F", right: "(9/5)C + 32", options: ["− 32", "+ 32", "× 5/9", "÷ 9"], correct: "− 32", logTag: "− 32 BOTH SIDES" },
+          { left: "F − 32", right: "(9/5)C", options: ["× 5/9", "× 9/5", "÷ 5", "− 9/5"], correct: "× 5/9", logTag: "× 5/9 BOTH SIDES" }
+        ],
+        finalEq: "C = (5/9)(F − 32)"
       }
     ];
 
-    let currentIdx = 0;
+    const STAGES = [
+      {
+        shortTitle: "Two-Step Core",
+        title: "Stage 1: Two-Step Stabilization",
+        par: 2,
+        buildWave(w) {
+          if (w === 0) return { mode: "standard", par: 2, rel: "=", left: { x: 3, c: -7, group: null }, right: { x: 0, c: 14, group: null } };
+          const xAns = nonZero(-6, 7);
+          const a = randInt(2, 6);
+          const b = nonZero(-12, 12);
+          return { mode: "standard", par: 2, rel: "=", left: { x: a, c: b, group: null }, right: { x: 0, c: a * xAns + b, group: null } };
+        }
+      },
+      {
+        shortTitle: "Negative Coeff",
+        title: "Stage 2: Negative Coefficient Control",
+        par: 2,
+        buildWave(w) {
+          if (w === 0) return { mode: "standard", par: 2, rel: "=", left: { x: -4, c: 9, group: null }, right: { x: 0, c: 25, group: null } };
+          const xAns = nonZero(-6, 6);
+          const a = -randInt(2, 6);
+          const b = nonZero(-10, 14);
+          return { mode: "standard", par: 2, rel: "=", left: { x: a, c: b, group: null }, right: { x: 0, c: a * xAns + b, group: null } };
+        }
+      },
+      {
+        shortTitle: "Like Terms",
+        title: "Stage 3: Combine Like Terms",
+        par: 3,
+        buildWave(w) {
+          if (w === 0) return { mode: "standard", par: 3, rel: "=", left: { x: 4, c: 5, extraX: -2, extraC: 0, group: null }, right: { x: 0, c: 17, group: null } };
+          const xAns = nonZero(-5, 6);
+          const x1 = randInt(3, 7);
+          let x2 = nonZero(-4, 4);
+          if (x1 + x2 === 0) x2 = 2;
+          const c1 = nonZero(-8, 9);
+          const c2 = w === 2 ? nonZero(-6, 6) : 0;
+          const total = (x1 + x2) * xAns + c1 + c2;
+          return { mode: "standard", par: 3, rel: "=", left: { x: x1, c: c1, extraX: x2, extraC: c2, group: null }, right: { x: 0, c: total, group: null } };
+        }
+      },
+      {
+        shortTitle: "Vars Both Sides",
+        title: "Stage 4: Variables on Both Sides",
+        par: 3,
+        buildWave(w) {
+          if (w === 0) return { mode: "standard", par: 3, rel: "=", left: { x: 5, c: -4, group: null }, right: { x: 2, c: 11, group: null } };
+          const xAns = nonZero(-5, 6);
+          const rightX = randInt(1, 4);
+          const leftX = rightX + randInt(2, 4);
+          const leftC = nonZero(-10, 10);
+          const rightC = (leftX - rightX) * xAns + leftC;
+          return { mode: "standard", par: 3, rel: "=", left: { x: leftX, c: leftC, group: null }, right: { x: rightX, c: rightC, group: null } };
+        }
+      },
+      {
+        shortTitle: "Distribute + Combine",
+        title: "Stage 5: Distribute & Combine",
+        par: 4,
+        buildWave(w) {
+          if (w === 0) return { mode: "standard", par: 4, rel: "=", left: { x: 0, c: 0, extraX: 2, extraC: 0, group: { mult: 3, x: 1, c: -2 } }, right: { x: 0, c: 19, group: null } };
+          const xAns = nonZero(-4, 5);
+          const mult = randInt(2, 4);
+          const innerC = nonZero(-4, 4);
+          const extraX = randInt(1, 3);
+          const total = (mult + extraX) * xAns + mult * innerC;
+          return { mode: "standard", par: 4, rel: "=", left: { x: 0, c: 0, extraX, extraC: 0, group: { mult, x: 1, c: innerC } }, right: { x: 0, c: total, group: null } };
+        }
+      },
+      {
+        shortTitle: "Dual Distribute",
+        title: "Stage 6: Multi-Step Distribution",
+        par: 4,
+        buildWave(w) {
+          if (w === 0) return { mode: "standard", par: 4, rel: "=", left: { x: 0, c: 0, group: { mult: 4, x: 1, c: -3 } }, right: { x: 2, c: 6, group: null } };
+          const xAns = nonZero(-4, 5);
+          const mult = randInt(3, 5);
+          const innerC = nonZero(-4, 4);
+          const rightX = randInt(1, mult - 1);
+          const rightC = (mult - rightX) * xAns + mult * innerC;
+          return { mode: "standard", par: 4, rel: "=", left: { x: 0, c: 0, group: { mult, x: 1, c: innerC } }, right: { x: rightX, c: rightC, group: null } };
+        }
+      },
+      {
+        shortTitle: "Special Cases",
+        title: "Stage 7: Special Case Diagnostics (∅ vs ∞)",
+        par: 2,
+        buildWave(w) {
+          const isInf = w === 1 ? true : w === 0 ? false : Math.random() < 0.5;
+          const mult = randInt(2, 4);
+          const innerC = nonZero(-5, 5);
+          const rightC = isInf ? mult * innerC : mult * innerC + nonZero(-6, 6);
+          return { mode: "standard", par: 2, rel: "=", left: { x: 0, c: 0, group: { mult, x: 1, c: innerC } }, right: { x: 0, c: rightC, group: null } };
+        }
+      },
+      {
+        shortTitle: "Two-Step Ineq",
+        title: "Stage 8: Two-Step Inequality & Ray",
+        par: 2,
+        buildWave(w) {
+          if (w === 0) return { mode: "standard", par: 2, rel: "<", left: { x: 2, c: 5, group: null }, right: { x: 0, c: 13, group: null } };
+          const xAns = randInt(-6, 6);
+          const a = randInt(2, 5);
+          const b = nonZero(-9, 9);
+          const rel = pick(["<", ">", "≤", "≥"]);
+          return { mode: "standard", par: 2, rel, left: { x: a, c: b, group: null }, right: { x: 0, c: a * xAns + b, group: null } };
+        }
+      },
+      {
+        shortTitle: "Polarity Flip",
+        title: "Stage 9: Negative Inequality Polarity Flip",
+        par: 2,
+        buildWave(w) {
+          if (w === 0) return { mode: "standard", par: 2, rel: "≥", left: { x: -3, c: 4, group: null }, right: { x: 0, c: 19, group: null } };
+          const xAns = randInt(-6, 6);
+          const a = -randInt(2, 5);
+          const b = nonZero(-9, 11);
+          const rel = pick(["<", ">", "≤", "≥"]);
+          return { mode: "standard", par: 2, rel, left: { x: a, c: b, group: null }, right: { x: 0, c: a * xAns + b, group: null } };
+        }
+      },
+      {
+        shortTitle: "Compound AND",
+        title: "Stage 10: Compound Inequality (AND)",
+        par: 2,
+        buildWave(w) {
+          if (w === 0) return { mode: "compound", par: 2, relLeft: "<", relRight: "≤", left: { c: -5 }, center: { x: 2, c: 3 }, right: { c: 11 } };
+          const xCenter = randInt(-3, 3);
+          const spanL = randInt(2, 4);
+          const spanR = randInt(2, 4);
+          const a = randInt(2, 4);
+          const b = nonZero(-6, 6);
+          return {
+            mode: "compound",
+            par: 2,
+            relLeft: pick(["<", "≤"]),
+            relRight: pick(["<", "≤"]),
+            left: { c: a * (xCenter - spanL) + b },
+            center: { x: a, c: b },
+            right: { c: a * (xCenter + spanR) + b }
+          };
+        }
+      },
+      {
+        shortTitle: "Literal Form I",
+        title: "Stage 11: Literal Formulas — Linear & Geometry",
+        par: 2,
+        buildWave(w) {
+          const item = JSON.parse(JSON.stringify(LITERAL_BANK[w % 3]));
+          return { mode: "literal", par: item.steps.length, ...item };
+        }
+      },
+      {
+        shortTitle: "Literal Form II",
+        title: "Stage 12: Literal Formulas — Perimeter & Standard Form",
+        par: 2,
+        buildWave(w) {
+          const item = JSON.parse(JSON.stringify(LITERAL_BANK[3 + (w % 3)]));
+          return { mode: "literal", par: item.steps.length, ...item };
+        }
+      }
+    ];
+
+    /* =========================================================================
+       4. PERSISTENT PROGRESS & 5-POINT BONUS TRACKING
+       ========================================================================= */
+    let stageProgress = JSON.parse(localStorage.getItem("cp_reactor_waves_v1") || "null");
+    if (!Array.isArray(stageProgress) || stageProgress.length !== 12) {
+      stageProgress = Array(12).fill(0);
+    }
+    let totalMw = parseInt(localStorage.getItem("cp_reactor_mw") || "0", 10);
+    let videoReviewed = localStorage.getItem("cp_unit1_video_watched") === "true";
+
+    let currentStageIdx = 0;
+    let currentWaveIdx = 0;
     let state = null;
     let selectedOp = null;
     let termType = "const";
     let moves = 0;
     let chamberStartTime = Date.now();
     let hintUsedThisChamber = false;
-
-    let totalMw = parseInt(localStorage.getItem("cp_reactor_mw") || "0", 10);
     let cleanStreak = 0;
 
     let nlCircle = "open";
@@ -1223,19 +1611,50 @@
     let nlRightCircle = "open";
 
     let lastActivity = Date.now();
-    let activeSeconds = 0;
+    let activeSeconds = parseInt(localStorage.getItem("cp_reactor_secs") || "0", 10);
     ["click", "keydown"].forEach(ev => window.addEventListener(ev, () => { lastActivity = Date.now(); }));
+
+    function updateFocusDisplay() {
+      const mins = Math.floor(activeSeconds / 60);
+      document.getElementById("sessionMins").textContent = `${mins}m`;
+    }
+    updateFocusDisplay();
+
     setInterval(() => {
       if (!document.hidden && Date.now() - lastActivity < 45000) {
         activeSeconds++;
-        const mins = Math.floor(activeSeconds / 60);
-        document.getElementById("sessionMins").textContent = `${mins}m`;
+        updateFocusDisplay();
+        if (activeSeconds % 15 === 0) {
+          localStorage.setItem("cp_reactor_secs", activeSeconds);
+        }
         if (activeSeconds % 60 === 0) {
           const prev = parseInt(localStorage.getItem("cp_active_mins") || "38", 10);
           localStorage.setItem("cp_active_mins", prev + 1);
         }
       }
     }, 1000);
+
+    function getTotalWavesCleared() {
+      return stageProgress.reduce((acc, v) => acc + Math.min(3, v), 0);
+    }
+
+    function getMasteredStagesCount() {
+      return stageProgress.filter(v => v >= 3).length;
+    }
+
+    function calculateBonusBreakdown() {
+      const waves = getTotalWavesCleared();
+      const wavePts = Math.floor(waves / 12); // 0 to 3 pts (1 pt per 12 waves, 3 pts at 36/36)
+      const mwPts = totalMw >= 6500 ? 1 : 0;
+      const vidPts = videoReviewed ? 1 : 0;
+      return {
+        waves,
+        wavePts,
+        mwPts,
+        vidPts,
+        totalPts: wavePts + mwPts + vidPts
+      };
+    }
 
     function getMultiplier() {
       if (cleanStreak >= 6) return 3.0;
@@ -1244,23 +1663,102 @@
       return 1.0;
     }
 
-    function getRankTitle(mw) {
-      if (mw >= 10000) return "Chief Engineer";
-      if (mw >= 5500) return "Containment Lead";
-      if (mw >= 2500) return "Reactor Specialist";
-      if (mw >= 800) return "Field Technician";
+    function getRankTitle(mw, waves) {
+      if (waves >= 36 && mw >= 6500) return "Chief Containment Engineer";
+      if (waves >= 24) return "Senior Reactor Specialist";
+      if (waves >= 12) return "Field Technician";
       return "Cadet";
     }
 
+    function buildVerificationCode() {
+      const b = calculateBonusBreakdown();
+      const mins = Math.floor(activeSeconds / 60);
+      const checksum = ((b.waves * 17 + Math.floor(totalMw / 50) * 13 + b.totalPts * 31 + mins * 7) % 899 + 100);
+      return `U1-${String(b.waves).padStart(2, "0")}W-${totalMw}MW-${b.totalPts}P-${checksum}`;
+    }
+
     function updatePowerHud() {
+      const b = calculateBonusBreakdown();
       document.getElementById("totalMw").textContent = `${totalMw.toLocaleString()} MW`;
-      document.getElementById("rankBadge").textContent = `Rank: ${getRankTitle(totalMw)}`;
+      document.getElementById("totalWaves").textContent = `${b.waves} / 36`;
+      document.getElementById("hudBonusPts").textContent = `${b.totalPts} / 5 pts`;
+
       const mult = getMultiplier();
       const pill = document.getElementById("streakPill");
       document.getElementById("streakMult").textContent = mult === 3.0 ? "3.0x OVERDRIVE" : `${mult.toFixed(1)}x`;
       pill.classList.remove("tier-2", "tier-3");
       if (mult >= 3.0) pill.classList.add("tier-3");
       else if (mult >= 1.5) pill.classList.add("tier-2");
+
+      renderStageSelectOptions();
+      renderMasteryMatrix();
+    }
+
+    function renderStageSelectOptions() {
+      const sel = document.getElementById("chamberSelect");
+      const savedVal = currentStageIdx;
+      sel.innerHTML = "";
+      STAGES.forEach((st, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        const cleared = stageProgress[idx];
+        const badge = cleared >= 3 ? "✅" : `(${cleared}/3)`;
+        opt.textContent = `${badge} ${st.title}`;
+        sel.appendChild(opt);
+      });
+      sel.value = savedVal;
+    }
+
+    function renderMasteryMatrix() {
+      const grid = document.getElementById("matrixGrid");
+      grid.innerHTML = "";
+      STAGES.forEach((st, idx) => {
+        const cleared = stageProgress[idx];
+        const cell = document.createElement("div");
+        cell.className = "matrix-cell" + (cleared >= 3 ? " mastered" : "") + (idx === currentStageIdx ? " current" : "");
+        cell.title = st.title;
+        cell.onclick = () => selectStage(idx);
+        cell.innerHTML = `<span class="c-num">S${idx + 1}</span><span class="c-waves">${cleared}/3</span>`;
+        grid.appendChild(cell);
+      });
+      document.getElementById("stagesMasteredLabel").textContent = `${getMasteredStagesCount()}/12 Stages`;
+    }
+
+    function openBonusModal() {
+      const b = calculateBonusBreakdown();
+      const mins = Math.floor(activeSeconds / 60);
+      document.getElementById("certTotalPts").textContent = `${b.totalPts} / 5 PTS`;
+      document.getElementById("certRankLine").textContent = `Clearance Rank: ${getRankTitle(totalMw, b.waves)}`;
+
+      document.getElementById("tierMasteryPts").textContent = `${b.wavePts} / 3 pts`;
+      document.getElementById("tierMasteryDesc").textContent = `Cleared ${b.waves} / 36 waves across ${getMasteredStagesCount()}/12 stages`;
+      document.getElementById("tierMasteryRow").classList.toggle("unlocked", b.wavePts === 3);
+
+      document.getElementById("tierMwPts").textContent = `${b.mwPts} / 1 pt`;
+      document.getElementById("tierMwDesc").textContent = `Current output: ${totalMw.toLocaleString()} / 6,500 MW`;
+      document.getElementById("tierMwRow").classList.toggle("unlocked", b.mwPts === 1);
+
+      document.getElementById("tierVideoPts").textContent = `${b.vidPts} / 1 pt`;
+      document.getElementById("tierVideoRow").classList.toggle("unlocked", b.vidPts === 1);
+      const vBtn = document.getElementById("videoConfirmBtn");
+      vBtn.textContent = videoReviewed ? "Watched ✓" : "Mark Watched";
+      vBtn.style.borderColor = videoReviewed ? "var(--emerald)" : "var(--cyan)";
+      vBtn.style.color = videoReviewed ? "var(--emerald)" : "var(--cyan)";
+
+      document.getElementById("verifyCode").textContent = buildVerificationCode();
+      document.getElementById("certTelemetry").textContent = `Waves: ${b.waves}/36 • Output: ${totalMw.toLocaleString()} MW • Focus: ${mins}m`;
+      document.getElementById("bonusModal").classList.add("visible");
+    }
+
+    function closeBonusModal() {
+      document.getElementById("bonusModal").classList.remove("visible");
+    }
+
+    function toggleVideoCheck() {
+      videoReviewed = !videoReviewed;
+      localStorage.setItem("cp_unit1_video_watched", videoReviewed ? "true" : "false");
+      updatePowerHud();
+      openBonusModal();
     }
 
     function awardMegawatts(baseMw, isSurge = false) {
@@ -1282,7 +1780,7 @@
       cleanStreak++;
       updatePowerHud();
       sfxStep(cleanStreak);
-      awardMegawatts(100, false);
+      awardMegawatts(75, false);
     }
 
     function resetStreak() {
@@ -1290,91 +1788,46 @@
       updatePowerHud();
     }
 
-    function initSelect() {
-      const sel = document.getElementById("chamberSelect");
-      LEVELS.forEach((lvl, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = lvl.name;
-        sel.appendChild(opt);
-      });
-      updatePowerHud();
-    }
-
-    function buildRandomSpecialChamber(name) {
-      const isInfinite = Math.random() < 0.5;
-      const mult = Math.floor(Math.random() * 3) + 2;
-      const innerC = (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? 1 : -1);
-      const rightC = isInfinite ? mult * innerC : mult * innerC + (Math.floor(Math.random() * 5) + 2);
-      return {
-        name,
-        mode: "standard",
-        par: 2,
-        rel: "=",
-        left: { x: 0, c: 0, group: { mult, x: 1, c: innerC } },
-        right: { x: 0, c: rightC, group: null }
-      };
-    }
-
-    function generateEndlessLevel() {
-      const roll = Math.random();
-      if (roll < 0.18) {
-        return buildRandomSpecialChamber("∞ Endless Procedural Core");
-      }
-      if (roll < 0.36) {
-        const xAns = Math.floor(Math.random() * 7) - 3;
-        const a = Math.floor(Math.random() * 3) + 2;
-        const b = Math.floor(Math.random() * 9) - 4;
-        const span = Math.floor(Math.random() * 4) + 2;
-        const leftVal = a * (xAns - span) + b;
-        const rightVal = a * (xAns + span) + b;
-        return {
-          name: "∞ Endless Procedural Core",
-          mode: "compound",
-          par: 2,
-          relLeft: Math.random() < 0.5 ? "<" : "≤",
-          relRight: Math.random() < 0.5 ? "<" : "≤",
-          left: { c: leftVal },
-          center: { x: a, c: b },
-          right: { c: rightVal }
-        };
-      }
-      const xAns = Math.floor(Math.random() * 11) - 5;
-      const a = (Math.floor(Math.random() * 5) + 2) * (Math.random() < 0.35 ? -1 : 1);
-      const b = Math.floor(Math.random() * 15) - 7;
-      const c = a * xAns + b;
-      const rels = ["=", "=", "<", ">", "≤", "≥"];
-      const rel = rels[Math.floor(Math.random() * rels.length)];
-      return {
-        name: "∞ Endless Procedural Core",
-        mode: "standard",
-        par: 2,
-        rel,
-        left: { x: a, c: b, group: null },
-        right: { x: 0, c, group: null }
-      };
+    /* =========================================================================
+       5. STAGE & WAVE LIFECYCLE
+       ========================================================================= */
+    function selectStage(stageIdx) {
+      currentStageIdx = stageIdx;
+      const savedWaves = stageProgress[stageIdx];
+      currentWaveIdx = savedWaves < 3 ? savedWaves : 0;
+      loadWave(currentStageIdx, currentWaveIdx);
     }
 
     function resetConsoleSelection() {
       selectedOp = null;
       document.querySelectorAll(".op-btn[data-op]").forEach(b => b.classList.remove("active"));
-      const valInput = document.getElementById("valInput");
-      valInput.value = "";
+      document.getElementById("valInput").value = "";
       selectTermType("const");
       document.getElementById("flipCheck").checked = false;
       updatePolarityVisibility();
     }
 
-    function loadLevel(idx) {
-      currentIdx = idx;
-      document.getElementById("chamberSelect").value = idx;
-      const raw = LEVELS[idx];
-      let template;
-      if (raw.endless) template = generateEndlessLevel();
-      else if (raw.randomSpecial) template = buildRandomSpecialChamber(raw.name);
-      else template = JSON.parse(JSON.stringify(raw));
+    function updateWaveStrip() {
+      const stage = STAGES[currentStageIdx];
+      document.getElementById("stageHeading").textContent = stage.title.toUpperCase();
+      const pipsWrap = document.getElementById("wavePips");
+      pipsWrap.innerHTML = "";
+      const cleared = stageProgress[currentStageIdx];
+      for (let i = 0; i < 3; i++) {
+        const span = document.createElement("span");
+        const isDone = i < cleared;
+        const isActive = i === currentWaveIdx;
+        span.className = "wave-pip" + (isDone ? " done" : "") + (isActive ? " active" : "");
+        span.textContent = isDone ? `W${i + 1} ✓` : `WAVE ${i + 1}/3`;
+        pipsWrap.appendChild(span);
+      }
+    }
 
-      state = template;
+    function loadWave(stageIdx, waveIdx) {
+      currentStageIdx = stageIdx;
+      currentWaveIdx = waveIdx;
+      const stage = STAGES[stageIdx];
+      state = stage.buildWave(waveIdx);
       state.literalStepIdx = 0;
       moves = 0;
       chamberStartTime = Date.now();
@@ -1386,6 +1839,8 @@
       document.getElementById("victoryBanner").classList.remove("visible");
       document.getElementById("numberLineLock").classList.remove("visible");
       resetConsoleSelection();
+      updateWaveStrip();
+      updatePowerHud();
 
       const stepList = document.getElementById("stepList");
       stepList.innerHTML = "";
@@ -1410,20 +1865,20 @@
         document.getElementById("literalTargetVar").textContent = state.targetVar;
         document.getElementById("labelLeft").textContent = "Formula Left";
         document.getElementById("labelRight").textContent = "Formula Right";
-        addStepLog("INITIAL FORMULA", `${state.steps[0].left} = ${state.steps[0].right}`);
-        setDrone("cyan", `Rearrange the formula to isolate ${state.targetVar} on one side.`);
+        addStepLog(`WAVE ${waveIdx + 1}/3 FORMULA`, `${state.steps[0].left} = ${state.steps[0].right}`);
+        setDrone("cyan", `Wave ${waveIdx + 1}/3: Rearrange the formula to isolate ${state.targetVar}.`);
       } else if (state.mode === "compound") {
         document.getElementById("labelLeft").textContent = "Lower Bound";
         document.getElementById("labelRight").textContent = "Upper Bound";
         document.getElementById("execBtn").textContent = "EXECUTE ALL 3 CHAMBERS";
-        addStepLog("INITIAL COMPOUND", formatFullEquation());
-        setDrone("cyan", "Isolate x in the center chamber by applying operations across all three chambers.");
+        addStepLog(`WAVE ${waveIdx + 1}/3 COMPOUND`, formatFullEquation());
+        setDrone("cyan", `Wave ${waveIdx + 1}/3: Isolate x in the center chamber across all three parts.`);
       } else {
         document.getElementById("labelLeft").textContent = "Chamber A (Left)";
         document.getElementById("labelRight").textContent = "Chamber B (Right)";
         document.getElementById("execBtn").textContent = "EXECUTE BOTH SIDES";
-        addStepLog("INITIAL STATE", formatFullEquation());
-        setDrone("cyan", "Notice the beam tilt—clear extra terms to bring the core into flat equilibrium.");
+        addStepLog(`WAVE ${waveIdx + 1}/3 INITIAL`, formatFullEquation());
+        setDrone("cyan", `Wave ${waveIdx + 1}/3: Clear extra terms using inverse operations to level the beam.`);
       }
 
       renderState();
@@ -1441,7 +1896,7 @@
     }
 
     /* =========================================================================
-       4. INSTABILITY VISUALIZER (BEAM TILT + STABILITY BAR + POD GLOW)
+       6. INSTABILITY VISUALIZER (BEAM TILT + STABILITY BAR + POD GLOW)
        ========================================================================= */
     function computeSideComplexity(side) {
       if (!side) return 0;
@@ -1665,7 +2120,7 @@
         addStepLog(step.logTag, eqStr);
         if (!nextStep) {
           renderLiteralState();
-          completeLevel(state.finalEq);
+          completeWave(state.finalEq);
         } else {
           setDrone("cyan", `Clean step! Now finish isolating ${state.targetVar}.`);
           renderLiteralState();
@@ -1956,7 +2411,7 @@
       }
       const isIdentity = state.left.c === state.right.c;
       if ((type === "infinite" && isIdentity) || (type === "none" && !isIdentity)) {
-        completeLevel(isIdentity ? "INFINITELY MANY SOLUTIONS (Identity Verified!)" : "NO SOLUTION (Contradiction Verified!)");
+        completeWave(isIdentity ? "INFINITELY MANY SOLUTIONS (Identity Verified!)" : "NO SOLUTION (Contradiction Verified!)");
       } else {
         sfxError();
         resetStreak();
@@ -1999,7 +2454,7 @@
       if (rightSolved && state.rel !== "=") effectiveRel = flipRel(state.rel);
 
       if (state.rel === "=") {
-        completeLevel(`x = ${ansVal}`);
+        completeWave(`x = ${ansVal}`);
       } else {
         document.getElementById("opConsole").style.display = "none";
         document.getElementById("numberLineLock").classList.add("visible");
@@ -2091,7 +2546,7 @@
         const needRClosed = t.rR === "≤";
         if (uL === t.lowVal && uR === t.highVal && (nlLeftCircle === "closed") === needLClosed && (nlRightCircle === "closed") === needRClosed) {
           document.getElementById("numberLineLock").classList.remove("visible");
-          completeLevel(`${t.lowVal} ${t.rL} x ${t.rR} ${t.highVal}`);
+          completeWave(`${t.lowVal} ${t.rL} x ${t.rR} ${t.highVal}`);
         } else {
           sfxError();
           resetStreak();
@@ -2107,7 +2562,7 @@
 
       if (userB === target.val && (nlCircle === "closed") === needClosed && nlDir === needDir) {
         document.getElementById("numberLineLock").classList.remove("visible");
-        completeLevel(`x ${target.rel} ${target.val}`);
+        completeWave(`x ${target.rel} ${target.val}`);
       } else {
         sfxError();
         resetStreak();
@@ -2115,28 +2570,53 @@
       }
     }
 
-    function completeLevel(summaryText) {
+    function completeWave(summaryText) {
       sfxWin();
       updateStabilityVisuals(true);
 
+      const prevCleared = stageProgress[currentStageIdx];
+      const newCleared = Math.max(prevCleared, currentWaveIdx + 1);
+      const isStageMasteredNow = prevCleared < 3 && newCleared === 3;
+      stageProgress[currentStageIdx] = Math.min(3, newCleared);
+      localStorage.setItem("cp_reactor_waves_v1", JSON.stringify(stageProgress));
+
       const elapsedSec = (Date.now() - chamberStartTime) / 1000;
-      const parBonus = moves <= state.par ? 300 : 150;
-      const speedSurge = (!hintUsedThisChamber && elapsedSec <= 25) ? 150 : 0;
-      const totalSurge = awardMegawatts(parBonus + speedSurge, true);
+      const parBonus = moves <= state.par ? 250 : 125;
+      const speedSurge = (!hintUsedThisChamber && elapsedSec <= 25) ? 100 : 0;
+      const stageMasteryBonus = isStageMasteredNow ? 300 : 0;
+      const totalSurge = awardMegawatts(parBonus + speedSurge + stageMasteryBonus, true);
+
+      updateWaveStrip();
+      updatePowerHud();
 
       document.getElementById("opConsole").style.display = "none";
       document.getElementById("literalConsole").classList.remove("visible");
       document.getElementById("victoryBanner").classList.add("visible");
-      document.getElementById("victoryTitle").textContent = `EQUILIBRIUM LOCKED: ${summaryText}`;
+
+      const nextBtn = document.getElementById("nextWaveBtn");
+      if (currentWaveIdx < 2) {
+        document.getElementById("victoryTitle").textContent = `WAVE ${currentWaveIdx + 1}/3 LOCKED: ${summaryText}`;
+        nextBtn.textContent = `LAUNCH WAVE ${currentWaveIdx + 2}/3 →`;
+      } else {
+        document.getElementById("victoryTitle").textContent = `⭐ STAGE ${currentStageIdx + 1} MASTERED (3/3): ${summaryText}`;
+        nextBtn.textContent = currentStageIdx < STAGES.length - 1 ? `NEXT STAGE (${currentStageIdx + 2}/12) →` : "OPEN BONUS CERTIFICATE 🏆";
+      }
+
       document.getElementById("victorySub").textContent =
-        `Moves: ${moves} (Par ${state.par}) • Core Surge: +${totalSurge} MW` +
-        (speedSurge > 0 ? " (Includes Quick-Stabilize Bonus!)" : "");
-      setDrone("emerald", `Reactor stabilized at 100%! ${summaryText} verified.`);
+        `Moves: ${moves} (Par ${state.par}) • Surge: +${totalSurge} MW` +
+        (isStageMasteredNow ? " • +300 MW Stage Mastery Bonus!" : "");
+
+      setDrone("emerald", `Wave ${currentWaveIdx + 1}/3 stabilized! Total certification progress: ${getTotalWavesCleared()}/36 waves.`);
     }
 
-    function nextLevel() {
-      const next = (currentIdx + 1) % LEVELS.length;
-      loadLevel(next);
+    function advanceWaveOrStage() {
+      if (currentWaveIdx < 2) {
+        loadWave(currentStageIdx, currentWaveIdx + 1);
+      } else if (currentStageIdx < STAGES.length - 1) {
+        selectStage(currentStageIdx + 1);
+      } else {
+        openBonusModal();
+      }
     }
 
     function showSmartHint() {
@@ -2144,7 +2624,7 @@
       resetStreak();
       if (state.mode === "compound") {
         if (state.center.c !== 0) {
-          setDrone("amber", "Coach Question: Look at the center chamber. What constant is being added or subtracted next to x, and what inverse operation undoes it?");
+          setDrone("amber", "Coach Question: Look at the center chamber. What constant is next to x, and what inverse operation undoes it across all 3 parts?");
         } else {
           setDrone("amber", "Coach Question: x is multiplied by a coefficient in the center—what inverse operation isolates 1x across all 3 chambers?");
         }
@@ -2166,8 +2646,9 @@
       }
     }
 
-    initSelect();
-    loadLevel(0);
+    // Boot
+    const firstIncomplete = stageProgress.findIndex(v => v < 3);
+    selectStage(firstIncomplete >= 0 ? firstIncomplete : 0);
   </script>
 </body>
 </html>
