@@ -516,14 +516,14 @@ const CURRICULUM_DATA = [
     id: "unit9",
     shortTitle: "Unit 9: Solving Quadratics",
     fullTitle: "UNIT 9: SOLVING QUADRATIC EQUATIONS",
-    status: "LOCKED",
-    locked: true,
+    status: "ACTIVE PLAYBOOK",
+    locked: false,
     sim: {
       title: "ROOT SCANNER: QUADRATIC PROTOCOL",
-      desc: "Solve quadratic trajectories using square roots, the Quadratic Formula, and discriminants.",
+      desc: "Simplify radicals, solve quadratics by square roots and the Quadratic Formula, and decode discriminants across 36 waves.",
       preview: "x = (-b ± √(b² − 4ac)) / 2a",
-      par: "3 Moves",
-      url: "#"
+      par: "36 Waves",
+      url: "games/unit9-rootscanner.html"
     },
     lessons: [
       {
