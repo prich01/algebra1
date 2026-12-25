@@ -252,14 +252,14 @@ const CURRICULUM_DATA = [
     id: "unit5",
     shortTitle: "Unit 5: Systems of Equations",
     fullTitle: "UNIT 5: SOLVING SYSTEMS OF LINEAR EQUATIONS",
-    status: "LOCKED",
-    locked: true,
+    status: "ACTIVE PLAYBOOK",
+    locked: false,
     sim: {
       title: "SYSTEM OVERRIDE: ELIMINATION LAB",
-      desc: "Eliminate variables and pinpoint intersection coordinates to deploy EMP nets.",
+      desc: "Master graphing, substitution, elimination, special systems, and systems of linear inequalities across 36 radar waves.",
       preview: "{ 2x + y = 9 | x − y = 3 }",
-      par: "3 Moves",
-      url: "#"
+      par: "36 Waves",
+      url: "games/unit5-override.html"
     },
     lessons: [
       {
