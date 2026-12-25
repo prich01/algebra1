@@ -379,8 +379,8 @@ const CURRICULUM_DATA = [
     status: "ACTIVE PLAYBOOK",
     locked: false,
     sim: {
-      title: "VAULT CRACKER: DIAMOND FACTOR LOCK",
-      desc: "Expand binomial area boxes, crack product-sum diamond locks, and solve quadratic equations across 36 vault waves.",
+      title: "VAULT CRACKER: AREA MODEL FACTOR LOCK",
+      desc: "Expand binomial area boxes, reverse-factor 2×2 area models, and solve quadratic equations across 36 vault waves.",
       preview: "x² − 5x − 24 = 0",
       par: "36 Waves",
       url: "games/unit7-vaultcracker.html"
@@ -613,5 +613,6 @@ const CURRICULUM_DATA = [
     }
   }
 ];
+```[cite: 20]
 
 
