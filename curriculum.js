@@ -466,7 +466,7 @@ const CURRICULUM_DATA = [
     locked: false,
     sim: {
       title: "ORBITAL LAUNCH: PARABOLA OPS",
-      desc: "Tune standard, vertex, and intercept quadratic forms and compare function families across 36 trajectory waves.",
+      desc: "Master vertex, standard, and intercept forms, axis of symmetry, and domain & range across 36 orbital waves.",
       preview: "f(x) = a(x − h)² + k",
       par: "36 Waves",
       url: "games/unit8-orbital.html"
@@ -474,35 +474,35 @@ const CURRICULUM_DATA = [
     lessons: [
       {
         id: "8.1-8.3",
-        title: "8.1–8.3 - Graphing Quadratics in Standard Form",
-        status: "UPCOMING",
-        duration: "7:15",
+        title: "8.1–8.3 - Graphing f(x) = ax² + bx + c",
+        status: "ACTIVE • TODAY",
+        duration: "6:50",
         videoUrl: "",
-        tip: "Find the Axis of Symmetry first with x = -b / (2a), then plug that x back in to get the vertex!"
+        tip: "Find the axis of symmetry first with x = −b / (2a), then plug x back in to get the vertex!"
       },
       {
         id: "8.4",
-        title: "8.4 - Vertex Form",
+        title: "8.4 - Graphing in Vertex Form",
         status: "UPCOMING",
-        duration: "6:10",
+        duration: "5:55",
         videoUrl: "",
-        tip: "In f(x) = a(x − h)² + k, read the vertex (h, k) directly—flip the sign inside parentheses, keep the sign outside."
+        tip: "In f(x) = a(x − h)² + k, watch the sign inside the parentheses: (x − h) shifts right by h, (x + h) shifts left!"
       },
       {
         id: "8.5",
-        title: "8.5 - Intercept Form",
+        title: "8.5 - Using Intercept Form",
         status: "UPCOMING",
-        duration: "6:25",
+        duration: "6:10",
         videoUrl: "",
-        tip: "In f(x) = a(x − p)(x − q), the x-intercepts are p and q, and the vertex sits halfway between them at x = (p + q) / 2."
+        tip: "In f(x) = a(x − p)(x − q), the x-intercepts are p and q, and the vertex sits halfway between them at x = (p + q)/2."
       },
       {
         id: "8.6",
-        title: "8.6 - Comparing Functions",
+        title: "8.6 - Comparing Linear, Exponential, and Quadratic Functions",
         status: "UPCOMING",
-        duration: "5:50",
+        duration: "5:40",
         videoUrl: "",
-        tip: "Linear = constant 1st differences; Exponential = constant ratio; Quadratic = constant 2nd differences."
+        tip: "Check table differences: constant 1st differences = Linear, constant ratio = Exponential, constant 2nd differences = Quadratic."
       }
     ],
     review: {
@@ -520,7 +520,7 @@ const CURRICULUM_DATA = [
     locked: false,
     sim: {
       title: "ROOT SCANNER: QUADRATIC PROTOCOL",
-      desc: "Simplify radicals, solve quadratics by square roots and the Quadratic Formula, and decode discriminants across 36 waves.",
+      desc: "Master radical simplification, square roots, completing the square, the Quadratic Formula, and discriminants across 36 scanner waves.",
       preview: "x = (-b ± √(b² − 4ac)) / 2a",
       par: "36 Waves",
       url: "games/unit9-rootscanner.html"
@@ -529,7 +529,7 @@ const CURRICULUM_DATA = [
       {
         id: "9.1-9.2",
         title: "9.1–9.2 - Simplifying Radicals and Solving by Graphing",
-        status: "UPCOMING",
+        status: "ACTIVE • TODAY",
         duration: "7:05",
         videoUrl: "",
         tip: "Pull out the largest perfect square factor (4, 9, 16, 25, 36...) when simplifying square roots."
@@ -570,20 +570,20 @@ const CURRICULUM_DATA = [
     id: "unit10",
     shortTitle: "Unit 10: Data Analysis",
     fullTitle: "UNIT 10: DATA ANALYSIS AND DISPLAYS",
-    status: "LOCKED",
-    locked: true,
+    status: "ACTIVE PLAYBOOK",
+    locked: false,
     sim: {
-      title: "SIGNAL DECODED: STATS & DISTRIBUTIONS",
-      desc: "Calibrate box plots, interquartile ranges, and distribution shapes to decode telemetry.",
-      preview: "IQR = Q₃ − Q₁",
-      par: "3 Moves",
-      url: "#"
+      title: "DATA PULSE: STATISTICS PROTOCOL",
+      desc: "Master mean, median, mode, stem-and-leaf plots, histograms, box-and-whisker plots, and distribution skewness across 16 quick waves.",
+      preview: "Mean • Median • Mode • Box Plots",
+      par: "16 Waves",
+      url: "games/unit10-datapulse.html"
     },
     lessons: [
       {
         id: "10.1",
         title: "10.1 - Measures of Center and Variation",
-        status: "UPCOMING",
+        status: "ACTIVE • TODAY",
         duration: "5:50",
         videoUrl: "",
         tip: "Always order the data from least to greatest before finding the median and quartiles!"
@@ -613,6 +613,7 @@ const CURRICULUM_DATA = [
     }
   }
 ];
+
 
 
 
