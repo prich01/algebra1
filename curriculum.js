@@ -376,14 +376,14 @@ const CURRICULUM_DATA = [
     id: "unit7",
     shortTitle: "Unit 7: Polynomials & Factoring",
     fullTitle: "UNIT 7: POLYNOMIAL EQUATIONS AND FACTORING",
-    status: "LOCKED",
-    locked: true,
+    status: "ACTIVE PLAYBOOK",
+    locked: false,
     sim: {
       title: "VAULT CRACKER: DIAMOND FACTOR LOCK",
-      desc: "Expand binomial area models and crack trinomial vaults using product-sum diamond locks.",
+      desc: "Expand binomial area boxes, crack product-sum diamond locks, and solve quadratic equations across 36 vault waves.",
       preview: "x² − 5x − 24 = 0",
-      par: "2 Factors",
-      url: "#"
+      par: "36 Waves",
+      url: "games/unit7-vaultcracker.html"
     },
     lessons: [
       {
@@ -613,4 +613,5 @@ const CURRICULUM_DATA = [
     }
   }
 ];
+
 
