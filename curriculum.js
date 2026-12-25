@@ -322,14 +322,14 @@ const CURRICULUM_DATA = [
     id: "unit6",
     shortTitle: "Unit 6: Exponential Functions",
     fullTitle: "UNIT 6: EXPONENTIAL FUNCTIONS AND SEQUENCES",
-    status: "LOCKED",
-    locked: true,
+    status: "ACTIVE PLAYBOOK",
+    locked: false,
     sim: {
       title: "GENE SPLICE: EXPONENT & GROWTH LAB",
-      desc: "Synthesize exponent laws and model exponential growth and decay curves.",
+      desc: "Synthesize exponent laws, exponential growth and decay models, and geometric sequences across 36 bio-lab waves.",
       preview: "f(x) = a(1 + r)ᵗ",
-      par: "3 Moves",
-      url: "#"
+      par: "36 Waves",
+      url: "games/unit6-genesplice.html"
     },
     lessons: [
       {
