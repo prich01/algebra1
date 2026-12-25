@@ -926,33 +926,31 @@
         }
       },
       {
-        title: "9.1 // Rationalizing the Denominator",
+        title: "9.1 // Simplifying Larger Square Roots (a√b)",
         buildWave(w) {
           const cases = [
-            { num: 6, den: 3, outNum: 2, rad: 3, outDen: 1, text: "2√3" },
-            { num: 10, den: 5, outNum: 2, rad: 5, outDen: 1, text: "2√5" },
-            { num: 3, den: 2, outNum: 3, rad: 2, outDen: 2, text: "(3√2) / 2" },
-            { num: 4, den: 3, outNum: 4, rad: 3, outDen: 3, text: "(4√3) / 3" },
-            { num: 14, den: 7, outNum: 2, rad: 7, outDen: 1, text: "2√7" }
+            { rad: 72, sq: 36, out: 6, rem: 2 },
+            { rad: 98, sq: 49, out: 7, rem: 2 },
+            { rad: 108, sq: 36, out: 6, rem: 3 },
+            { rad: 128, sq: 64, out: 8, rem: 2 },
+            { rad: 147, sq: 49, out: 7, rem: 3 },
+            { rad: 200, sq: 100, out: 10, rem: 2 }
           ];
           const c = cases[(w + randInt(0, 2)) % cases.length];
-          const correct = c.text;
-          const wrong1 = `${c.num}√${c.den}`;
-          const wrong2 = `√${c.num * c.den}`;
-          const wrong3 = `(${c.den}√${c.num}) / ${c.num}`;
-          const choices = [correct, wrong1, wrong2, wrong3].sort(() => Math.random() - 0.5);
           return {
-            inputMode: "choice",
-            choices,
-            correctChoice: correct,
-            tag: "9.1 RATIONALIZE DENOMINATORS",
-            prompt: `Eliminate the radical in the denominator of ${c.num} / √${c.den} by multiplying top and bottom by √${c.den}, then simplify.`,
-            eq1: `Rationalize:   ${c.num} / √${c.den}`,
-            eq2: `Multiply by  √${c.den} / √${c.den}`,
-            formBadge: "SELECT SIMPLIFIED QUOTIENT",
-            displayEq: `${c.num} / √${c.den} = ${correct}`,
-            scope: { type: "radical_tree", radicand: c.den, sq: 1, rem: c.den, out: 1 },
-            hint: `Multiply numerator and denominator by √${c.den}: (${c.num}√${c.den}) / ${c.den}${c.outDen === 1 ? ` simplifies to ${correct}` : ""}.`
+            inputMode: "two_ordered",
+            labels: ["Outside (a)", "Inside (b)"],
+            prefixes: [`√${c.rad}  =  `, " √ ", ""],
+            suffix: "",
+            tag: "9.1 SIMPLIFYING RADICALS",
+            prompt: `Find the largest perfect square factor (36, 49, 64, or 100) inside √${c.rad} to rewrite it in simplest form a√b.`,
+            eq1: `Simplify:   √${c.rad}`,
+            eq2: `${c.rad} = ${c.sq} × ${c.rem}`,
+            formBadge: "SIMPLEST RADICAL FORM: a√b",
+            targets: [c.out, c.rem],
+            displayEq: `${c.out}√${c.rem}`,
+            scope: { type: "radical_tree", radicand: c.rad, sq: c.sq, rem: c.rem, out: c.out },
+            hint: `Split √${c.rad} into √${c.sq} · √${c.rem}. Since √${c.sq} = ${c.out}, the simplest radical form is ${c.out}√${c.rem}.`
           };
         }
       },
