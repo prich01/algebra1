@@ -190,14 +190,14 @@ const CURRICULUM_DATA = [
     id: "unit4",
     shortTitle: "Unit 4: Writing Linear Functions",
     fullTitle: "UNIT 4: WRITING LINEAR FUNCTIONS",
-    status: "LOCKED",
-    locked: true,
+    status: "ACTIVE PLAYBOOK",
+    locked: false,
     sim: {
       title: "INTERCEPT: DRONE PURSUIT",
-      desc: "Write equations in slope-intercept and point-slope form to lock onto moving targets.",
+      desc: "Synthesize slope-intercept, point-slope, parallel/perpendicular, sequence, and piecewise equations across 36 radar waves.",
       preview: "y − y₁ = m(x − x₁)",
-      par: "3 Moves",
-      url: "#"
+      par: "36 Waves",
+      url: "games/unit4-intercept.html"
     },
     lessons: [
       {
@@ -613,3 +613,4 @@ const CURRICULUM_DATA = [
     }
   }
 ];
+
