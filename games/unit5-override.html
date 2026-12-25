@@ -962,7 +962,7 @@
           return {
             inputMode: "coords",
             tag: "5.2 DIRECT SUBSTITUTION",
-            prompt: "Equation 1 already isolates y! Substitute (${fmtLinear(m, b).replace('y = ', '')}) for y in Equation 2, solve for x, then find y.",
+            prompt: `Equation 1 already isolates y! Substitute (${fmtLinear(m, b).replace('y = ', '')}) for y in Equation 2, solve for x, then find y.`,
             eq1: fmtLinear(m, b),
             eq2: fmtStd(a2, b2, c2),
             formBadge: "SOLVE BY SUBSTITUTION: (x, y)",
