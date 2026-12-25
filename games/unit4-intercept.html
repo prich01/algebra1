@@ -1113,22 +1113,22 @@
           const types = [
             {
               kind: "positive",
-              desc: "As thruster fuel increases (x), drone altitude rises steadily (y).",
-              pts: [[-7,-6],[-5,-3],[-4,-4],[-2,-1],[0,1],[2,2],[4,5],[6,6],[8,7]],
+              desc: "Variables tracked: Thruster fuel burn (x) vs. drone climb altitude (y).",
+              pts: [[-7,-6],[-5,-3],[-4,-4],[-2,-1],[0,1],[2,2],[4,5],[6,6],[8,7]].map(([x, y]) => ({ x, y })),
               correct: "Positive Correlation (m > 0)",
               opts: ["Positive Correlation (m > 0)", "Negative Correlation (m < 0)", "No Correlation (m ≈ 0)", "Undefined Vertical Slope"]
             },
             {
               kind: "negative",
-              desc: "As atmospheric drag increases (x), drone airspeed drops steadily (y).",
-              pts: [[-7,7],[-5,5],[-3,4],[-1,2],[1,0],[3,-1],[5,-4],[7,-5],[8,-7]],
+              desc: "Variables tracked: Atmospheric air density (x) vs. drone cruising speed (y).",
+              pts: [[-7,7],[-5,5],[-3,4],[-1,2],[1,0],[3,-1],[5,-4],[7,-5],[8,-7]].map(([x, y]) => ({ x, y })),
               correct: "Negative Correlation (m < 0)",
               opts: ["Negative Correlation (m < 0)", "Positive Correlation (m > 0)", "No Correlation (m ≈ 0)", "Constant Zero Slope (m = 0)"]
             },
             {
               kind: "none",
-              desc: "Drone serial number (x) vs. current battery temperature (y) shows random scatter.",
-              pts: [[-7,5],[-6,-6],[-3,2],[-2,-4],[0,7],[2,-2],[4,4],[6,-5],[8,1]],
+              desc: "Variables tracked: Drone ID serial number (x) vs. ambient wind speed (y).",
+              pts: [[-7,5],[-6,-6],[-3,2],[-2,-4],[0,7],[2,-2],[4,4],[6,-5],[8,1]].map(([x, y]) => ({ x, y })),
               correct: "No Correlation (m ≈ 0)",
               opts: ["No Correlation (m ≈ 0)", "Strong Positive Correlation", "Strong Negative Correlation", "Exact Linear Function"]
             }
@@ -1137,8 +1137,8 @@
           return {
             inputMode: "choice",
             tag: "4.4 SCATTER TELEMETRY ANALYSIS",
-            prompt: `Analyze the sensor scatter plot on the radar: ${sc.desc}`,
-            telemetry: "9 SENSOR PINGS PLOTTED — IDENTIFY CORRELATION TREND",
+            prompt: `Inspect the 9 sensor pings plotted on the radar grid. ${sc.desc}`,
+            telemetry: "9 SENSOR PINGS PLOTTED — DETERMINE CORRELATION TREND",
             formBadge: "SCATTER CORRELATION",
             options: [...sc.opts].sort(() => Math.random() - 0.5),
             correctChoice: sc.correct,
@@ -1498,7 +1498,9 @@
       // Scatter dots (Stages 9-10)
       if (rData.scatter) {
         rData.scatter.forEach(pt => {
-          out += `<circle cx="${toSvgX(pt.x)}" cy="${toSvgY(pt.y)}" r="3.5" fill="#94a3b8" />`;
+          const px = Array.isArray(pt) ? pt[0] : pt.x;
+          const py = Array.isArray(pt) ? pt[1] : pt.y;
+          out += `<circle cx="${toSvgX(px)}" cy="${toSvgY(py)}" r="4.5" fill="#38bdf8" stroke="#050a14" stroke-width="1.2" />`;
         });
       }
 
