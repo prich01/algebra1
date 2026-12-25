@@ -462,14 +462,14 @@ const CURRICULUM_DATA = [
     id: "unit8",
     shortTitle: "Unit 8: Graphing Quadratics",
     fullTitle: "UNIT 8: GRAPHING QUADRATIC FUNCTIONS",
-    status: "LOCKED",
-    locked: true,
+    status: "ACTIVE PLAYBOOK",
+    locked: false,
     sim: {
       title: "ORBITAL LAUNCH: PARABOLA OPS",
-      desc: "Tune vertex, standard, and intercept forms to launch rovers cleanly across canyons.",
+      desc: "Tune standard, vertex, and intercept quadratic forms and compare function families across 36 trajectory waves.",
       preview: "f(x) = a(x − h)² + k",
-      par: "3 Targets",
-      url: "#"
+      par: "36 Waves",
+      url: "games/unit8-orbital.html"
     },
     lessons: [
       {
@@ -613,7 +613,6 @@ const CURRICULUM_DATA = [
     }
   }
 ];
-
 
 
 
