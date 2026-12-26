@@ -333,12 +333,36 @@ const CURRICULUM_DATA = [
     },
     lessons: [
       {
-        id: "6.1",
-        title: "6.1 - Properties of Exponents",
+        id: "6.1a",
+        title: "6.1a - Product Rule",
         status: "UPCOMING",
-        duration: "7:10",
+        duration: "5:00",
         videoUrl: "",
-        tip: "Multiply bases → ADD exponents; Power to a power → MULTIPLY exponents; Negative exponent → flip across the fraction bar!"
+        tip: "When multiplying powers with the same base, keep the base and ADD the exponents: aᵐ · aⁿ = aᵐ⁺ⁿ."
+      },
+      {
+        id: "6.1b",
+        title: "6.1b - Power Rule",
+        status: "UPCOMING",
+        duration: "5:00",
+        videoUrl: "",
+        tip: "When raising a power to a power, keep the base and MULTIPLY the exponents: (aᵐ)ⁿ = aᵐⁿ."
+      },
+      {
+        id: "6.1c",
+        title: "6.1c - Quotient Rule",
+        status: "UPCOMING",
+        duration: "5:00",
+        videoUrl: "",
+        tip: "When dividing powers with the same base, keep the base and SUBTRACT the exponents: aᵐ / aⁿ = aᵐ⁻ⁿ."
+      },
+      {
+        id: "6.1d",
+        title: "6.1d - Negative Exponent Rule",
+        status: "UPCOMING",
+        duration: "5:00",
+        videoUrl: "",
+        tip: "A negative exponent flips the base across the fraction bar to become positive: a⁻ⁿ = 1 / aⁿ."
       },
       {
         id: "6.2",
@@ -613,6 +637,9 @@ const CURRICULUM_DATA = [
     }
   }
 ];
+
+
+
 
 
 
