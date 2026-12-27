@@ -420,19 +420,11 @@ const CURRICULUM_DATA = [
       },
       {
         id: "7.2",
-        title: "7.2 - Multiplying and Dividing Polynomials",
+        title: "7.2 - Multiplying Polynomials: Area Method",
         status: "UPCOMING",
         duration: "6:30",
         videoUrl: "",
-        tip: "Use the Box Method or FOIL so every term in the first polynomial multiplies every term in the second."
-      },
-      {
-        id: "7.3",
-        title: "7.3 - Special Products",
-        status: "UPCOMING",
-        duration: "5:45",
-        videoUrl: "",
-        tip: "(a + b)(a − b) = a² − b², and (a + b)² = a² + 2ab + b²—don't forget the middle 2ab term!"
+        tip: "Set up the Box (Area Model) so every term along the top multiplies every term along the side, then combine like terms on the diagonals."
       },
       {
         id: "7.4",
@@ -459,20 +451,12 @@ const CURRICULUM_DATA = [
         tip: "Always check for a GCF first! Then find two numbers that multiply to a · c and add to b."
       },
       {
-        id: "7.7",
-        title: "7.7 - Factoring Special Products",
-        status: "UPCOMING",
-        duration: "5:50",
-        videoUrl: "",
-        tip: "Spot Difference of Two Squares: a² − b² = (a + b)(a − b)."
-      },
-      {
         id: "7.8",
-        title: "7.8 - Factoring Polynomials Completely",
+        title: "7.8 - Factoring by Grouping",
         status: "UPCOMING",
         duration: "6:45",
         videoUrl: "",
-        tip: "Step 1: Factor out the GCF. Step 2: Check for Difference of Squares or trinomial factoring. Step 3: Factor by grouping if 4 terms."
+        tip: "Group the four terms into two pairs, factor out the GCF from each pair, and factor out the matching binomial."
       }
     ],
     review: {
@@ -637,6 +621,7 @@ const CURRICULUM_DATA = [
     }
   }
 ];
+
 
 
 
