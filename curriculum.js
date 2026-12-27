@@ -613,12 +613,20 @@ const CURRICULUM_DATA = [
         tip: "Every section of a box-and-whisker plot holds 25% of the data, no matter how wide or narrow it looks."
       },
       {
-        id: "10.3-10.4",
-        title: "10.3–10.4 - Shapes of Distributions / Choosing a Data Display",
+        id: "10.3",
+        title: "10.3 - Shapes of Distributions",
+        status: "UPCOMING",
+        duration: "5:45",
+        videoUrl: "",
+        tip: "Symmetric data → use Mean & Standard Deviation; Skewed data → use Median & IQR."
+      },
+      {
+        id: "10.4",
+        title: "10.4 - Stem and Leaf Plots and Histograms / Choosing a Data Display",
         status: "UPCOMING",
         duration: "6:15",
         videoUrl: "",
-        tip: "Symmetric data → use Mean & Standard Deviation; Skewed data → use Median & IQR."
+        tip: "Always include a Key on stem-and-leaf plots, and make sure histogram bars touch with equal interval widths."
       }
     ],
     review: {
@@ -629,6 +637,19 @@ const CURRICULUM_DATA = [
     }
   }
 ];
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
