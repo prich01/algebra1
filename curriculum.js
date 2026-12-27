@@ -535,12 +535,20 @@ const CURRICULUM_DATA = [
     },
     lessons: [
       {
-        id: "9.1-9.2",
-        title: "9.1–9.2 - Simplifying Radicals and Solving by Graphing",
+        id: "9.1",
+        title: "9.1 - Simplifying Radicals",
         status: "ACTIVE • TODAY",
-        duration: "7:05",
+        duration: "5:30",
         videoUrl: "",
         tip: "Pull out the largest perfect square factor (4, 9, 16, 25, 36...) when simplifying square roots."
+      },
+      {
+        id: "9.2",
+        title: "9.2 - Solving by Graphing",
+        status: "UPCOMING",
+        duration: "6:15",
+        videoUrl: "",
+        tip: "Set the quadratic equation equal to 0 first, then find the x-intercepts (zeros/roots) where the parabola crosses the x-axis."
       },
       {
         id: "9.3",
@@ -621,6 +629,15 @@ const CURRICULUM_DATA = [
     }
   }
 ];
+
+
+
+
+
+
+
+
+
 
 
 
