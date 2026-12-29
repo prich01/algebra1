@@ -1752,7 +1752,7 @@
         gymPaused = false;
         const pauseBtn = document.getElementById("gymPauseBtn");
         if (pauseBtn) pauseBtn.textContent = "⏸ Pause Drill";
-        startFactTimer();
+        resetFactTimerIdle();
         setTimeout(() => document.getElementById("gymAnswerInput")?.focus(), 50);
       } else {
         if (desmosBtn) {
@@ -1933,7 +1933,8 @@
     let gymRetryQueue = [];
     let gymPaused = false;
 
-    // Per-fact timer state
+    // Per-fact timer state (starts after student submits their first answer)
+    let gymArmed = false;
     let factStartTime = 0;
     let factTicker = null;
 
@@ -1995,6 +1996,7 @@
             return;
           }
           stopBossCheck();
+          resetFactTimerIdle();
           currentBeltIdx = idx;
           gymRetryQueue = [];
           buildMultGrid();
@@ -2080,10 +2082,32 @@
       factTicker = null;
     }
 
+    function resetFactTimerIdle() {
+      stopFactTimer();
+      gymArmed = false;
+      const fillBar = document.getElementById("fluencyFillBar");
+      const zoneLabel = document.getElementById("fluencyZoneLabel");
+      const clockText = document.getElementById("fluencyClockText");
+      if (fillBar) {
+        fillBar.style.width = "100%";
+        fillBar.style.background = "var(--emerald)";
+      }
+      if (zoneLabel) {
+        zoneLabel.textContent = "⚡ READY — TYPE FIRST ANSWER TO START CLOCK";
+        zoneLabel.style.color = "var(--cyan)";
+      }
+      if (clockText) {
+        clockText.textContent = "5.0s";
+      }
+    }
+
     function startFactTimer() {
       stopFactTimer();
       const gymActive = document.getElementById("view-gym")?.classList.contains("active");
-      if (!gymActive || gymPaused) return;
+      if (!gymActive || gymPaused || !gymArmed) {
+        if (!gymArmed && !gymPaused) resetFactTimerIdle();
+        return;
+      }
 
       factStartTime = performance.now();
       const fillBar = document.getElementById("fluencyFillBar");
@@ -2142,7 +2166,7 @@
         if (btn) btn.textContent = "⏸ Pause Drill";
         if (inp) { inp.disabled = false; inp.focus(); }
         setGymFeedback("Beat the 5.0s bar twice on a fact to lock Emerald Green!", "var(--text-muted)");
-        startFactTimer();
+        resetFactTimerIdle();
       }
     }
 
@@ -2202,8 +2226,9 @@
       const val = parseInt(inp.value, 10);
       if (isNaN(val)) return;
 
-      const elapsed = performance.now() - factStartTime;
+      const elapsed = gymArmed ? (performance.now() - factStartTime) : 0;
       const isFast = elapsed <= FLUENCY_LIMIT_MS;
+      gymArmed = true;
       const isCorrect = val === gymA * gymB;
       const r = gymA, c = gymB;
       const key = `${r}-${c}`;
@@ -2312,6 +2337,7 @@
       const pauseBtn = document.getElementById("gymPauseBtn");
       if (pauseBtn) pauseBtn.textContent = "⏸ Pause Drill";
 
+      gymArmed = true;
       bossActive = true;
       bossSeconds = 45;
       bossCorrectCount = 0;
