@@ -791,7 +791,7 @@
 
     .gym-arena {
       display: grid;
-      grid-template-columns: 310px 1fr;
+      grid-template-columns: 325px 1fr;
       gap: 1.15rem;
       align-items: start;
     }
@@ -813,19 +813,49 @@
       font-weight: 900;
       color: var(--gold);
       font-family: var(--font-mono);
-      margin: 0.65rem 0;
+      margin: 0.55rem 0 0.45rem 0;
       letter-spacing: 0.03em;
+    }
+
+    .fluency-meter-wrap {
+      margin: 0.45rem auto 0.75rem auto;
+      max-width: 240px;
+    }
+
+    .fluency-meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .fluency-track {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .fluency-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--emerald);
+      transition: width 0.08s linear, background-color 0.15s ease;
     }
 
     .gym-answer-form {
       display: flex;
       gap: 0.5rem;
       justify-content: center;
-      margin: 0.75rem 0;
+      margin: 0.65rem 0;
     }
 
     .gym-answer-input {
-      width: 115px;
+      width: 120px;
       background: var(--bg-deep);
       border: 2px solid var(--cyan);
       border-radius: 9px;
@@ -843,17 +873,44 @@
     }
 
     .gym-feedback {
-      min-height: 1.35rem;
-      font-size: 0.8rem;
+      min-height: 2.1rem;
+      font-size: 0.79rem;
       font-weight: 800;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
+      line-height: 1.35;
     }
 
     .gym-mini-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+
+    .btn-boss-check {
+      width: 100%;
       margin-top: 0.85rem;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #09111e;
+      border: none;
+      border-radius: 9px;
+      padding: 0.65rem 0.9rem;
+      font-weight: 900;
+      font-size: 0.8rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.28);
+      transition: transform 0.14s, opacity 0.14s;
+    }
+
+    .btn-boss-check:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-boss-check:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .gym-legend {
@@ -894,24 +951,15 @@
       color: var(--text-muted);
       font-weight: 800;
       font-size: 0.72rem;
-      cursor: pointer;
       display: grid;
       place-items: center;
       transition: all 0.14s;
       user-select: none;
     }
 
-    .grid-cell:hover:not(.header-cell) {
-      border-color: var(--cyan);
-      color: #fff;
-      transform: scale(1.06);
-      z-index: 2;
-    }
-
     .grid-cell.header-cell {
       background: rgba(250, 204, 21, 0.14);
       color: var(--gold);
-      cursor: default;
       font-size: 0.75rem;
     }
 
@@ -935,11 +983,6 @@
       background: rgba(244, 63, 94, 0.24);
       border-color: rgba(244, 63, 94, 0.7);
       color: #fda4af;
-    }
-
-    .grid-cell.active-target {
-      box-shadow: 0 0 0 2px var(--cyan), 0 0 14px var(--cyan);
-      color: #fff;
     }
 
     .grid-cell.flash-good { background: var(--emerald) !important; color: #051b0e !important; }
@@ -1400,18 +1443,18 @@
         <div class="gym-top-bar">
           <div>
             <div class="panel-title" style="margin-bottom: 0.2rem;">
-              <span>Foundations Gym // 12×12 Multiplication Mastery</span>
+              <span>Foundations Gym // Timed Automaticity Matrix</span>
             </div>
             <p style="font-size: 0.8rem; color: var(--text-muted);">
-              Type the product (or click its tile on the 12×12 matrix). Master each belt to unlock the next!
+              Type the product within <strong>3.5 seconds</strong> to lock Emerald Mastery. Calculator is locked during Gym drills.
             </p>
           </div>
           <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
             <div class="gym-mastery-badge">
-              <span style="color: var(--cyan);">MASTERY:</span>
+              <span style="color: var(--cyan);">12×12 MASTERY:</span>
               <span id="gymMasteryCount" style="color: var(--gold);">0 / 144 (0%)</span>
             </div>
-            <button class="btn-signin" onclick="startGymRound()">60s Speed Check</button>
+            <button class="btn-signin" id="gymPauseBtn" onclick="toggleGymPause()">⏸ Pause Drill</button>
           </div>
         </div>
 
@@ -1420,45 +1463,59 @@
         <div class="gym-arena">
           <div class="gym-prompt-card">
             <div style="font-size: 0.7rem; font-weight: 800; color: var(--cyan); letter-spacing: 0.06em; text-transform: uppercase;" id="gymBeltLabel">
-              BELT 1: FOUNDATIONS (2s, 5s, 10s)
+              BELT 1: 1s, 2s, 5s, 10s
             </div>
             <div class="gym-prompt-eq" id="gymTargetEq">6 × 5 = ?</div>
 
+            <div class="fluency-meter-wrap">
+              <div class="fluency-meter-top">
+                <span id="fluencyZoneLabel" style="color: var(--emerald);">⚡ AUTOMATICITY WINDOW</span>
+                <span id="fluencyClockText" style="color: var(--text-main);">3.5s</span>
+              </div>
+              <div class="fluency-track">
+                <div class="fluency-fill" id="fluencyFillBar"></div>
+              </div>
+            </div>
+
             <form class="gym-answer-form" id="gymAnswerForm" onsubmit="submitGymTypedAnswer(event)">
               <input type="number" id="gymAnswerInput" class="gym-answer-input" placeholder="?" autocomplete="off" />
-              <button type="submit" class="btn-signin" style="padding: 0.55rem 1rem; font-size: 0.9rem;">Check</button>
+              <button type="submit" class="btn-signin" style="padding: 0.55rem 1rem; font-size: 0.9rem;">Enter</button>
             </form>
 
             <div class="gym-feedback" id="gymFeedback" style="color: var(--text-muted);">
-              Type answer & press Enter, or click the matching square →
+              Beat the 3.5s bar twice on a fact to lock Emerald Green!
             </div>
 
             <div class="gym-mini-stats">
               <div class="stat-box">
-                <span>Streak</span>
+                <span>Fast Streak</span>
                 <strong id="gymStreak">0</strong>
               </div>
               <div class="stat-box">
-                <span>Belt Progress</span>
+                <span>Belt Mastery</span>
                 <strong id="gymBeltPct">0%</strong>
               </div>
               <div class="stat-box">
-                <span>Blitz Timer</span>
-                <strong id="gymTimer" style="color: var(--cyan);">OPEN</strong>
+                <span>Boss Check</span>
+                <strong id="gymTimer" style="color: var(--cyan);">READY</strong>
               </div>
             </div>
 
-            <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.85rem; line-height: 1.4;">
-              Answer any fact cleanly <strong>twice</strong> to lock it Emerald Green. Every 5 newly mastered facts adds <strong>+1 Bonus Min</strong>!
+            <button type="button" class="btn-boss-check" id="bossCheckBtn" onclick="startBossCheck()">
+              🔥 Start 30s Belt Boss Check (12/12 to Unlock Next)
+            </button>
+
+            <p style="font-size: 0.71rem; color: var(--text-muted); margin-top: 0.75rem; line-height: 1.4;">
+              <strong>Anti-Cheat Rules:</strong> Answers slower than 3.5s only earn Gold (Learning) and cannot lock Emerald Mastery. Pass the 30s Boss Check (12 fast solves, 0 misses) to unlock the next belt.
             </p>
           </div>
 
           <div>
             <div class="gym-legend">
               <span><i class="legend-dot" style="background: var(--bg-card); border: 1px solid var(--border-subtle);"></i>Untested</span>
-              <span><i class="legend-dot" style="background: rgba(250, 204, 21, 0.35); border: 1px solid var(--gold);"></i>1× Solved (Learning)</span>
-              <span><i class="legend-dot" style="background: rgba(34, 197, 94, 0.45); border: 1px solid var(--emerald);"></i>2× Mastered</span>
-              <span><i class="legend-dot" style="background: rgba(244, 63, 94, 0.4); border: 1px solid var(--rose);"></i>Review Needed</span>
+              <span><i class="legend-dot" style="background: rgba(250, 204, 21, 0.35); border: 1px solid var(--gold);"></i>Learning (Slow or 1× Fast)</span>
+              <span><i class="legend-dot" style="background: rgba(34, 197, 94, 0.45); border: 1px solid var(--emerald);"></i>Mastered (2× ≤ 3.5s)</span>
+              <span><i class="legend-dot" style="background: rgba(244, 63, 94, 0.4); border: 1px solid var(--rose);"></i>Missed / Timed Out</span>
             </div>
             <div class="mult-grid" id="multGrid"></div>
           </div>
@@ -1682,6 +1739,31 @@
       document.querySelectorAll(".view-section").forEach(sec => {
         sec.classList.toggle("active", sec.id === `view-${viewName}`);
       });
+
+      const desmosBtn = document.getElementById("desmosToggleBtn");
+      if (viewName === "gym") {
+        toggleDesmosDrawer(false);
+        if (desmosBtn) {
+          desmosBtn.disabled = true;
+          desmosBtn.style.opacity = "0.45";
+          desmosBtn.style.cursor = "not-allowed";
+          desmosBtn.title = "Desmos is locked during Foundations Gym drills";
+        }
+        gymPaused = false;
+        const pauseBtn = document.getElementById("gymPauseBtn");
+        if (pauseBtn) pauseBtn.textContent = "⏸ Pause Drill";
+        startFactTimer();
+        setTimeout(() => document.getElementById("gymAnswerInput")?.focus(), 50);
+      } else {
+        if (desmosBtn) {
+          desmosBtn.disabled = false;
+          desmosBtn.style.opacity = "1";
+          desmosBtn.style.cursor = "pointer";
+          desmosBtn.title = "";
+        }
+        stopFactTimer();
+        stopBossCheck();
+      }
     }
 
     function renderUnitRibbon() {
@@ -1839,13 +1921,27 @@
       { id: 5, name: "Black Belt: Full 12×12", factors: [1,2,3,4,5,6,7,8,9,10,11,12] }
     ];
 
-    // masteryMap stores { "r-c": status } where status: 0=untested, 1=learning (1x), 2=mastered (2x), -1=missed
+    const FLUENCY_LIMIT_MS = 3500; // 3.5 seconds for automaticity credit
+    const HARD_TIMEOUT_MS = 7000;  // 7.0 seconds before auto-miss
+
+    // masteryMap stores { "r-c": status } where 0=untested, 1=learning, 2=mastered (2x fast), -1=missed
     let masteryMap = JSON.parse(localStorage.getItem("cp_mult_mastery") || "{}");
+    let unlockedBelts = JSON.parse(localStorage.getItem("cp_unlocked_belts") || "[0]");
     let currentBeltIdx = 0;
     let gymA = 5, gymB = 6;
     let gymStreak = 0;
     let gymRetryQueue = [];
-    let gymSeconds = 0, gymTimerInterval = null, gymBlitzScore = 0;
+    let gymPaused = false;
+
+    // Per-fact timer state
+    let factStartTime = 0;
+    let factTicker = null;
+
+    // 30s Boss Check state
+    let bossActive = false;
+    let bossSeconds = 30;
+    let bossCorrectCount = 0;
+    let bossInterval = null;
 
     function getBeltFacts(beltIdx) {
       const belt = GYM_BELTS[beltIdx];
@@ -1868,8 +1964,14 @@
 
     function isBeltUnlocked(beltIdx) {
       if (beltIdx === 0) return true;
-      const prev = getBeltMasteryStats(beltIdx - 1);
-      return prev.pct >= 80;
+      if (unlockedBelts.includes(beltIdx)) return true;
+      // Also auto-unlock if previous belt reached 85% mastery
+      if (getBeltMasteryStats(beltIdx - 1).pct >= 85) {
+        unlockedBelts.push(beltIdx);
+        localStorage.setItem("cp_unlocked_belts", JSON.stringify(unlockedBelts));
+        return true;
+      }
+      return false;
     }
 
     function saveMastery() {
@@ -1889,9 +1991,10 @@
         btn.innerHTML = `${icon} ${belt.name} <span style="opacity:0.8;">(${stats.pct}%)</span>`;
         btn.onclick = () => {
           if (!unlocked) {
-            setGymFeedback(`Reach 80% mastery on ${GYM_BELTS[idx - 1].name} to unlock!`, "var(--gold)");
+            setGymFeedback(`Pass the ${GYM_BELTS[idx - 1].name} Boss Check (or hit 85% mastery) to unlock!`, "var(--gold)");
             return;
           }
+          stopBossCheck();
           currentBeltIdx = idx;
           gymRetryQueue = [];
           buildMultGrid();
@@ -1904,7 +2007,20 @@
       document.getElementById("gymMasteryCount").textContent = `${overall.mastered} / 144 (${overall.pct}%)`;
       const curStats = getBeltMasteryStats(currentBeltIdx);
       document.getElementById("gymBeltPct").textContent = `${curStats.pct}%`;
-      document.getElementById("gymBeltLabel").textContent = GYM_BELTS[currentBeltIdx].name.toUpperCase();
+      document.getElementById("gymBeltLabel").textContent = bossActive
+        ? `🔥 BOSS CHECK: ${GYM_BELTS[currentBeltIdx].name.toUpperCase()} (${bossCorrectCount}/12)`
+        : GYM_BELTS[currentBeltIdx].name.toUpperCase();
+
+      const bossBtn = document.getElementById("bossCheckBtn");
+      if (bossBtn) {
+        if (currentBeltIdx >= GYM_BELTS.length - 1) {
+          bossBtn.textContent = "👑 Black Belt 30s Speed Gauntlet";
+        } else if (isBeltUnlocked(currentBeltIdx + 1)) {
+          bossBtn.textContent = `✅ Next Belt Unlocked! (Replay 30s Boss Check)`;
+        } else {
+          bossBtn.textContent = `🔥 30s Belt Boss Check (12 Fast Solves to Unlock Next)`;
+        }
+      }
     }
 
     function buildMultGrid() {
@@ -1915,8 +2031,7 @@
 
       for (let r = 0; r <= 12; r++) {
         for (let c = 0; c <= 12; c++) {
-          const cell = document.createElement("button");
-          cell.type = "button";
+          const cell = document.createElement("div");
           cell.className = "grid-cell";
           if (r === 0 && c === 0) {
             cell.classList.add("header-cell");
@@ -1946,19 +2061,10 @@
             } else {
               cell.textContent = inBelt ? "•" : "";
             }
-
-            cell.onclick = () => handleGridTileClick(r, c, cell);
           }
           grid.appendChild(cell);
         }
       }
-      highlightCurrentTargetTile();
-    }
-
-    function highlightCurrentTargetTile() {
-      document.querySelectorAll("#multGrid .active-target").forEach(el => el.classList.remove("active-target"));
-      const targetCell = document.querySelector(`#multGrid .grid-cell[data-r="${gymA}"][data-c="${gymB}"]`);
-      if (targetCell) targetCell.classList.add("active-target");
     }
 
     function setGymFeedback(msg, color) {
@@ -1969,13 +2075,109 @@
       }
     }
 
+    function stopFactTimer() {
+      clearInterval(factTicker);
+      factTicker = null;
+    }
+
+    function startFactTimer() {
+      stopFactTimer();
+      const gymActive = document.getElementById("view-gym")?.classList.contains("active");
+      if (!gymActive || gymPaused) return;
+
+      factStartTime = performance.now();
+      const fillBar = document.getElementById("fluencyFillBar");
+      const zoneLabel = document.getElementById("fluencyZoneLabel");
+      const clockText = document.getElementById("fluencyClockText");
+
+      factTicker = setInterval(() => {
+        if (gymPaused) return;
+        const elapsed = performance.now() - factStartTime;
+        const remainingHard = Math.max(0, (HARD_TIMEOUT_MS - elapsed) / 1000);
+
+        if (elapsed <= FLUENCY_LIMIT_MS) {
+          const pct = Math.max(0, 100 - (elapsed / FLUENCY_LIMIT_MS) * 100);
+          if (fillBar) {
+            fillBar.style.width = `${pct}%`;
+            fillBar.style.background = "var(--emerald)";
+          }
+          if (zoneLabel) {
+            zoneLabel.textContent = "⚡ AUTOMATICITY WINDOW";
+            zoneLabel.style.color = "var(--emerald)";
+          }
+          if (clockText) {
+            clockText.textContent = `${((FLUENCY_LIMIT_MS - elapsed) / 1000).toFixed(1)}s`;
+          }
+        } else if (elapsed < HARD_TIMEOUT_MS) {
+          const gracePct = Math.max(0, 100 - ((elapsed - FLUENCY_LIMIT_MS) / (HARD_TIMEOUT_MS - FLUENCY_LIMIT_MS)) * 100);
+          if (fillBar) {
+            fillBar.style.width = `${gracePct}%`;
+            fillBar.style.background = "var(--gold)";
+          }
+          if (zoneLabel) {
+            zoneLabel.textContent = "🐢 OVERTIME (GOLD CREDIT ONLY)";
+            zoneLabel.style.color = "var(--gold)";
+          }
+          if (clockText) {
+            clockText.textContent = `${remainingHard.toFixed(1)}s`;
+          }
+        } else {
+          // Time ran out completely -> count as a miss
+          stopFactTimer();
+          handleFactTimeout();
+        }
+      }, 80);
+    }
+
+    function toggleGymPause() {
+      gymPaused = !gymPaused;
+      const btn = document.getElementById("gymPauseBtn");
+      const inp = document.getElementById("gymAnswerInput");
+      if (gymPaused) {
+        stopFactTimer();
+        if (btn) btn.textContent = "▶ Resume Drill";
+        if (inp) inp.disabled = true;
+        setGymFeedback("⏸ Drill paused. Click Resume when ready!", "var(--cyan)");
+      } else {
+        if (btn) btn.textContent = "⏸ Pause Drill";
+        if (inp) { inp.disabled = false; inp.focus(); }
+        setGymFeedback("Beat the 3.5s bar twice on a fact to lock Emerald Green!", "var(--text-muted)");
+        startFactTimer();
+      }
+    }
+
+    function handleFactTimeout() {
+      const r = gymA, c = gymB;
+      gymStreak = 0;
+      document.getElementById("gymStreak").textContent = "0";
+      masteryMap[`${r}-${c}`] = -1;
+      saveMastery();
+
+      gymRetryQueue.push([r, c]);
+      if (r !== c) gymRetryQueue.push([c, r]);
+
+      if (bossActive) {
+        stopBossCheck();
+        setGymFeedback(`💥 BOSS CHECK FAILED — Time ran out on ${r} × ${c} = ${r * c}!`, "#fda4af");
+      } else {
+        setGymFeedback(`⏰ Too slow! ${r} × ${c} = ${r * c} (Queued for retry)`, "#fda4af");
+      }
+
+      buildMultGrid();
+      const cell = document.querySelector(`#multGrid .grid-cell[data-r="${r}"][data-c="${c}"]`);
+      if (cell) {
+        cell.classList.add("flash-bad");
+        setTimeout(() => cell.classList.remove("flash-bad"), 450);
+      }
+      setTimeout(() => nextGymTarget(), 950);
+    }
+
     function nextGymTarget() {
       renderGymBelts();
       if (gymRetryQueue.length > 0 && Math.random() < 0.45) {
         [gymA, gymB] = gymRetryQueue.shift();
       } else {
         const facts = getBeltFacts(currentBeltIdx);
-        // Prioritize unmastered facts (status < 2)
         const unmastered = facts.filter(([r, c]) => (masteryMap[`${r}-${c}`] || 0) < 2);
         const pool = unmastered.length > 0 ? unmastered : facts;
         const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -1985,42 +2187,88 @@
 
       document.getElementById("gymTargetEq").textContent = `${gymA} × ${gymB} = ?`;
       const inp = document.getElementById("gymAnswerInput");
-      if (inp) {
+      if (inp && !gymPaused) {
+        inp.disabled = false;
         inp.value = "";
         inp.focus();
       }
-      highlightCurrentTargetTile();
+      startFactTimer();
     }
 
-    function recordFactResult(r, c, isCorrect, clickedCell) {
+    function submitGymTypedAnswer(e) {
+      e.preventDefault();
+      if (gymPaused) return;
+      const inp = document.getElementById("gymAnswerInput");
+      const val = parseInt(inp.value, 10);
+      if (isNaN(val)) return;
+
+      const elapsed = performance.now() - factStartTime;
+      const isFast = elapsed <= FLUENCY_LIMIT_MS;
+      const isCorrect = val === gymA * gymB;
+      const r = gymA, c = gymB;
       const key = `${r}-${c}`;
       const prev = masteryMap[key] || 0;
 
+      stopFactTimer();
+
       if (isCorrect) {
-        gymStreak++;
-        if (gymTimerInterval) gymBlitzScore++;
-        document.getElementById("gymStreak").textContent = gymStreak;
+        if (isFast) {
+          gymStreak++;
+          document.getElementById("gymStreak").textContent = gymStreak;
+          const nextStatus = Math.min(2, Math.max(1, prev + 1));
+          masteryMap[key] = nextStatus;
+          saveMastery();
 
-        const nextStatus = Math.min(2, Math.max(1, prev + 1));
-        masteryMap[key] = nextStatus;
-        saveMastery();
-
-        if (prev < 2 && nextStatus === 2) {
-          const totalMastered = getBeltMasteryStats(5).mastered;
-          if (totalMastered % 5 === 0) {
-            activeMinutes++;
-            updateHUD();
+          if (prev < 2 && nextStatus === 2) {
+            const totalMastered = getBeltMasteryStats(5).mastered;
+            if (totalMastered % 5 === 0) {
+              activeMinutes++;
+              updateHUD();
+            }
+            setGymFeedback(`🏆 MASTERED (${(elapsed / 1000).toFixed(1)}s)! ${r} × ${c} = ${r * c} locked!`, "#4ade80");
+          } else {
+            setGymFeedback(`⚡ Fast (${(elapsed / 1000).toFixed(1)}s)! ${r} × ${c} = ${r * c} (1 more fast solve to lock)`, "var(--cyan)");
           }
-          setGymFeedback(`🏆 MASTERED! ${r} × ${c} = ${r * c} locked in!`, "#4ade80");
+
+          if (bossActive) {
+            bossCorrectCount++;
+            if (bossCorrectCount >= 12) {
+              const nextBelt = Math.min(GYM_BELTS.length - 1, currentBeltIdx + 1);
+              if (!unlockedBelts.includes(nextBelt)) {
+                unlockedBelts.push(nextBelt);
+                localStorage.setItem("cp_unlocked_belts", JSON.stringify(unlockedBelts));
+              }
+              activeMinutes += 2;
+              updateHUD();
+              stopBossCheck();
+              buildMultGrid();
+              renderGymBelts();
+              setGymFeedback(`🎉 BOSS DEFEATED! ${GYM_BELTS[nextBelt].name} Unlocked (+2 Bonus Mins)!`, "#4ade80");
+              nextGymTarget();
+              return;
+            }
+          }
         } else {
-          setGymFeedback(`✅ Correct! ${r} × ${c} = ${r * c} (1 more to lock mastery)`, "var(--cyan)");
+          // Correct, but slower than 3.5s -> Gold learning only, does NOT advance to Emerald 2
+          gymStreak = 0;
+          document.getElementById("gymStreak").textContent = "0";
+          if (prev < 1) {
+            masteryMap[key] = 1;
+            saveMastery();
+          }
+          if (bossActive) {
+            stopBossCheck();
+            setGymFeedback(`🐢 Too slow for Boss Check (${(elapsed / 1000).toFixed(1)}s > 3.5s)! Boss Check reset.`, "var(--gold)");
+          } else {
+            setGymFeedback(`🟡 Right (${(elapsed / 1000).toFixed(1)}s), but answer under 3.5s to lock Emerald Mastery!`, "var(--gold)");
+          }
         }
 
         buildMultGrid();
-        const cell = clickedCell || document.querySelector(`#multGrid .grid-cell[data-r="${r}"][data-c="${c}"]`);
+        const cell = document.querySelector(`#multGrid .grid-cell[data-r="${r}"][data-c="${c}"]`);
         if (cell) {
           cell.classList.add("flash-good");
-          setTimeout(() => cell.classList.remove("flash-good"), 320);
+          setTimeout(() => cell.classList.remove("flash-good"), 300);
         }
         nextGymTarget();
       } else {
@@ -2029,54 +2277,57 @@
         masteryMap[key] = -1;
         saveMastery();
 
-        // Spaced repetition: queue this fact and its twin back in
         gymRetryQueue.push([r, c]);
         if (r !== c) gymRetryQueue.push([c, r]);
 
-        setGymFeedback(`❌ Not quite — remember ${r} × ${c} = ${r * c}. Queued for retry!`, "#fda4af");
+        if (bossActive) {
+          stopBossCheck();
+          setGymFeedback(`💥 BOSS CHECK FAILED — ${r} × ${c} = ${r * c} (not ${val})!`, "#fda4af");
+        } else {
+          setGymFeedback(`❌ ${r} × ${c} = ${r * c} (you entered ${val}). Queued for retry!`, "#fda4af");
+        }
+
         buildMultGrid();
-        const cell = clickedCell || document.querySelector(`#multGrid .grid-cell[data-r="${r}"][data-c="${c}"]`);
+        const cell = document.querySelector(`#multGrid .grid-cell[data-r="${r}"][data-c="${c}"]`);
         if (cell) {
           cell.classList.add("flash-bad");
           setTimeout(() => cell.classList.remove("flash-bad"), 400);
         }
-        const inp = document.getElementById("gymAnswerInput");
-        if (inp) { inp.value = ""; inp.focus(); }
+        setTimeout(() => nextGymTarget(), 850);
       }
     }
 
-    function submitGymTypedAnswer(e) {
-      e.preventDefault();
-      const inp = document.getElementById("gymAnswerInput");
-      const val = parseInt(inp.value, 10);
-      if (isNaN(val)) return;
-      recordFactResult(gymA, gymB, val === gymA * gymB, null);
+    function stopBossCheck() {
+      bossActive = false;
+      clearInterval(bossInterval);
+      bossInterval = null;
+      const timerEl = document.getElementById("gymTimer");
+      if (timerEl) timerEl.textContent = "READY";
+      renderGymBelts();
     }
 
-    function handleGridTileClick(r, c, cellEl) {
-      const isMatch = (r === gymA && c === gymB) || (r * c === gymA * gymB);
-      if (isMatch) {
-        recordFactResult(gymA, gymB, true, cellEl);
-      } else {
-        recordFactResult(gymA, gymB, false, cellEl);
-      }
-    }
+    function startBossCheck() {
+      stopBossCheck();
+      gymPaused = false;
+      const pauseBtn = document.getElementById("gymPauseBtn");
+      if (pauseBtn) pauseBtn.textContent = "⏸ Pause Drill";
 
-    function startGymRound() {
-      clearInterval(gymTimerInterval);
-      gymBlitzScore = 0;
-      gymSeconds = 60;
-      document.getElementById("gymTimer").textContent = "60s";
-      setGymFeedback("⏱️ 60s Speed Check active — knock out as many facts as you can!", "var(--gold)");
+      bossActive = true;
+      bossSeconds = 30;
+      bossCorrectCount = 0;
+      document.getElementById("gymTimer").textContent = "30s";
+      setGymFeedback("🔥 BOSS CHECK LIVE! Nail 12 facts under 3.5s each in 30 seconds!", "var(--gold)");
       nextGymTarget();
-      gymTimerInterval = setInterval(() => {
-        gymSeconds--;
-        document.getElementById("gymTimer").textContent = `${gymSeconds}s`;
-        if (gymSeconds <= 0) {
-          clearInterval(gymTimerInterval);
-          gymTimerInterval = null;
-          document.getElementById("gymTimer").textContent = "OPEN";
-          alert(`Speed Check Complete! You nailed ${gymBlitzScore} multiplication facts in 60 seconds.`);
+
+      bossInterval = setInterval(() => {
+        if (gymPaused) return;
+        bossSeconds--;
+        document.getElementById("gymTimer").textContent = `${bossSeconds}s`;
+        if (bossSeconds <= 0) {
+          stopBossCheck();
+          stopFactTimer();
+          setGymFeedback(`⏱️ Boss Check expired (${bossCorrectCount}/12 solved). Keep drilling and try again!`, "#fda4af");
+          setTimeout(() => nextGymTarget(), 900);
         }
       }, 1000);
     }
