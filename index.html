@@ -1446,7 +1446,7 @@
               <span>Foundations Gym // Timed Automaticity Matrix</span>
             </div>
             <p style="font-size: 0.8rem; color: var(--text-muted);">
-              Type the product within <strong>3.5 seconds</strong> to lock Emerald Mastery. Calculator is locked during Gym drills.
+              Type the product within <strong>5.0 seconds</strong> to lock Emerald Mastery. Calculator is locked during Gym drills.
             </p>
           </div>
           <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
@@ -1470,7 +1470,7 @@
             <div class="fluency-meter-wrap">
               <div class="fluency-meter-top">
                 <span id="fluencyZoneLabel" style="color: var(--emerald);">⚡ AUTOMATICITY WINDOW</span>
-                <span id="fluencyClockText" style="color: var(--text-main);">3.5s</span>
+                <span id="fluencyClockText" style="color: var(--text-main);">5.0s</span>
               </div>
               <div class="fluency-track">
                 <div class="fluency-fill" id="fluencyFillBar"></div>
@@ -1483,7 +1483,7 @@
             </form>
 
             <div class="gym-feedback" id="gymFeedback" style="color: var(--text-muted);">
-              Beat the 3.5s bar twice on a fact to lock Emerald Green!
+              Beat the 5.0s bar twice on a fact to lock Emerald Green!
             </div>
 
             <div class="gym-mini-stats">
@@ -1502,11 +1502,11 @@
             </div>
 
             <button type="button" class="btn-boss-check" id="bossCheckBtn" onclick="startBossCheck()">
-              🔥 Start 30s Belt Boss Check (12/12 to Unlock Next)
+              🔥 Start 45s Belt Boss Check (12/12 to Unlock Next)
             </button>
 
             <p style="font-size: 0.71rem; color: var(--text-muted); margin-top: 0.75rem; line-height: 1.4;">
-              <strong>Anti-Cheat Rules:</strong> Answers slower than 3.5s only earn Gold (Learning) and cannot lock Emerald Mastery. Pass the 30s Boss Check (12 fast solves, 0 misses) to unlock the next belt.
+              <strong>Anti-Cheat Rules:</strong> Answers slower than 5.0s only earn Gold (Learning) and cannot lock Emerald Mastery. Pass the 45s Boss Check (12 fast solves, 0 misses) to unlock the next belt.
             </p>
           </div>
 
@@ -1514,7 +1514,7 @@
             <div class="gym-legend">
               <span><i class="legend-dot" style="background: var(--bg-card); border: 1px solid var(--border-subtle);"></i>Untested</span>
               <span><i class="legend-dot" style="background: rgba(250, 204, 21, 0.35); border: 1px solid var(--gold);"></i>Learning (Slow or 1× Fast)</span>
-              <span><i class="legend-dot" style="background: rgba(34, 197, 94, 0.45); border: 1px solid var(--emerald);"></i>Mastered (2× ≤ 3.5s)</span>
+              <span><i class="legend-dot" style="background: rgba(34, 197, 94, 0.45); border: 1px solid var(--emerald);"></i>Mastered (2× ≤ 5.0s)</span>
               <span><i class="legend-dot" style="background: rgba(244, 63, 94, 0.4); border: 1px solid var(--rose);"></i>Missed / Timed Out</span>
             </div>
             <div class="mult-grid" id="multGrid"></div>
@@ -1921,8 +1921,8 @@
       { id: 5, name: "Black Belt: Full 12×12", factors: [1,2,3,4,5,6,7,8,9,10,11,12] }
     ];
 
-    const FLUENCY_LIMIT_MS = 3500; // 3.5 seconds for automaticity credit
-    const HARD_TIMEOUT_MS = 7000;  // 7.0 seconds before auto-miss
+    const FLUENCY_LIMIT_MS = 5000; // 5.0 seconds for automaticity credit
+    const HARD_TIMEOUT_MS = 9000;  // 9.0 seconds before auto-miss
 
     // masteryMap stores { "r-c": status } where 0=untested, 1=learning, 2=mastered (2x fast), -1=missed
     let masteryMap = JSON.parse(localStorage.getItem("cp_mult_mastery") || "{}");
@@ -1937,9 +1937,9 @@
     let factStartTime = 0;
     let factTicker = null;
 
-    // 30s Boss Check state
+    // 45s Boss Check state
     let bossActive = false;
-    let bossSeconds = 30;
+    let bossSeconds = 45;
     let bossCorrectCount = 0;
     let bossInterval = null;
 
@@ -2014,11 +2014,11 @@
       const bossBtn = document.getElementById("bossCheckBtn");
       if (bossBtn) {
         if (currentBeltIdx >= GYM_BELTS.length - 1) {
-          bossBtn.textContent = "👑 Black Belt 30s Speed Gauntlet";
+          bossBtn.textContent = "👑 Black Belt 45s Speed Gauntlet";
         } else if (isBeltUnlocked(currentBeltIdx + 1)) {
-          bossBtn.textContent = `✅ Next Belt Unlocked! (Replay 30s Boss Check)`;
+          bossBtn.textContent = `✅ Next Belt Unlocked! (Replay 45s Boss Check)`;
         } else {
-          bossBtn.textContent = `🔥 30s Belt Boss Check (12 Fast Solves to Unlock Next)`;
+          bossBtn.textContent = `🔥 45s Belt Boss Check (12 Fast Solves to Unlock Next)`;
         }
       }
     }
@@ -2141,7 +2141,7 @@
       } else {
         if (btn) btn.textContent = "⏸ Pause Drill";
         if (inp) { inp.disabled = false; inp.focus(); }
-        setGymFeedback("Beat the 3.5s bar twice on a fact to lock Emerald Green!", "var(--text-muted)");
+        setGymFeedback("Beat the 5.0s bar twice on a fact to lock Emerald Green!", "var(--text-muted)");
         startFactTimer();
       }
     }
@@ -2249,7 +2249,7 @@
             }
           }
         } else {
-          // Correct, but slower than 3.5s -> Gold learning only, does NOT advance to Emerald 2
+          // Correct, but slower than 5.0s -> Gold learning only, does NOT advance to Emerald 2
           gymStreak = 0;
           document.getElementById("gymStreak").textContent = "0";
           if (prev < 1) {
@@ -2258,9 +2258,9 @@
           }
           if (bossActive) {
             stopBossCheck();
-            setGymFeedback(`🐢 Too slow for Boss Check (${(elapsed / 1000).toFixed(1)}s > 3.5s)! Boss Check reset.`, "var(--gold)");
+            setGymFeedback(`🐢 Too slow for Boss Check (${(elapsed / 1000).toFixed(1)}s > 5.0s)! Boss Check reset.`, "var(--gold)");
           } else {
-            setGymFeedback(`🟡 Right (${(elapsed / 1000).toFixed(1)}s), but answer under 3.5s to lock Emerald Mastery!`, "var(--gold)");
+            setGymFeedback(`🟡 Right (${(elapsed / 1000).toFixed(1)}s), but answer under 5.0s to lock Emerald Mastery!`, "var(--gold)");
           }
         }
 
@@ -2313,10 +2313,10 @@
       if (pauseBtn) pauseBtn.textContent = "⏸ Pause Drill";
 
       bossActive = true;
-      bossSeconds = 30;
+      bossSeconds = 45;
       bossCorrectCount = 0;
-      document.getElementById("gymTimer").textContent = "30s";
-      setGymFeedback("🔥 BOSS CHECK LIVE! Nail 12 facts under 3.5s each in 30 seconds!", "var(--gold)");
+      document.getElementById("gymTimer").textContent = "45s";
+      setGymFeedback("🔥 BOSS CHECK LIVE! Nail 12 facts under 5.0s each in 45 seconds!", "var(--gold)");
       nextGymTarget();
 
       bossInterval = setInterval(() => {
