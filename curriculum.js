@@ -151,7 +151,7 @@ const CURRICULUM_DATA = [
         title: "3.4 - Function Notation",
         status: "UPCOMING",
         duration: "5:30",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/yAd4fEEzuqc",
         tip: "f(x) is just a fancy name for y. Finding f(4) means plug in 4 for x; solving f(x) = 4 means set the equation equal to 4."
       },
       {
@@ -159,7 +159,7 @@ const CURRICULUM_DATA = [
         title: "3.5 - Graphing Linear Equations in Standard Form",
         status: "UPCOMING",
         duration: "6:10",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/yCjtRbAY_A8",
         tip: "Use the Cover-Up Method: set x = 0 to find the y-intercept, and set y = 0 to find the x-intercept."
       },
       {
@@ -167,7 +167,7 @@ const CURRICULUM_DATA = [
         title: "3.6 - Graphing Linear Equations in Slope-Intercept Form",
         status: "UPCOMING",
         duration: "6:25",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/93B2TbE8apE",
         tip: "Plot b on the y-axis first, then count Rise over Run using m."
       },
       {
@@ -213,7 +213,7 @@ const CURRICULUM_DATA = [
         title: "4.2 - Writing Equations in Point-Slope Form",
         status: "UPCOMING",
         duration: "6:20",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/aese5cV1hBk",
         tip: "Use y − y₁ = m(x − x₁) whenever you are given a slope and any non-intercept point."
       },
       {
@@ -229,7 +229,7 @@ const CURRICULUM_DATA = [
         title: "4.6 - Arithmetic Sequences",
         status: "UPCOMING",
         duration: "6:00",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/Ql7OXivLun0",
         tip: "Common difference d is your slope! Use aₙ = a₁ + (n − 1)d to find any term in the sequence."
       },
       {
@@ -237,7 +237,7 @@ const CURRICULUM_DATA = [
         title: "4.7 - Piecewise Functions",
         status: "UPCOMING",
         duration: "7:05",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/8MLuixEG09A",
         tip: "Check which domain interval your x-value falls into BEFORE plugging it into a rule."
       }
     ],
@@ -275,7 +275,7 @@ const CURRICULUM_DATA = [
         title: "5.2 - Solving Systems by Substitution",
         status: "UPCOMING",
         duration: "6:35",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/wTvXnvHTIek",
         tip: "Look for a variable with a coefficient of 1 or -1, isolate it, and substitute into the OTHER equation."
       },
       {
@@ -283,7 +283,7 @@ const CURRICULUM_DATA = [
         title: "5.3 - Solving Systems by Elimination",
         status: "UPCOMING",
         duration: "6:50",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/k6kWzBwlpls",
         tip: "Multiply one or both equations so a variable has opposite coefficients (like +4y and −4y), then add straight down."
       },
       {
@@ -291,7 +291,7 @@ const CURRICULUM_DATA = [
         title: "5.4–5.5 - Special Systems and Solving Equations by Graphing",
         status: "UPCOMING",
         duration: "6:15",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/oLI92yAhHsQ",
         tip: "Parallel lines never intersect (No Solution); overlapping identical lines have Infinitely Many Solutions."
       },
       {
@@ -299,7 +299,7 @@ const CURRICULUM_DATA = [
         title: "5.6 - Graphing Linear Inequalities",
         status: "UPCOMING",
         duration: "5:50",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/vsTXYvQUXfY",
         tip: "Dashed line for < or >; solid line for ≤ or ≥. Test (0, 0) to know which half-plane to shade!"
       },
       {
@@ -307,7 +307,7 @@ const CURRICULUM_DATA = [
         title: "5.7 - Systems of Linear Inequalities",
         status: "UPCOMING",
         duration: "6:20",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/_KXmZyvEhX4",
         tip: "The solution set is the double-shaded region where both inequality shadings overlap."
       }
     ],
@@ -369,7 +369,7 @@ const CURRICULUM_DATA = [
         title: "6.2 - Exponential Functions",
         status: "UPCOMING",
         duration: "6:05",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/OgMZ1M0XU78",
         tip: "In y = a(b)ˣ, a is your y-intercept (starting value) and b is your constant multiplier."
       },
       {
@@ -385,7 +385,7 @@ const CURRICULUM_DATA = [
         title: "6.4 - Geometric Sequences",
         status: "UPCOMING",
         duration: "5:55",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/LZlgIJf6lUc",
         tip: "Find the common ratio r by dividing any term by the previous term: aₙ = a₁ · rⁿ⁻¹."
       }
     ],
@@ -493,7 +493,7 @@ const CURRICULUM_DATA = [
         title: "8.4 - Graphing in Vertex Form",
         status: "UPCOMING",
         duration: "5:55",
-        videoUrl: "",
+        videoUrl: "https://www.youtube.com/embed/XtkS4_qKxgQ",
         tip: "In f(x) = a(x − h)² + k, watch the sign inside the parentheses: (x − h) shifts right by h, (x + h) shifts left!"
       },
       {
@@ -637,6 +637,7 @@ const CURRICULUM_DATA = [
     }
   }
 ];
+
 
 
 
